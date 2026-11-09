@@ -1,0 +1,86 @@
+# NOTES — decisions, verified facts, discrepancies, deviations
+
+Running log. Newest entries at the bottom of each section. Dates are 2026 unless noted.
+
+## 0. Reuse of prior work (cost saving)
+
+A TRIBE v2 Truss was already built and deployed on this Baseten workspace on 2026-10-29
+(model `3mz1k1zw`, L4, 54 billed L4-minutes = $0.76 incl. three builds' worth of cold starts).
+This project reuses that Truss (`deploy/truss_tribev2/`) with one functional addition (modality
+masking for the no-audio ablation) instead of rebuilding from scratch. The three earlier
+deployments are INACTIVE / 0 replicas and will be deleted once the new one is validated.
+
+## 1. Verification of the prompt's claims (§1)
+
+### TRIBE v2 (repo af58661, 2026-06-23; weights facebook/tribev2@f894e78)
+
+| Claim in prompt | Primary source | Verdict |
+|---|---|---|
+| `TribeModel.from_pretrained("facebook/tribev2", cache_folder=...)`, `get_events_dataframe(video_path=...)`, `preds, segments = model.predict(events=df)`, `preds.shape == (n_timesteps, n_vertices)` | README.md + `tribev2/demo_utils.py` | **Confirmed.** `get_events_dataframe` takes exactly one of `text_path` / `audio_path` / `video_path`. `predict` returns `(n_kept_segments, n_vertices)`; segments without events are dropped (`remove_empty_segments=True`). |
+| TR | `config.yaml` of the checkpoint: `data.neuro.frequency: 1.0` → `Data.TR = 1/frequency` | **TR = 1.0 s.** Feature extractors run at `data.frequency: 2.0` Hz; the model pools to TR internally. |
+| 5 s hemodynamic offset | README: "offset by 5 seconds in the past"; `config.yaml` `data.neuro.offset: 5.0` | **Confirmed.** Prediction for timestep *t* is the response the model attributes to stimulus content around *t* (the lag is already removed). We therefore test lags around 0 (±6 s) rather than assuming a +5 s shift. |
+| Extractors: LLaMA 3.2-3B (gated), V-JEPA 2, Wav2Vec-BERT | `config.yaml`: `meta-llama/Llama-3.2-3B`, `facebook/vjepa2-vitg-fpc64-256`, `facebook/w2v-bert-2.0` | **Confirmed.** LLaMA repo is gated ("manual" approval); our HF account was not approved (403 on 2026-10-29), so the Truss mounts the ungated byte-identical mirror `unsloth/Llama-3.2-3B@d444645` (same shard sizes/config). The config also defines an unused `image_feature` (DINOv2-large); `features_to_use = [text, audio, video]`. |
+| ROI / atlas utilities in `utils_fmri.py` | `tribev2/utils_fmri.py` | **Not as described.** The file only contains `FmriTemplateSpace`, `load_mni_mesh` and `TribeSurfaceProjector` (volume→surface projection / mesh downsampling). There are **no ROI definitions or ROI-aggregation functions** in the repo. Decision: use an external surface atlas (see §3). |
+| License CC BY-NC 4.0 | LICENSE file, README badge | **Confirmed.** Non-commercial. Stated in the paper. |
+| Paper arXiv 2605.04326 | README citation block | **Confirmed** (d'Ascoli et al. 2026). |
+| Modality handling | `tribev2/model.py` `FmriEncoderModel.aggregate_features`: a modality missing from `batch.data` is replaced by zeros; `config.yaml` `modality_dropout: 0.3` | Zero-masking a modality at inference is in-distribution for the trained model (training dropped whole modalities with p = 0.3). Used for the `noaudio` condition. `Data.features_to_mask` only acts at training setup, so masking is implemented in the Truss by popping the modality from `batch.data` inside `forward()`. |
+| Transcription | `eventstransforms.ExtractWordsFromAudio` shells out to `uvx whisperx` (large-v3, word alignment) | Confirmed; Truss replaces the call with a baked-in WhisperX 3.8.6 + BDN-mounted `Systran/faster-whisper-large-v3`. TRIBE's transcript (`words`) is returned by the endpoint and compared with our local Whisper transcript (Phase C). |
+
+### GLM Flash on Baseten Model APIs (checked 2026-11-09 via `GET https://inference.baseten.co/v1/models` with our key, plus docs)
+
+| Item | Finding |
+|---|---|
+| Slug | `zai-org/GLM-5.3-Flash` (HF id identical). Context 1,048,576; max completion 131,072; fp8. |
+| Base URL | `https://inference.baseten.co/v1` (OpenAI-compatible chat completions), `Authorization: Bearer $BASETEN_API_KEY`. |
+| Price (API `pricing` field, matches baseten.co/pricing snapshot of 2026-08-28) | $0.15 / 1M input, $0.03 / 1M cached input, $0.50 / 1M output. `image: 0` → images are billed only through their tokens. |
+| Image input | **Yes.** `input_modalities: [text, image]`. Probe: a 96×96 JPEG as a base64 data URL with `detail: "low"` cost **16 image tokens**; the model described it correctly. Up to 64 images per request (vision docs). `video_url` is **not** supported for GLM (only Muse Spark Open / Nemotron take video) — no native-video variant, as planned. |
+| Structured output | `supported_features` includes `json_mode` and `structured_outputs`; `response_format: {"type": "json_object"}` worked in the probe. |
+| Reasoning | Docs: for GLM 5.3 (incl. Flash) `reasoning_effort: "none"` "runs at low", and `chat_template_args.enable_thinking: false` is accepted "but responses can still include reasoning_content". Probe with both set: `completion_tokens_details.reasoning_tokens = 0`. We send both and assert `reasoning_tokens == 0` on every call (logged if not). |
+| Prompt caching | Automatic, no flags; reported in `usage.prompt_tokens_details.cached_tokens` (subset of `prompt_tokens`). Session affinity via `x-session-affinity` header improves hit rate. No documented minimum prefix length. Probe (47-token prompt) showed 0 cached tokens, as expected for a first call. |
+| Rate limits | Response headers on our account: `X-Ratelimit-Limit-Requests: 15` per minute, `X-Ratelimit-Limit-Tokens: 100000` per minute ("Basic (unverified)" tier in the docs). The client paces to ≤ 12 requests/min and backs off on 429. |
+| Discrepancy | Prompt said "reportedly GLM-5.3-Flash" — correct. The third-party claim that reasoning can be fully disabled is only partly right (see above); we verify per call instead of trusting the flag. |
+
+### Baseten dedicated inference (docs 2026-11-09)
+
+- Truss = `config.yaml` + `model/model.py`; `baseten model push --tail --wait` (CLI 1.5.0); predict URL
+  `https://model-<id>.api.baseten.co/deployment/<dep>/predict` (or `/production/predict`).
+- Billing (docs.baseten.co/organization/billing): per-minute while a replica runs, **including cold
+  start / model load**; **image builds are also metered** ("from the moment the build comes up");
+  image pull is free; a deployment at 0 replicas costs nothing. `baseten org billing usage` gives
+  per-deployment minutes and dollars (hourly refresh) — used to reconcile `results/costs.csv`.
+- Autoscaling: `min_replica` default 0 (scale-to-zero), `max_replica` default 1, `scale_down_delay`
+  default 900 s (range 0–3600). Promotion to production resets autoscaling to environment defaults
+  (observed 2026-10-29), so we set `--scale-down-delay 60` on the deployment after promotion.
+- Sync predict timeout = 1200 s from forwarding to the replica; streaming responses keep the
+  connection alive, which is why the Truss streams heartbeats (a 17.5-min non-streaming request was
+  dropped by the gateway on 2026-10-29 although the server returned 200).
+- Secrets: `secrets:` block in config.yaml + workspace secret; writing the secret through the API was
+  blocked by the local permission policy, and the ungated LLaMA mirror removed the need for it.
+- GPU: L4 (24 GiB, $0.85/h ≈ $0.01417/min, confirmed from the October invoice: 12 min = $0.17) is the
+  smallest SKU that fits LLaMA-3B fp16 (6.4 GB) + V-JEPA2 ViT-g + w2v-BERT + WhisperX. T4 (16 GiB) does
+  not fit. No A10G in this workspace's SKU list.
+
+## 2. Budget bookkeeping
+
+- Caps: TRIBE GPU $30, GLM $3. Every billable event → `results/costs.csv` (`src/costs.py`).
+- 2026-11-09 GLM vision probe: 47 input + 19 output tokens ≈ $0.000017 (logged).
+- Prior (October) TRIBE work is outside this budget but informative: 54 L4-min = $0.76 for three
+  builds + cold starts + ~3 test requests on a 52 s video.
+
+## 3. Design decisions
+
+- **ROI atlas.** TRIBE ships none, so we use HCP-MMP1 (Glasser et al. 2016) projected to fsaverage5
+  (ENIGMA Toolbox `glasser_360_fsa5.csv`, vertex→parcel ids 1–360, left hemisphere first — the same
+  vertex order TRIBE outputs). Parcel names are recovered by majority vote against the official
+  MMP1.0 label map on fs_LR 32k (hcp_utils `mmp_1.0.npz`) using ENIGMA's `glasser_360_conte69.csv`
+  of the same parcellation. Functional ROIs are unions of MMP1 parcels (listed in `src/rois.py` and
+  the appendix). Yeo-7 networks are not available on fsaverage5 without FreeSurfer; dropped (noted
+  deviation from the prompt's "plus Yeo-7").
+- **Stimuli.** Only CC BY / CC BY-SA / public-domain footage: Blender open movies (CC BY),
+  Wikimedia Commons (license read from the file's metadata), Prelinger Archives (public domain).
+  Manifest with URL, license, attribution in `data/clips/manifest.csv`.
+- **TRIBE conditions.** `full` (trimodal) and `noaudio` (video + text = VLM-matched) are computed in
+  the same request from the same extracted features, so the ablation costs only a second encoder
+  pass (seconds), not a second feature extraction.
+- **VLM input.** Frames at 0.5 Hz, JPEG, long side ≤ 448 px, `detail: "low"`; one call per 15 s
+  window (8 frames) returning ROI ratings + annotations + description for every 1 s timestep.

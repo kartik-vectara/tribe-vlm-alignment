@@ -1,0 +1,50 @@
+# All knobs for the TRIBE v2 <-> GLM-5.3-Flash alignment experiment.
+seed: 20261109
+
+tribe:
+  model_id: "3mz1k1zw"            # Baseten model (tribev2)
+  deployment: null                # set after the ablation-v1 deployment is promoted; null = production
+  gpu: L4
+  usd_per_minute: 0.014167        # $0.85 / h, confirmed from the 2026-10-29 invoice
+  conditions: [full, noaudio]     # full = video+audio+text; noaudio = video+text (VLM-matched)
+  tr_seconds: 1.0
+  hemodynamic_offset_s: 5.0       # already applied inside TRIBE (README); we do NOT shift again
+  n_vertices: 20484
+
+clips:
+  duration_s: 30
+  pilot: [tears_of_steel, high_falls, pasta]
+  # 24 main clips, stratified over the categories in the prompt (see data/clips/manifest.csv)
+
+vlm:
+  model: "zai-org/GLM-5.3-Flash"
+  base_url: "https://inference.baseten.co/v1"
+  prices_per_token: {input: 1.5e-7, cached_input: 3.0e-8, output: 5.0e-7}
+  frame_hz: 0.5                   # one frame every 2 s, at the centre of each 2 s bin (t = 1, 3, 5, ...)
+  frame_long_side: 448
+  frame_jpeg_quality: 80
+  image_detail: low
+  window_s: 15                    # one call per 15 s window = 8 frames (7-8 at 0.5 Hz)
+  max_tokens: 1400
+  temperature: 0.0
+  rpm_limit: 12                   # account limit is 15 RPM / 100k TPM
+  prompt_variant: direct          # chosen on the pilot: direct | describe_then_rate (see NOTES.md)
+  self_consistency: {k: 2, temperature: 0.7, clips: 5}
+  transcript_ablation_clips: 5
+  rating_scale_max: 9             # integer 0-9
+
+rois:
+  atlas: HCP-MMP1 on fsaverage5 (ENIGMA toolbox glasser_360_fsa5.csv)
+  zscore_within_clip: true
+
+analysis:
+  lags_s: [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6]   # chosen on the pilot only
+  cv: {kind: group_kfold_by_clip, n_splits: 5}
+  ridge_alphas: [0.1, 1, 10, 100, 1000, 10000, 100000]
+  fir_delays_tr: [0, 1, 2, 3, 4]
+  n_permutations: 1000
+  n_bootstrap: 2000
+  fdr_q: 0.05
+  rsa_window_s: 5
+  embedding_model: "sentence-transformers/all-MiniLM-L6-v2"
+  clip_embedding_model: "ViT-B-32/laion2b_s34b_b79k"      # open_clip

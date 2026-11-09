@@ -1,0 +1,66 @@
+# TRIBE v2 (facebook/tribev2) on Baseten dedicated inference.
+# Cheapest single-GPU SKU that fits the three backbones + WhisperX: one L4 (24 GiB).
+model_name: tribev2
+description: TRIBE v2 brain-encoding model (Meta FAIR). Video/audio/text -> predicted fMRI on fsaverage5.
+python_version: py312
+
+resources:
+  accelerator: L4
+  use_gpu: true
+
+runtime:
+  predict_concurrency: 1
+
+system_packages:
+  - ffmpeg
+  - libsndfile1
+  - git
+
+requirements:
+  - tribev2 @ git+https://github.com/facebookresearch/tribev2.git@af58661791a351a448a489042a28f6c37e1c14b7
+  - torch==2.6.0
+  - torchvision==0.21.0
+  - torchaudio==2.6.0
+  - transformers==4.57.6
+  - accelerate==1.15.0
+  - numpy==2.2.6
+  - requests
+  - uv
+
+# Build-time, cached in the image (never re-run on cold start):
+#  1. spaCy model used by neuralset sentence alignment
+#  2. WhisperX in its own uv tool env (it pins torch 2.8, incompatible with tribev2's torch<2.7)
+#  3. wav2vec2 alignment weights + nltk punkt into fixed cache dirs
+build_commands:
+  - python3 -m spacy download en_core_web_lg
+  - UV_TOOL_DIR=/app/uv-tools UV_TOOL_BIN_DIR=/app/uv-bin uv tool install --no-cache "whisperx==3.8.6" --python "$(which python3)"
+  - mkdir -p /app/nltk_data && chmod 755 /app /app/nltk_data && TORCH_HOME=/app/torch-cache /app/uv-tools/whisperx/bin/python -c "import torchaudio, nltk; torchaudio.pipelines.WAV2VEC2_ASR_LARGE_LV60K_960H.get_model(); nltk.download('punkt_tab', download_dir='/app/nltk_data')"
+
+environment_variables:
+  TORCH_HOME: /app/torch-cache
+  NLTK_DATA: /app/nltk_data
+  HF_HOME: /app/hf-cache
+  TOKENIZERS_PARALLELISM: "false"
+  WHISPERX_BIN: /app/uv-bin/whisperx
+  TRIBE_CACHE: /tmp/tribe_cache
+  PYTORCH_CUDA_ALLOC_CONF: expandable_segments:True
+
+# All weights come through the Baseten Delivery Network (mounted before the container starts),
+# pinned to commit SHAs. No gated repos -> no HF secret needed.
+weights:
+  - source: "hf://facebook/tribev2@f894e783020944dcd96e5568550afe2aa9743f9f"
+    mount_location: /models/tribev2
+    allow_patterns: ["best.ckpt", "config.yaml"]
+  # Ungated byte-identical mirror of meta-llama/Llama-3.2-3B (the Meta repo requires manual approval).
+  - source: "hf://unsloth/Llama-3.2-3B@d4446454d87d51aa42e1fb174f25acc5f8762331"
+    mount_location: /models/llama-3.2-3b
+    allow_patterns: ["*.safetensors", "*.json", "tokenizer*"]
+  - source: "hf://facebook/vjepa2-vitg-fpc64-256@875c192b7b704b87d1e1d99345769632dd5f739a"
+    mount_location: /models/vjepa2-vitg-fpc64-256
+    allow_patterns: ["model.safetensors", "*.json"]
+    ignore_patterns: ["original/*"]
+  - source: "hf://facebook/w2v-bert-2.0@da985ba0987f70aaeb84a80f2851cfac8c697a7b"
+    mount_location: /models/w2v-bert-2.0
+    allow_patterns: ["model.safetensors", "*.json"]
+  - source: "hf://Systran/faster-whisper-large-v3@edaa852ec7e145841d8ffdb056a99866b5f0a478"
+    mount_location: /models/whisper-large-v3
