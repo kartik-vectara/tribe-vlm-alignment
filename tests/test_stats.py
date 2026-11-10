@@ -60,5 +60,12 @@ def test_hrf_and_lag():
     x = np.arange(6.0)
     assert st.lagged(x, 2).tolist() == [0, 0, 0, 1, 2, 3]
     assert st.lagged(x, -2).tolist() == [2, 3, 4, 5, 5, 5]
-    c = st.convolve_hrf(np.r_[1.0, np.zeros(29)])
-    assert c.shape == (30,) and np.argmax(c) == 5
+    c = st.convolve_hrf(np.r_[0.0, 1.0, np.zeros(28)])
+    assert c.shape == (30,) and np.argmax(c) == 6
+    # edge padding: a constant series stays constant (no onset ramp)
+    assert np.allclose(st.convolve_hrf(np.full(30, 3.0)), 3.0)
+    # clip-swap null never pairs a clip with itself
+    rng = np.random.default_rng(0)
+    seen = []
+    st.clip_swap_null(lambda pairs: seen.append(pairs) or 0.0, 6, 20, rng)
+    assert all(i != j for pairs in seen for i, j in pairs)

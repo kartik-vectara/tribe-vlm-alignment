@@ -21,9 +21,23 @@ voices, prosody or sound effects. The no-audio TRIBE condition is the fairest co
 also a counterfactual stimulus the brain never experiences, and the trimodal condition shows how much
 of the target the VLM is structurally unable to recover (H4).
 
-\paragraph{Temporal resolution.} Frames at 0.5\,Hz and ratings at frame times, interpolated to 1\,Hz,
-cannot capture sub-second events (cuts, flashes); the low-level baseline, computed at 1\,Hz from the
-video, has an advantage there.
+\paragraph{Temporal resolution and degrees of freedom.} Frames at 0.5\,Hz and ratings at frame
+times, interpolated to 1\,Hz, cannot capture sub-second events (cuts, flashes); the low-level baseline,
+computed at 1\,Hz from the video, has an advantage there. Each 10\,s window is an independent VLM call
+with no memory of the previous one. Within-clip correlations rest on 25 autocorrelated samples, so
+their effective degrees of freedom are few and the clip-swap null is wide ($r\approx0.3$ at the 95th
+percentile); only between-clip statistics have real power at $n=\NClipsMain$.
+
+\paragraph{Undefined pairs and the analysis window.} The VLM gives a constant rating for
+\EoneFlatFrac\% of clip$\times$ROI pairs, so per-ROI within-clip means are over \EoneMinN{}--\EoneMaxN{}
+clips (the VLM, not we, selects them); we report the flat-as-zero estimate alongside. All analyses drop
+the first 5\,s of every clip because of TRIBE~v2's onset transient, which also removed the artefact that
+inflated a first version of E1; the circular-shift null cannot detect such shared onsets, which is why
+the clip-swap null is primary. Within-clip z-scoring in E2 discards the between-clip information that E1
+and E3 show is where the VLM is informative; E2 and E1 (HRF-convolved) are not directly comparable.
+
+\paragraph{Multiple comparisons.} We correct across ROIs in E1 and E3 but not across the 21-ROI H2/H4
+difference tables, and the vertex-wise maps are descriptive only (no vertex-level test).
 
 \paragraph{Prompt sensitivity.} We compared only two prompt variants, on three pilot clips. ROI
 descriptions are one line each and encode textbook functional assignments; a different wording would
@@ -37,6 +51,10 @@ exactly in \cref{tab:rois}.
 \paragraph{Licensing and scope.} TRIBE~v2 is CC~BY-NC~4.0; this work is non-commercial research.
 Stimuli are limited to openly licensed footage, which over-represents amateur video, open-source
 animation and early film relative to the commercial movies that fMRI movie datasets typically use.
+
+\paragraph{No parity check.} The deployment runs LLaMA in fp16, V-JEPA~2 under bf16 autocast and an
+ungated mirror of the LLaMA weights; we could not compare its output to a reference run on the original
+stack (no local GPU), so a small systematic difference from the released model cannot be excluded.
 
 \paragraph{Engineering caveats.} GLM-5.3-Flash could not reliably emit fixed-length arrays, so we
 adopted the keyed-object format and the 0.5\,Hz rating cadence after the pilot (documented in

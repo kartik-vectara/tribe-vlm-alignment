@@ -21,7 +21,7 @@ def spearman(x: np.ndarray, y: np.ndarray) -> float:
 
 
 def fisher_z(r: np.ndarray) -> np.ndarray:
-    r = np.clip(np.asarray(r, float), -0.999999, 0.999999)
+    r = np.clip(np.asarray(r, float), -0.99, 0.99)   # bound z at 2.65 so near-perfect pairs cannot dominate a mean
     return np.arctanh(r)
 
 
@@ -104,8 +104,13 @@ def hrf_spm(tr: float = 1.0, duration: float = 30.0) -> np.ndarray:
 
 
 def convolve_hrf(x: np.ndarray, tr: float = 1.0) -> np.ndarray:
+    """HRF convolution with the pre-stimulus value held constant (edge padding). Zero padding would
+    put a 7 s ramp from 0 at the start of every series, which coincides with an onset transient in
+    TRIBE's output and produced spurious positive correlations in a first version of this analysis."""
     h = hrf_spm(tr)
-    return np.convolve(x, h)[: len(x)]
+    pad = int(round(len(h)))
+    xp = np.concatenate([np.full(pad, x[0]), x])
+    return np.convolve(xp, h)[pad: pad + len(x)]
 
 
 def lagged(x: np.ndarray, lag: int) -> np.ndarray:
@@ -115,3 +120,18 @@ def lagged(x: np.ndarray, lag: int) -> np.ndarray:
     if lag > 0:
         return np.concatenate([np.full(lag, x[0]), x[:-lag]])
     return np.concatenate([x[-lag:], np.full(-lag, x[-1])])
+
+
+def clip_swap_null(stat_fn, n_clips: int, n_perm: int, rng: np.random.Generator) -> np.ndarray:
+    """Null for a within-clip statistic aggregated over clips: pair model A of clip i with model B of
+    clip pi(i) for random derangements pi (no clip paired with itself). `stat_fn(pairs)` takes a list
+    of (i, j) index pairs and returns the aggregated statistic. This null keeps every clip's own
+    temporal structure (onset transients, autocorrelation, window boundaries) in both models."""
+    out = np.empty(n_perm)
+    for p in range(n_perm):
+        while True:
+            perm = rng.permutation(n_clips)
+            if not np.any(perm == np.arange(n_clips)):
+                break
+        out[p] = stat_fn(list(zip(range(n_clips), perm)))
+    return out

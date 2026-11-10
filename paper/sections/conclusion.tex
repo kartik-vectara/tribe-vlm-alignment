@@ -1,17 +1,18 @@
 \section{Conclusion}
 We set out to test whether a general-purpose VLM already contains what an fMRI encoding model
 computes, so that asking the VLM could replace running the encoding model. Our answer is a qualified
-no. Asked to rate cortical regions from one-line functional descriptions, GLM-5.3-Flash reproduces
-TRIBE~v2's auditory, anterior temporal and default-mode time courses, which follow slow and nameable
-content changes, at $r\approx0.3$--$0.5$ within clips; it reproduces early visual dynamics poorly and
-the fusiform face area not at all, because TRIBE~v2's face-area predictions do not follow the presence of
-faces as the VLM (and the textbook) expect. A learned mapping from the VLM's annotations recovers
-language-related and face-area signal, but five low-level image and sound features predict the
-encoding model better on average, and CLIP embeddings do not generalise across \NClipsMain{} clips.
-None of our four preregistered hypotheses was supported in full (H1 reversed, H2 and H3 only in part,
-H4 in direction but not in size). What a VLM can simulate, then, is the content-level part of an
-encoding model's output: whether there is speech, music, a scene, a body on screen, and when that
-changes. What it cannot simulate is the part that makes an encoding model an encoding model, the
-sub-second, image-statistics-driven dynamics of visual cortex. We regard the regional pattern, the
+no. Within a clip, GLM-5.3-Flash's region ratings do not track TRIBE~v2's predicted time courses in any
+of 21 ROIs (mean $r=\EoneMeanR$ against a clip-swap null), and the fusiform face area, where the VLM is
+most confident, is where the encoding model disagrees with it. Between clips and at the scale of 5\,s
+windows, the VLM does contain the encoding model's content structure: its mean ratings predict which
+clips drive TRIBE~v2's auditory, temporal, scene and object regions ($r$ up to \AcrossASTS), the
+geometry of its 30 annotations matches TRIBE~v2's whole-cortex geometry ($\rho=\EthreeVlmAnn$, more
+than low-level features or CLIP), and a learned mapping from those annotations recovers language- and
+face-area signal, though five low-level image and sound features predict more of the total. None of
+our four preregistered hypotheses was supported (H1 and H4 reversed in sign or null, H2 null, H3 only
+in its V1 part). What a VLM can simulate, then, is \emph{what} an encoding model will say about a
+clip: whether it is speech, music, a scene, hands at work, and roughly which regions that engages.
+What it cannot simulate is \emph{when}: the second-to-second dynamics that make an encoding model a
+model of a time series. We regard the regional pattern, the between-clip/within-clip distinction, the
 modality analysis and the cost accounting (\$\TribeUSD{} of GPU time, \$\GlmUSD{} of tokens) as the
 contribution; the protocol is fully scripted and re-runs for \$0 from cached responses.

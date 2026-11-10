@@ -76,7 +76,8 @@ def main():
     mac("VideoMinutes", video_min, "{:.1f}")
     tribe_predict = [r for r in costs if r["item"].startswith("predict:") and not r["item"].endswith("smoke")]
     if tribe_predict:
-        per_clip = np.mean([float(r["quantity"]) for r in tribe_predict])
+        warm = [float(r["quantity"]) for r in tribe_predict if float(r["quantity"]) < 10]   # exclude cold-start clips
+        per_clip = float(np.median(warm)); mac("TribeNWarm", len(warm), "{:d}")
         mac("TribeMinPerClip", per_clip); mac("TribeUSDPerVideoMin", per_clip * 0.85 / 60 / (CFG["clips"]["duration_s"] / 60))
     mac("GlmUSDPerVideoMin", glm_usd / max(video_min, 1e-9), "{:.4f}")
     mac("NClipsMain", n_clips_main, "{:d}")
@@ -98,14 +99,24 @@ def main():
         best = max(e1, key=lambda r: float(r["r_pearson"])); worst = min(e1, key=lambda r: float(r["r_pearson"]))
         mac("EoneBestROI", tex_escape(best["roi"])); mac("EoneBestR", float(best["r_pearson"]))
         mac("EoneWorstROI", tex_escape(worst["roi"])); mac("EoneWorstR", float(worst["r_pearson"]))
-        mac("EoneNullNinetyFive", np.mean([float(r["null_95"]) for r in e1]))
+        mac("EoneSwapNinetyFive", np.mean([float(r["swap_null_95"]) for r in e1]))
+        mac("EoneSwapMean", np.mean([float(r["swap_null_mean"]) for r in e1]))
+        mac("EoneMeanRFlatZero", np.tanh(np.mean([np.arctanh(float(r["r_flat_as_zero"])) for r in e1])))
+        mac("EoneNSigCirc", sum(float(r["p_circ"]) < 0.05 for r in e1), "{:d}")
+        mac("EoneMinN", min(int(r["n_clips"]) for r in e1), "{:d}"); mac("EoneMaxN", max(int(r["n_clips"]) for r in e1), "{:d}")
+        for roi, r in rs.items():
+            mac(f"EoneN_{roi}", int(r["n_clips"]), "{:d}"); mac(f"EoneFlatZero_{roi}", float(r["r_flat_as_zero"]))
+        neg = [r for r in e1 if float(r["ci_hi"]) < 0]; mac("EoneNNegCI", len(neg), "{:d}")
+        mac("EoneNegROIs", ", ".join(tex_escape(r["roi"]) for r in neg) or "none")
+        pos = [r for r in e1 if float(r["ci_lo"]) > 0]; mac("EoneNPosCI", len(pos), "{:d}")
+        mac("EonePosROIs", ", ".join(tex_escape(r["roi"]) for r in pos) or "none")
     fl = jload("e1_flat_ratings")
     if fl:
         mac("EoneFlatFrac", 100 * fl["frac_flat"], "{:.0f}"); mac("EoneFlatN", fl["n_flat"], "{:d}"); mac("EoneFlatPairs", fl["n_pairs"], "{:d}")
     gc = jload("e1_group_contrasts")
     for k, v in gc.items():
-        if "diff" in v:
-            mac(f"Eone_{k}", fmt_ci(v["diff"], v["ci_lo"], v["ci_hi"]))
+        if "dz" in v:
+            mac(f"Eone_{k}", fmt_ci(v["dz"], v["ci_lo"], v["ci_hi"]))
         else:
             mac(f"Eone_{k}", fmt_ci(v["r"], v["ci_lo"], v["ci_hi"]))
     sp = jload("e1_spatial")
@@ -120,6 +131,14 @@ def main():
         for r in aud:
             mac(f"Hfour_{r['roi']}", fmt_ci(r["dz_noaudio_minus_full"], r["ci_lo"], r["ci_hi"]))
         mac("HfourMeanRFullAll", np.tanh(np.mean([np.arctanh(float(r["r_full"])) for r in h4])))
+        mac("HfourNNeg", sum(float(r["ci_hi"]) < 0 for r in h4), "{:d}")
+        top = sorted(h4, key=lambda r: -float(r["dz_noaudio_minus_full"]))[:3]
+        mac("HfourTopROIs", ", ".join(f"{tex_escape(r['roi'])} {float(r['dz_noaudio_minus_full']):.2f}" for r in top))
+    ce = read("e1_ceiling_full_vs_noaudio")
+    if ce:
+        mac("CeilMin", min(float(r["r_full_vs_noaudio"]) for r in ce)); mac("CeilMax", max(float(r["r_full_vs_noaudio"]) for r in ce))
+        aud = [float(r["r_full_vs_noaudio"]) for r in ce if r["roi"] in GROUPS["auditory"]]; mac("CeilAud", np.mean(aud))
+        vis = [float(r["r_full_vs_noaudio"]) for r in ce if r["roi"] in ("V1", "V2V3", "V4_VO", "MT_plus", "FFA", "PPA", "LOC")]; mac("CeilVis", np.mean(vis))
     h2 = read("e1_h2_transcript")
     if h2:
         lang = [r for r in h2 if r["roi"] in GROUPS["language_sts"]]
@@ -132,9 +151,12 @@ def main():
     sc = read("e1_selfconsistency")
     if sc:
         mac("SelfConsistencyR", np.mean([float(r["mean_r_between_samples"]) for r in sc])); mac("SelfConsistencyN", len(sc), "{:d}")
+        mac("SelfConsistencyPlain", np.mean([float(r["plain_mean_r_between_samples"]) for r in sc]))
+        mac("SelfConsistencyMin", min(float(r["plain_mean_r_between_samples"]) for r in sc)); mac("SelfConsistencyMax", max(float(r["plain_mean_r_between_samples"]) for r in sc))
     ac = read("e1_across_clip")
     if ac:
         mac("AcrossClipMeanR", np.mean([float(r["r_across_clips"]) for r in ac]))
+        mac("AcrossNAboveHalf", sum(float(r["r_across_clips"]) > 0.4 for r in ac), "{:d}")
         for r in ac:
             mac(f"Across_{r['roi']}", float(r["r_across_clips"]))
     bw = jload("e1_best_worst")
@@ -153,6 +175,12 @@ def main():
     fir = read("e2_fir")
     for r in fir:
         mac(f"FIR_{r['feature_set']}", float(r["mean_roi_r"]))
+    al = read("e2_alphas_noaudio")
+    if al:
+        from collections import Counter
+        for s in ("vlm_ann", "low_level", "clip_emb", "vlm_desc", "vlm_roi"):
+            vals = [float(a["alpha"]) for a in al if a["tag"] == f"{s}:noaudio:roi"]
+            mac(f"Alpha_{s}", "/".join(f"$10^{{{int(np.log10(v))}}}$" for v in vals))
     e2roi = read("e2_roi")
     if e2roi:
         for s in ("vlm_ann", "low_level", "clip_emb"):
@@ -164,7 +192,7 @@ def main():
     e3 = read("e3_rsa")
     for r in e3:
         mac(f"Ethree_{r['model_rdm']}", float(r["spearman_rho"])); mac(f"EthreeP_{r['model_rdm']}", float(r["p_perm"]), "{:.3f}")
-        mac(f"EthreeNull_{r['model_rdm']}", float(r["null_95"]))
+        mac(f"EthreeNull_{r['model_rdm']}", float(r["null_95"])); mac(f"EthreeBetween_{r['model_rdm']}", float(r["rho_between_clips"]))
     if e3:
         mac("EthreeNWindows", e3[0]["n_windows"], "{}")
     e3r = read("e3_roi_rsa")
@@ -197,12 +225,12 @@ def main():
 
     # ---------------- LaTeX tables
     if e1:
-        lines = ["\\begin{tabular}{llrrrrr}", "\\toprule", "ROI & group & $r$ (no-audio) & 95\\% CI & $\\rho$ & $r$ (trimodal) & $p_\\mathrm{FDR}$ \\\\", "\\midrule"]
+        lines = ["\\begin{tabular}{llrrrrrrr}", "\\toprule", "ROI & group & $n$ & $r$ (no-audio) & 95\\% CI & $r$ (flat$=0$) & $\\rho$ & $r$ (trimodal) & $p_\\mathrm{FDR}$ \\\\", "\\midrule"]
         full = {r["roi"]: r for r in read("e1_roi_full")}
         for r in e1:
             g = next((g for g, m in GROUPS.items() if r["roi"] in m), "other").replace("_", " ")
             star = "$^*$" if int(r["sig_fdr"]) else ""
-            lines.append(f"{tex_escape(r['roi'])} & {g} & {float(r['r_pearson']):.2f}{star} & [{float(r['ci_lo']):.2f}, {float(r['ci_hi']):.2f}] & {float(r['r_spearman']):.2f} & {float(full[r['roi']]['r_pearson']):.2f} & {float(r['p_fdr']):.3f} \\\\")
+            lines.append(f"{tex_escape(r['roi'])} & {g} & {r['n_clips']} & {float(r['r_pearson']):.2f}{star} & [{float(r['ci_lo']):.2f}, {float(r['ci_hi']):.2f}] & {float(r['r_flat_as_zero']):.2f} & {float(r['r_spearman']):.2f} & {float(full[r['roi']]['r_pearson']):.2f} & {float(r['p_fdr']):.3f} \\\\")
         lines += ["\\bottomrule", "\\end{tabular}"]
         (T / "e1_roi.tex").write_text("\n".join(lines) + "\n")
     if e2:
@@ -212,9 +240,9 @@ def main():
         lines += ["\\bottomrule", "\\end{tabular}"]
         (T / "e2_summary.tex").write_text("\n".join(lines) + "\n")
     if e3:
-        lines = ["\\begin{tabular}{lrrr}", "\\toprule", "model RDM & Spearman $\\rho$ & null 95th pct & $p$ \\\\", "\\midrule"]
+        lines = ["\\begin{tabular}{lrrrr}", "\\toprule", "model RDM & Spearman $\\rho$ (all pairs) & $\\rho$ (between-clip pairs) & null 95th pct & $p$ \\\\", "\\midrule"]
         for r in e3:
-            lines.append(f"{tex_escape(r['model_rdm'])} & {float(r['spearman_rho']):.3f} & {float(r['null_95']):.3f} & {float(r['p_perm']):.3f} \\\\")
+            lines.append(f"{tex_escape(r['model_rdm'])} & {float(r['spearman_rho']):.3f} & {float(r['rho_between_clips']):.3f} & {float(r['null_95']):.3f} & {float(r['p_perm']):.3f} \\\\")
         lines += ["\\bottomrule", "\\end{tabular}"]
         (T / "e3_rsa.tex").write_text("\n".join(lines) + "\n")
     if e4:
@@ -225,6 +253,14 @@ def main():
             lines.append(f"{c} & {tex_escape(target)} & {fmt_ci(rt['diff_z'], rt['ci_lo'], rt['ci_hi'])} ({rt['target_rank']}) & {fmt_ci(rv['diff_z'], rv['ci_lo'], rv['ci_hi'])} ({rv['target_rank']}) \\\\")
         lines += ["\\bottomrule", "\\end{tabular}"]
         (T / "e4_localizer.tex").write_text("\n".join(lines) + "\n")
+    ac = read("e1_across_clip"); ce = read("e1_ceiling_full_vs_noaudio")
+    if ac and ce:
+        ced = {r["roi"]: r for r in ce}
+        lines = ["\\begin{tabular}{lrrr}", "\\toprule", "ROI & across-clip $r$ & across-clip $\\rho$ & TRIBE full vs.\\ no-audio $r$ \\\\", "\\midrule"]
+        for r in ac:
+            lines.append(f"{tex_escape(r['roi'])} & {float(r['r_across_clips']):.2f} & {float(r['rho_across_clips']):.2f} & {float(ced[r['roi']]['r_full_vs_noaudio']):.2f} \\\\")
+        lines += ["\\bottomrule", "\\end{tabular}"]
+        (T / "e1_across_clip.tex").write_text("\n".join(lines) + "\n")
     # ROI definition table
     lines = ["\\begin{tabular}{llp{5.5cm}r}", "\\toprule", "ROI & hemi & HCP-MMP1 parcels & vertices \\\\", "\\midrule"]
     sizes = json.loads((T / "roi_sizes.json").read_text())

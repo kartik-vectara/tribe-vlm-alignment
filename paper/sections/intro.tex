@@ -22,14 +22,17 @@ representational geometry of the two models with representational similarity ana
 \emph{where} on the cortex each kind of simulation works: early visual cortex, category-selective
 visual areas, auditory cortex, the language network, or the default-mode network.
 
-\paragraph{What we found.} The thesis holds only in part, and the part is specific. Asked directly,
-the VLM reproduces TRIBE~v2's time courses in auditory, anterior temporal and default-mode cortex
-($r\approx0.3$--$0.5$ within clips), where the encoding model's output follows slow, nameable changes
-in the stimulus (someone starts speaking, a musician plays, the shot is silent). It does not reproduce
-the category-selective ventral visual areas, and the face area is anti-correlated. Through a learned
-mapping, its annotations carry language- and face-related signal but less of the total signal than five
-low-level image and sound features. We therefore conclude that a VLM cannot replace an fMRI encoding
-model, but that it can simulate the content-level part of what the encoding model predicts.
+\paragraph{What we found.} The thesis holds only at the level of content, not of dynamics. Within a
+clip, the VLM's region ratings do not track TRIBE~v2's predicted time courses in any region once an
+onset artefact is removed and a proper null is used (mean $r=\EoneMeanR$). Between clips, the VLM's
+ratings predict which clips drive TRIBE~v2's auditory, temporal, scene and object regions ($r$ up to
+\AcrossASTS), and the representational geometry of its 30 content annotations over 5\,s windows matches
+TRIBE~v2's whole-cortex geometry ($\rho=\EthreeVlmAnn$) better than low-level features or CLIP
+embeddings do. A learned mapping from the annotations recovers language- and face-area signal, but five
+low-level image and sound features predict more of the total. The fusiform face area is the clearest
+failure: the VLM rates it like a textbook, TRIBE~v2 does not respond to faces there. We therefore
+conclude that a VLM cannot replace an fMRI encoding model, but that it can simulate what the encoding
+model will say about a clip's content, and roughly which regions that engages.
 
 \paragraph{Framing caveat.}
 TRIBE~v2's outputs are model predictions, not measured brain activity. Agreement between the VLM and
@@ -48,8 +51,8 @@ computing both TRIBE conditions from one feature extraction) in \cref{sec:method
 \paragraph{Contributions.}
 (1)~A preregistered, fully scripted protocol for comparing a VLM with an fMRI encoding model, with every
 number in this paper generated from result files. (2)~Zero-shot results: a VLM rating cortical regions
-from functional descriptions correlates with TRIBE~v2 within clips at $r=\EoneMeanR$ on average over
-21 ROIs, with a clear regional pattern. (3)~Learned results: a leave-clip-out mapping from VLM
+from functional descriptions does not track TRIBE~v2 within clips ($r=\EoneMeanR$) but does predict its
+between-clip regional means, and the VLM's annotation geometry matches TRIBE~v2's ($\rho=\EthreeVlmAnn$). (3)~Learned results: a leave-clip-out mapping from VLM
 annotations recovers language-related and face-area signal but is beaten on average by five low-level
 image and sound features, while CLIP image embeddings do not generalise across \NClipsMain{} clips.
 (4)~A quantification of how much of TRIBE~v2's signal depends on audio the VLM cannot access.

@@ -228,3 +228,53 @@ deployments are INACTIVE / 0 replicas and will be deleted once the new one is va
   no API calls (all 27 clips and all VLM calls served from the committed caches), `paper/numbers.tex`
   byte-identical to the original, PDF rebuilt (732 KB).
 - Repository pushed to the private personal repo github.com/kartik-vectara/tribe-vlm-alignment.
+
+## 13. Independent review (2026-11-10) and the corrections it forced
+
+An independent reviewer (a separate agent with no context, reading paper + code + result files)
+found two artefacts that reversed conclusions and several smaller problems. All were fixed before the
+paper text was rewritten; the first circulated numbers (E1 mean r 0.29, auditory 0.52; E3 rho <= 0.08)
+were wrong and are superseded.
+
+1. **HRF onset ramp (critical).** `np.convolve(x, h)[:T]` zero-pads before t = 0, so every HRF-convolved
+   VLM series started with a 7 s ramp from 0; TRIBE's output has an onset transient (first ~5 outputs
+   are produced without pre-clip context, ~0.5 SD low). The shared ramp produced r ≈ 0.25 even between
+   unrelated clips (clip-swap null) and was what the pilot "HRF helps a lot" finding selected. Fix:
+   edge-padded convolution (`stats.convolve_hrf`), analyses restricted to t >= 5 s
+   (`analysis.start_s`), and a clip-swap (derangement) null as the primary null, which keeps each clip's
+   temporal structure in both models; the circular-shift null is kept as secondary (exhaustive shifts).
+   Pilot selection re-run under the corrected transform: describe-then-rate, HRF, lag +2 s (variant
+   unchanged, so no VLM re-run was needed). Corrected E1: mean within-clip r 0.03, no ROI significant.
+2. **E3 within-clip z-scoring (critical).** z-scoring TRIBE and the annotations within clip forces a
+   clip's windows apart and inverted the block structure relative to the raw description/CLIP RDMs.
+   Fix: all RDMs from un-z-scored data, between-clip-only rho reported. Corrected: annotation RDM
+   rho = 0.41 (p = 0.001), description 0.18, low-level 0.26, CLIP 0.23.
+3. **E4 within-clip z-scoring (high).** Removed most of the contrast (clips wholly in one quartile
+   contribute 0). Fix: global z-scoring (pooled over clips), t >= 5 s, 2000 bootstraps. Corrected:
+   scenes PPA +1.22 (rank 1), bodies LOC +0.88 (rank 2), faces FFA +0.14 (rank 6), text VWFA +0.25 (rank 7).
+4. **Self-consistency Fisher inflation.** |r| clipped at 0.99 before Fisher averaging; plain means also
+   reported (Fisher 0.51 / plain 0.38).
+5. **Ridge penalties.** Chosen alphas are now saved (`e2_alphas_*.csv`); the inner leave-clip-out CV
+   often picks the top of the grid (1e9), i.e. an almost-correlation-weighted predictor; disclosed in the
+   methods. Grid extended to 1e9. Motion-energy feature no longer has an artificial 0 at t = 0.
+6. **Prose.** FFA contradiction between results and discussion, H4 wording, "largest drop in auditory
+   ROIs" (false), DMN vs early visual claims, hand-typed category counts, warm-clip cost (median of warm
+   clips now), E2 penalty claims — all rewritten from the regenerated macros.
+7. **Disclosure.** Per-ROI n (13–24 because of flat VLM ratings) and the flat-as-zero sensitivity are now
+   in the per-ROI table; the TRIBE full-vs-no-audio agreement ceiling is tabulated; E4 bootstrap 2000;
+   per-ROI RSA 1000 permutations; circular-shift null exhaustive (only ~16 distinct shifts exist for 25
+   samples).
+
+## 14. Deviations from PREREGISTRATION.md (final list, supersedes §11)
+
+1. Analyses use t >= 5 s of each clip (TRIBE onset transient), not all 30 s.
+2. HRF convolution edge-padded; primary null = clip-swap derangements (1000), circular-shift null
+   secondary and exhaustive (not >= 1000 random shifts).
+3. Ridge penalty by nested leave-clip-out CV (grid 1e0–1e9), not sklearn RidgeCV.
+4. E3 RDMs from raw (un-z-scored) data; E4 contrasts on globally z-scored data.
+5. VLM output format and 0.5 Hz cadence (pilot).
+6. schumann excerpt re-cut (TRIBE-side failure); no exclusions.
+7. Yeo-7 not used; no local parity check; no vertex-level FDR for the surface maps (figure threshold
+   r > 0.02 is descriptive only).
+8. Within-clip r is undefined for flat VLM ratings (n per ROI 11–24); both the defined-only and the
+   flat-as-zero estimates are reported.

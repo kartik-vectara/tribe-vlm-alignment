@@ -45,7 +45,8 @@ def low_level(clip: Path, clip_id: str, words: list[dict]) -> np.ndarray:
     imgs = [np.asarray(Image.open(p).convert("L"), dtype=np.float32) / 255 for p in frames_1hz(clip, clip_id)]
     lum = np.array([im.mean() for im in imgs])
     con = np.array([im.std() for im in imgs])
-    mot = np.array([0.0] + [np.abs(imgs[k] - imgs[k - 1]).mean() for k in range(1, len(imgs))])
+    mot = np.array([np.abs(imgs[k] - imgs[k - 1]).mean() for k in range(1, len(imgs))])
+    mot = np.concatenate([[mot[0]], mot])            # t = 0 copies t = 1 (no artificial onset marker)
     # audio RMS per second from the 16 kHz mono wav
     import wave
     with wave.open(str(clip.with_suffix(".wav"))) as w:

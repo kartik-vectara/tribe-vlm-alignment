@@ -2,19 +2,20 @@ TRIBE~v2 is a trimodal brain-encoding model that predicts average-subject fMRI r
 the cortical surface. We ask whether a general-purpose vision--language model (GLM-5.3-Flash) that has
 never seen fMRI already contains what the encoding model computes, so that it could stand in for it.
 On \NClipsMain{} openly licensed 30\,s clips we showed the VLM 0.5\,Hz frames and a transcript and
-asked it, per second, to rate 21 cortical regions from one-line functional descriptions, to annotate 30
-content features and to describe the scene; we ran TRIBE~v2 on a dedicated single-L4 deployment in a
-trimodal and a no-audio condition. Zero-shot, the VLM's ratings correlated with TRIBE~v2's no-audio ROI
-time courses at $r=\EoneMeanR$ within clips on average (\EoneNSig/21 ROIs significant), best in
-auditory (\EoneGroupAuditory) and language/STS cortex (\EoneGroupLanguageSts) and worst in
-category-selective visual areas (\EoneGroupCategorySelective; FFA \EoneRFFA), the opposite of our
-preregistered H1. With leave-clip-out ridge regression, VLM annotations reached $r=\EtwoROIVlmAnn$ over
-ROIs, below five low-level features (\EtwoROILowLevel) but above CLIP embeddings (\EtwoROIClipEmb);
-the VLM's advantage was confined to language-related cortex and FFA. We found negligible
-representational similarity between the models ($\rho\le\EthreeVlmAnn$), and an in-silico localizer
-showed TRIBE~v2 responding to VLM-annotated scenes, bodies and text in the expected regions but not to
-faces in the fusiform. Our answer is therefore a qualified no: the VLM can simulate the slow,
-category-level part of the encoding model's output (is there speech, music, a scene), mostly in
-auditory, temporal and default-mode cortex, but not the ventral visual dynamics that define the
-encoding model, and its symbolic outputs carry less of the signal than five pixel- and sound-level
-features. Everything here is model-to-model. Total cost: \$\TribeUSD{} GPU time, \$\GlmUSD{} tokens.
+asked it to rate 21 cortical regions from one-line functional descriptions, to annotate 30 content
+features and to describe the scene (ratings at the frame times, interpolated to 1\,Hz); we ran TRIBE~v2
+on a dedicated single-L4 deployment in a trimodal and a no-audio condition. Within clips, the VLM's
+ratings did not track TRIBE~v2's no-audio time courses (mean $r=\EoneMeanR$, \EoneNSig/21 ROIs
+significant against a clip-swap null), and our preregistered hypothesis that category-selective
+visual areas would be easiest was not supported (FFA $r=\EoneRFFA$). Between clips the picture
+reverses: the VLM's mean ratings predicted which clips drive TRIBE~v2's auditory, temporal, scene and
+object regions ($r$ up to \AcrossASTS), the RDM of its 30 annotations matched TRIBE~v2's whole-cortex
+RDM at $\rho=\EthreeVlmAnn$ ($p=\EthreePVlmAnn$; low-level features \EthreeLowLevel, CLIP
+\EthreeClipEmb), and a leave-clip-out ridge mapping from the annotations recovered language- and
+face-area signal ($r\approx0.25$) but less of the total than five low-level features
+(\EtwoROIVlmAnn{} vs.\ \EtwoROILowLevel{} over ROIs). An in-silico localizer showed TRIBE~v2 responding
+to VLM-annotated scenes and bodies in the expected regions but not to faces in the fusiform. Removing
+audio from TRIBE~v2 changed its predictions little ($r\ge\CeilMin$ between conditions). Our answer is
+therefore a qualified no: the VLM can simulate the content-level, between-clip structure of the
+encoding model's output, not its within-clip dynamics or its ventral face response. Everything here is
+model-to-model. Total cost: \$\TribeUSD{} GPU time, \$\GlmUSD{} tokens.

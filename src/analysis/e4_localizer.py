@@ -28,10 +28,13 @@ CONTRASTS = {
 def run():
     clips = [c for c in C.clip_ids("main") if C.tribe_available(c) and C.vlm_ann(c) is not None]
     rng = np.random.default_rng(C.CFG["seed"])
-    ann = np.vstack([C.vlm_ann(c) for c in clips])
-    tribe = np.vstack([C.tribe_rois(c, "noaudio") for c in clips])
-    vlm = np.vstack([C.zscore_cols(C.vlm_roi(c)) for c in clips])
-    clip_idx = np.concatenate([[i] * C.DURATION for i in range(len(clips))])
+    V = C.VALID
+    ann = np.vstack([C.vlm_ann(c)[V] for c in clips])
+    # TRIBE and VLM ratings are z-scored GLOBALLY (pooled over clips), so that clips that are wholly
+    # face-rich or face-poor keep their level; within-clip z-scoring removed most of the contrast.
+    tribe = np.vstack([x[V] for x in C.global_zscore([C.tribe_rois(c, "noaudio", zscore=False) for c in clips])])
+    vlm = np.vstack([x[V] for x in C.global_zscore([C.vlm_roi(c) for c in clips])])
+    clip_idx = np.concatenate([[i] * int(V.sum()) for i in range(len(clips))])
     rows = []
     for name, (keys, target) in CONTRASTS.items():
         score = ann[:, [prompts.ANN_IDS.index(k) for k in keys]].mean(1)
@@ -40,7 +43,7 @@ def run():
             d = M[hi].mean(0) - M[lo].mean(0)                       # (21,)
             # bootstrap over clips
             boots = []
-            for _ in range(500):
+            for _ in range(C.CFG["analysis"]["n_bootstrap"]):
                 cs = rng.integers(0, len(clips), len(clips))
                 sel = np.concatenate([np.where(clip_idx == c)[0] for c in cs])
                 s, m = score[sel], M[sel]

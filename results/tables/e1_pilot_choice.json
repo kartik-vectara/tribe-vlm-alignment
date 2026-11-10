@@ -1,6 +1,6 @@
 {
- "mean_r": 0.40511338844613715,
+ "mean_r": 0.20248032066109448,
  "variant": "describe_then_rate",
  "hrf": true,
- "lag_s": 0
+ "lag_s": 2
 }

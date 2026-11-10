@@ -63,7 +63,7 @@ def fig_example_clip():
     bw = json.loads((C.TABLES / "e1_best_worst.json").read_text())
     clip = bw["best_clips"][0][0]
     rois_show = ["FFA", "PPA", "A1", "IFG_lang", "V1", "MT_plus"]
-    t = C.tribe_rois(clip, "noaudio"); v = transform(C.vlm_roi(clip, choice["variant"]), choice["lag_s"], choice["hrf"])
+    t = C.tribe_rois(clip, "noaudio")[C.VALID]; v = transform(C.vlm_roi(clip, choice["variant"]), choice["lag_s"], choice["hrf"])[C.VALID]
     v = C.zscore_cols(v)
     fig, axes = plt.subplots(len(rois_show), 1, figsize=(5.0, 4.2), sharex=True)
     for ax, roi in zip(axes, rois_show):
@@ -73,7 +73,7 @@ def fig_example_clip():
         r = np.corrcoef(t[:, k], v[:, k])[0, 1]
         ax.set_ylabel(roi, rotation=0, ha="right", va="center"); ax.set_yticks([])
         ax.text(1.0, 0.8, f"r = {r:.2f}", transform=ax.transAxes, ha="right", fontsize=7)
-    axes[0].legend(loc="upper left", fontsize=6, ncol=2, frameon=False); axes[-1].set_xlabel("time in clip (s)")
+    axes[0].legend(loc="upper left", fontsize=6, ncol=2, frameon=False); axes[-1].set_xlabel(f"time in clip (s, from {C.T0} s)")
     fig.suptitle(f"clip: {clip}", fontsize=8)
     save(fig, "fig_example_clip")
 
@@ -87,8 +87,9 @@ def fig_e1_bars():
         ax.bar(i, v, color=roi_color(r["roi"]), alpha=0.9 if int(r["sig_fdr"]) else 0.45, edgecolor="none")
         ax.plot([i, i], [lo, hi], color="k", lw=0.8)
         ax.plot(i + 0.3, float(rows_full[r["roi"]]["r_pearson"]), marker="_", color="k", ms=6, mew=1.2)
-    nul = [float(r["null_95"]) for r in rows]
-    ax.fill_between(x, [-n for n in nul], nul, color="0.85", zorder=0, label="95% circular-shift null")
+    nul = [float(r["swap_null_95"]) for r in rows]
+    ax.fill_between(x, [float(r["swap_null_mean"]) - (n - float(r["swap_null_mean"])) for r, n in zip(rows, nul)], nul,
+                    color="0.85", zorder=0, label="clip-swap null (mean ± 95th pct)")
     ax.axhline(0, color="k", lw=0.6); ax.set_xticks(x); ax.set_xticklabels([r["roi"] for r in rows], rotation=60, ha="right")
     ax.set_ylabel("within-clip Pearson r\n(Fisher-z mean over clips)")
     from matplotlib.patches import Patch

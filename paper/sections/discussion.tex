@@ -3,52 +3,64 @@
 
 \paragraph{The answer to our question.} We call a region simulable if a model that has never seen
 fMRI can reproduce the time course that the encoding model predicts for it, either when asked directly
-(E1) or through a light-weight mapping (E2). On that definition our answer is a qualified no: the VLM
-simulates part of the encoding model, and which part depends on the region and on the route. Asked directly, GLM-5.3-Flash is a fair simulator of TRIBE~v2's
-auditory and anterior-temporal/STS responses ($r\approx0.5$ within clips), a modest one of V1,
-precuneus, TPJ and motor cortex ($r\approx0.3$--$0.4$), and not a simulator of the category-selective
-ventral areas at all. Through a learned mapping, its annotations carry the most information about
-language-related cortex and FFA, while five low-level features remain the best predictor of early
-visual cortex and of the average vertex.
+(E1) or through a light-weight mapping (E2). On that definition our answer is a qualified no, and the
+qualification is about time scale. At the scale of seconds within a clip, the VLM's region ratings do
+not track TRIBE~v2 anywhere (E1). At the scale of clips and 5\,s windows, they do: the VLM's mean
+ratings order the clips the way TRIBE~v2 orders them in auditory, temporal, scene and object regions,
+and the geometry of its 30 annotations over windows matches the geometry of TRIBE~v2's whole-cortex
+patterns better than low-level features or CLIP embeddings do (E3). What the VLM contains, in verbal
+form, is therefore the \emph{content} structure of the encoding model's predictions, not their
+dynamics.
 
-\paragraph{Why auditory cortex, when the VLM cannot hear?} The best zero-shot ROIs are the ones for
-which the stimulus category is readable from the transcript and the scene: whether anyone is speaking,
-whether musicians are playing, whether a shot is silent. TRIBE~v2's auditory predictions on 30\,s
-clips are dominated by exactly these slow on/off changes, so a model that knows \emph{that} there is
-sound tracks them even without knowing \emph{what} it sounds like. Removing the transcript lowered the
-A1 agreement more than the language-ROI agreement (H2), which fits this reading. It also fits H4: the
-no-audio TRIBE~v2 condition differs little from the trimodal one at the ROI level, so audio-free input
-is not what limits the VLM.
+\paragraph{Why between clips but not within?} Within a 30\,s clip, TRIBE~v2's predictions move with
+cuts, motion and image statistics at a resolution of one second; the VLM sees one frame every two
+seconds, rates each frame without memory of the previous window, and gives a constant rating for a
+quarter of all clip$\times$ROI pairs. Its ratings are a piecewise-constant description of what is on
+screen, convolved with an HRF. Between clips, the question becomes ``is this a speech clip, a music
+clip, a landscape, a close-up of hands'', which is exactly what the annotations encode and what TRIBE~v2's
+regional means reflect. A first version of our E1 analysis reported $r\approx0.3$ within clips; an
+independent review traced it to a zero-padded HRF convolution that put a 7\,s onset ramp in every VLM
+series, coinciding with an onset transient in TRIBE~v2's output. With edge padding, the first 5\,s
+excluded and a clip-swap null, the within-clip agreement disappears (NOTES.md). We report this because
+it is the kind of artefact that would have confirmed the thesis.
 
 \paragraph{Why not the face area?} The category-selective result is our clearest negative. The VLM's
 face rating is a textbook localizer: it jumps when a face appears and is flat otherwise, and it drives
-its own FFA rating almost perfectly (E4). TRIBE~v2's fusiform prediction does not follow the VLM's
-face annotation (E4, rank \EfourFacesTribeRank{} of 21), and its FFC time courses are better explained
-by low-level features than by any VLM output (E2). We see two possible readings and cannot separate
-them: TRIBE~v2's average-subject FFC prediction may carry little face-specific information on these
-clips (many are animated, black-and-white or low-resolution faces), or its fusiform response may be
-driven by image statistics the VLM's symbolic output does not encode. Either way, a symbolic
-description of ``what is in the picture'' is not what an encoding model's ventral stream responds to,
-at this temporal resolution.
+its own FFA rating (E4, $\Delta z=\EfourFacesVlm$). TRIBE~v2's fusiform prediction does not follow the
+VLM's face annotation (E4, $\Delta z=\EfourFacesTribe$, rank \EfourFacesTribeRank{} of 21; across-clip
+$r=\AcrossFFA$), whereas its scene and body regions do. In the learned mapping the VLM's annotations
+and the low-level features explain FFC about equally (\EtwoVlmAnnFFA{} vs.\ \EtwoLowLevelFFA). We see
+two possible readings and cannot separate them: TRIBE~v2's average-subject FFC prediction may carry
+little face-specific information on these clips (many faces are animated, black-and-white or small),
+or its fusiform response may be driven by image statistics that a symbolic description of ``a face is
+present'' does not encode. Either way, the one region where the VLM is most confident about what
+should happen is the one where the encoding model disagrees.
 
-\paragraph{Zero-shot vs.\ learned.} The two routes rank the ROIs similarly (auditory and language
-cortex high, ventral category areas low), but the zero-shot route achieves higher correlations in its
-best regions than any learned mapping, because the VLM's prior about what a region does acts as a
-strong, well-regularised model that \NClipsMain{} training clips cannot match. Conversely, the learned
-route is the only one that recovers anything in FFA. The VLM's own ROI ratings used as regression
-features (\EtwoROIVlmRoi{} mean $r$) are the best VLM-derived predictor of early visual cortex,
-suggesting that the ratings encode a usable ``visual intensity'' signal even where the direct
-correlation is low.
+\paragraph{Zero-shot vs.\ learned.} The two routes agree on where the VLM is informative (language-
+and STS-related cortex, FFA for the learned route, scene and object regions for the between-clip
+route) and where it is not (V1 dynamics, default-mode cortex, whose ratings the VLM gets backwards
+across clips: \AcrossPCCPrec{} and \AcrossMPFC). The learned mapping from annotations reached
+$r\approx0.25$ in IFG, aSTS and FFA with \NClipsMain{} training clips, but on average five low-level
+features (luminance, contrast, motion energy, audio RMS, word rate) predict TRIBE~v2 better, and the
+ridge penalties the inner CV selected show why: with so few clips the best generalising map is nearly
+a correlation projection, and 30 symbolic features at 0.5\,Hz carry less usable variance than five
+continuous ones at 1\,Hz.
 
-\paragraph{The modality gap and the ceiling.} Three ceilings bound these numbers: the VLM's own
-sampling noise (self-consistency $r=\SelfConsistencyR$ at $T=0.7$), the flat ratings it gives on
-static clips (\EoneFlatFrac\% of clip$\times$ROI pairs), and the 0.5\,Hz frame sampling. The
-agreement in the best ROIs is close to the first ceiling, so better prompting or more samples per
-window would be the first thing to try. More clips would mostly help E2, whose high-dimensional
-feature sets are starved at $n=\NClipsMain$.
+\paragraph{The modality gap.} We expected the VLM's inability to hear to matter (H4). It does not,
+because TRIBE~v2 itself changes little when the audio is removed: its trimodal and no-audio ROI time
+courses correlate at $r=\CeilMin$--\CeilMax{} (auditory ROIs \CeilAud). On 30\,s clips with transcripts,
+most of what the audio contributes to TRIBE~v2's predictions is also available from the text and the
+pictures. The transcript ablation (H2) points the same way: withholding the transcript did not reduce
+the VLM's agreement in language ROIs, only in A1, where the transcript is its cue that sound exists.
+
+\paragraph{The ceiling.} Three ceilings bound these numbers: the VLM's own sample-to-sample
+variability (self-consistency $r=\SelfConsistencyR$ Fisher, \SelfConsistencyPlain{} plain, at
+$T=0.7$), the flat ratings it gives on static content (\EoneFlatFrac\% of clip$\times$ROI pairs), and the
+0.5\,Hz frame sampling with independent 10\,s windows. More samples per window, a sliding window with
+memory, and per-second frames would be the first things to try; more clips would mostly help E2.
 
 \paragraph{Cost.} The study cost us \$\TribeUSD{} of GPU time and \$\GlmUSD{} of tokens for
 \VideoMinutes{} minutes of video. The VLM side is nearly free (\$\GlmUSDPerVideoMin{} per minute of
 video for all variants and ablations); the encoding-model side is dominated by cold starts and
-transcription rather than by the encoder itself. A larger replication would therefore be limited by
-the GPU-minutes of the reference model, not by the VLM.
+transcription rather than by the encoder itself (\TribeMinPerClip{} warm L4-minutes per 30\,s clip). A
+larger replication would therefore be limited by the GPU-minutes of the reference model, not by the VLM.

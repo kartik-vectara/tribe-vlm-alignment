@@ -44,6 +44,7 @@ def build(clips: list[str], keys: list[str], delays: list[int] | None, condition
         if delays:
             X = fir_expand(X, delays)
         Y = C.tribe_vertices(c, condition) if vertices else C.tribe_rois(c, condition)
+        X, Y = X[C.VALID], Y[C.VALID]
         Xs.append(X); Ys.append(Y); G += [gi] * X.shape[0]
     return np.vstack(Xs), np.vstack(Ys), np.array(G)
 
@@ -54,16 +55,25 @@ def _ridge_grid(Xtr, Ytr, Xte, alphas):
     mu, sd = Xtr.mean(0), Xtr.std(0) + 1e-8
     Xtr = (Xtr - mu) / sd; Xte = (Xte - mu) / sd
     ymu = Ytr.mean(0); Ytr = Ytr - ymu
+    with np.errstate(all="ignore"):   # macOS Accelerate emits spurious overflow warnings in matmul; outputs are checked finite
+        return _ridge_grid_inner(Xtr, Ytr, Xte, alphas, mu, sd, ymu)
+
+
+def _ridge_grid_inner(Xtr, Ytr, Xte, alphas, mu, sd, ymu):
     U, s_, Vt = np.linalg.svd(Xtr, full_matrices=False)
     UtY = U.T @ Ytr
     out = {}
     for a in alphas:
         W = Vt.T @ ((s_ / (s_ ** 2 + a))[:, None] * UtY)
         out[a] = Xte @ W + ymu
+        assert np.isfinite(out[a]).all()
     return out
 
 
-def cv_predict(X, Y, groups, n_splits: int, alphas) -> np.ndarray:
+CHOSEN_ALPHAS: list[dict] = []
+
+
+def cv_predict(X, Y, groups, n_splits: int, alphas, tag: str = "") -> np.ndarray:
     """Leave-clip-out predictions. The ridge penalty is chosen per outer fold by an inner
     leave-clip-out CV on the training clips (mean validation r over targets), so that the within-clip
     autocorrelation can never make a small alpha look good (sklearn's RidgeCV uses efficient LOO over
@@ -79,6 +89,7 @@ def cv_predict(X, Y, groups, n_splits: int, alphas) -> np.ndarray:
             for a in alphas:
                 score[a].append(np.nanmean(st.columnwise_pearson(preds[a], Y[tr][ite])))
         best = max(alphas, key=lambda a: np.mean(score[a]))
+        CHOSEN_ALPHAS.append({"tag": tag, "fold": int(groups[te][0]), "alpha": best, "inner_r": float(np.mean(score[best]))})
         pred[te] = _ridge_grid(X[tr], Y[tr], X[te], [best])[best]
     return pred
 
@@ -101,7 +112,7 @@ def run(condition: str = "noaudio"):
     for name, keys in SETS.items():
         X, Y, G = build(clips, keys, None, condition, vertices=False)
         n_splits = min(A["cv"]["n_splits"], len(clips))
-        pred = cv_predict(X, Y, G, n_splits, alphas)
+        pred = cv_predict(X, Y, G, n_splits, alphas, tag=f"{name}:{condition}:roi")
         rc = per_clip_r(pred, Y, G)                       # (clips, 21)
         per_set_clip_roi[name] = rc
         for k, roi in enumerate(ROI_IDS):
@@ -109,7 +120,7 @@ def run(condition: str = "noaudio"):
             roi_rows.append({"feature_set": name, "condition": condition, "roi": roi, "cv_r": point, "ci_lo": lo, "ci_hi": hi})
         # vertices
         Xv, Yv, Gv = build(clips, keys, None, condition, vertices=True)
-        predv = cv_predict(Xv, Yv, Gv, n_splits, alphas)
+        predv = cv_predict(Xv, Yv, Gv, n_splits, alphas, tag=f"{name}:{condition}:vertex")
         rv = per_clip_r(predv, Yv, Gv)                    # (clips, 20484)
         rv_mean = np.array([st.fisher_mean(rv[:, j]) for j in range(rv.shape[1])])
         np.save(C.TABLES / f"e2_vertex_r_{name}_{condition}.npy", rv_mean.astype(np.float32))
@@ -118,6 +129,7 @@ def run(condition: str = "noaudio"):
                         "median_vertex_r": float(np.nanmedian(rv_mean)), "frac_vertices_r_gt_0.1": float((rv_mean > 0.1).mean())})
         print(f"{name:<20} roi r {summary[-1]['mean_roi_r']:.3f}  vertex r {summary[-1]['mean_vertex_r']:.3f}")
     C.save_table(f"e2_roi_{condition}" if condition != "noaudio" else "e2_roi", roi_rows)
+    C.save_table(f"e2_alphas_{condition}", CHOSEN_ALPHAS); CHOSEN_ALPHAS.clear()
     C.save_table(f"e2_summary_{condition}" if condition != "noaudio" else "e2_summary", summary)
     np.savez(C.TABLES / f"e2_per_clip_roi_{condition}.npz", clips=np.array(clips), **per_set_clip_roi)
 
@@ -144,7 +156,7 @@ def run(condition: str = "noaudio"):
         rows = []
         for name in ("vlm_ann", "low_level", "clip_emb"):
             X, Y, G = build(clips, SETS[name], A["fir_delays_tr"], condition, vertices=False)
-            rc = per_clip_r(cv_predict(X, Y, G, n_splits, alphas), Y, G)
+            rc = per_clip_r(cv_predict(X, Y, G, n_splits, alphas, tag=f"{name}:fir"), Y, G)
             rows.append({"feature_set": name, "fir_delays": str(A["fir_delays_tr"]), "mean_roi_r": st.fisher_mean(rc.ravel()),
                          "mean_roi_r_no_fir": next(s["mean_roi_r"] for s in summary if s["feature_set"] == name)})
         C.save_table("e2_fir", rows)

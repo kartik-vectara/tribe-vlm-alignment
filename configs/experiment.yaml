@@ -38,9 +38,11 @@ rois:
   zscore_within_clip: true
 
 analysis:
+  start_s: 5                      # TRIBE's first 5 outputs are produced without pre-clip context (onset transient); excluded everywhere
+  n_swap_permutations: 1000       # clip-swap (derangement) null, the primary null for within-clip statistics
   lags_s: [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6]   # chosen on the pilot only
   cv: {kind: group_kfold_by_clip, n_splits: 5}
-  ridge_alphas: [1, 10, 100, 1000, 10000, 100000, 1000000, 10000000]   # chosen per outer fold by inner leave-clip-out CV
+  ridge_alphas: [1, 10, 100, 1000, 10000, 100000, 1000000, 10000000, 100000000, 1000000000]   # chosen per outer fold by inner leave-clip-out CV
   fir_delays_tr: [0, 1, 2, 3, 4]
   n_permutations: 1000
   n_bootstrap: 2000
