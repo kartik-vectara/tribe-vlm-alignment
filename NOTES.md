@@ -221,3 +221,10 @@ deployments are INACTIVE / 0 replicas and will be deleted once the new one is va
    was not needed in the end.
 4. E3 per-ROI p-values reported but not interpreted when |rho| < 0.05 (§9).
 5. Yeo-7 networks not used (§3); local parity check not run (§4).
+
+## 12. Phase H checks
+
+- Clean clone (`git clone` into a scratch directory, `make setup && make test && make all`): exit 0,
+  no API calls (all 27 clips and all VLM calls served from the committed caches), `paper/numbers.tex`
+  byte-identical to the original, PDF rebuilt (732 KB).
+- Repository pushed to the private personal repo github.com/kartik-vectara/tribe-vlm-alignment.
