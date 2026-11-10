@@ -6,7 +6,7 @@ tribe:
   deployment: null                # set after the ablation-v1 deployment is promoted; null = production
   gpu: L4
   usd_per_minute: 0.014167        # $0.85 / h, confirmed from the 2026-10-29 invoice
-  conditions: [full, noaudio]     # full = video+audio+text; noaudio = video+text (VLM-matched)
+  conditions: [full, noaudio]     # full = video+audio+text; noaudio = audio features zeroed at the encoder input ("audio-masked (imputed)": TRIBE imputes the audiovisual response from video+text)
   tr_seconds: 1.0
   hemodynamic_offset_s: 5.0       # already applied inside TRIBE (README); we do NOT shift again
   n_vertices: 20484
@@ -28,7 +28,7 @@ vlm:
   max_tokens: 2600                # keyed JSON: ~340 output tokens per rated second x 5 per window + margin
   temperature: 0.0
   rpm_limit: 12                   # account limit is 15 RPM / 100k TPM
-  prompt_variant: describe_then_rate   # chosen on the pilot (mean r 0.41 vs 0.35 for direct; see NOTES.md)
+  prompt_variant: describe_then_rate   # chosen on the pilot (see results/tables/e1_pilot_variant.csv and NOTES.md)
   self_consistency: {k: 2, temperature: 0.7, clips: 5}
   transcript_ablation_clips: 5
   rating_scale_max: 9             # integer 0-9
@@ -39,14 +39,23 @@ rois:
 
 analysis:
   start_s: 5                      # TRIBE's first 5 outputs are produced without pre-clip context (onset transient); excluded everywhere
+  end_s: 28                       # exclusive: TRIBE's last two outputs (t = 28, 29) carry an end transient (see e1_onset_curve.csv); excluded everywhere
+  # Primary within-clip transform of the VLM rating, fixed from TRIBE v2's documentation rather than from the pilot:
+  # TRIBE's output is already stimulus-aligned (the 5 s hemodynamic lag is removed inside the model), so an
+  # HRF-convolved rating must be advanced by the HRF peak (5 s) to keep only the dispersion.
+  primary_transform: {hrf: true, lag_s: -5}
+  raw_transform: {hrf: false, lag_s: 0}          # reported alongside
+  language_start_s: 10            # sensitivity: later start for language/STS ROIs (their onset depression lasts ~10 s)
   n_swap_permutations: 1000       # clip-swap (derangement) null, the primary null for within-clip statistics
-  lags_s: [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6]   # chosen on the pilot only
+  lags_s: [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6]   # sensitivity grid (the pilot selection used the same grid)
   cv: {kind: group_kfold_by_clip, n_splits: 5}
-  ridge_alphas: [1, 10, 100, 1000, 10000, 100000, 1000000, 10000000, 100000000, 1000000000]   # chosen per outer fold by inner leave-clip-out CV
+  ridge_alphas: [1, 10, 100, 1000, 10000, 100000, 1000000, 10000000, 100000000, 1000000000]   # chosen per target and outer fold by inner leave-clip-out CV
+  pca_dims: [5, 10, 20, 50]       # PCA-reduced CLIP baseline: dimension chosen in the inner loop (with alpha)
+  n_cv_null: 200                  # clip-label permutations for the E2 null (ROI targets)
   fir_delays_tr: [0, 1, 2, 3, 4]
   n_permutations: 1000
   n_bootstrap: 2000
   fdr_q: 0.05
-  rsa_window_s: 5
+  rsa_window_s: 5                 # the analysed seconds are split into windows of this nominal length (5-6 s)
   embedding_model: "sentence-transformers/all-MiniLM-L6-v2"
   clip_embedding_model: "ViT-B-32/laion2b_s34b_b79k"      # open_clip

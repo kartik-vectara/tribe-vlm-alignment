@@ -1,0 +1,12 @@
+{
+ "r_global_means": 0.10598255577547552,
+ "p_global_means": 0.62209650610727,
+ "r_speech_vs_vlm_global": 0.4774724433986517,
+ "r_speech_vs_tribe_global": -0.1312949560187373,
+ "n_speech_clips": 7,
+ "n_nonspeech_clips": 17,
+ "mean_r_partial_global": 0.33571537854230804,
+ "n_sig_fdr": 6,
+ "n_sig_fdr_partial_speech": 0,
+ "n_sig_fdr_nonspeech": 0
+}

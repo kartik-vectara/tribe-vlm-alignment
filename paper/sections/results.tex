@@ -1,165 +1,180 @@
 \section{Results}
 \label{sec:results}
 
-All main-set numbers are on \NClipsMain{} clips (seconds 5--29 of each 30\,s clip, see
-\cref{sec:methods}); we used the pilot clips only for the choices in \cref{sec:methods} (variant
-\PilotVariant, HRF-convolved ratings, lag \PilotLag\,s; pilot mean $r$ \PilotRDescribeThenRate{} vs.\
-\PilotRDirect{} for the direct variant). Unless we state otherwise, the TRIBE~v2 target is the no-audio
-(video + text) condition, which matches what the VLM can see; we report the trimodal condition alongside.
-We summarise first: the VLM does not reproduce TRIBE~v2's second-to-second dynamics within a clip
-(E1), but it does reproduce the between-clip structure of TRIBE~v2's predictions (E1 across clips, E3)
-and, through a learned mapping, part of the language- and face-related signal (E2); TRIBE~v2's own
-face-area response does not follow faces the way the VLM expects (E4).
+All main-set numbers are on \NClipsMain{} clips and seconds \AnalysisStart--\AnalysisEnd{} of each clip. Unless we
+state otherwise, the TRIBE~v2 target is the audio-masked condition; the trimodal condition is reported alongside.
 
 \input{sections/results_e1}
-
-\begin{table}[t]
-  \centering\scriptsize
-  \caption{Across-clip agreement and the audio-dependence ceiling. Across-clip $r$/$\rho$: correlation
-  over the \NClipsMain{} clips between the VLM's mean rating and TRIBE~v2's mean no-audio response.
-  Last column: within-clip correlation between TRIBE~v2's trimodal and no-audio time courses
-  (Fisher mean over clips), i.e.\ how much of the target the audio changes at all.}
-  \label{tab:across}
-  \input{../results/tables/e1_across_clip.tex}
-\end{table}
-
-\begin{table}[t]
-  \centering\scriptsize
-  \caption{Lag$\times$HRF sensitivity of the within-clip E1 statistic on the main set (mean $r$ over
-  ROIs and clips; bold = the preregistered, pilot-chosen setting) with the clip-swap null mean.}
-  \label{tab:sens}
-  \input{../results/tables/e1_lag_sensitivity.tex}
-\end{table}
 
 \subsection{E2: learned simulation}
 \label{sec:e2}
 
-\begin{figure}[t]
+\begin{table}[tbp]
+  \centering\small
+  \caption{E2 summary (audio-masked target, within-clip standardisation, per-target penalties): number of
+  features $d$, mean leave-clip-out $r$ over the 21 ROIs with the clip-permutation null (\NCvNull{} derangements)
+  for the key sets, and the mean and the fraction $>0.1$ over the 20,484 vertices.}
+  \label{tab:e2}
+  \resizebox{\linewidth}{!}{\input{../results/tables/e2_summary.tex}}
+\end{table}
+
+\begin{figure}[tbp]
   \centering
-  \includegraphics[width=\linewidth]{fig_e2_bars.pdf}
-  \caption{Leave-clip-out ridge prediction of TRIBE~v2 ROI time courses from each feature set
-  (Fisher-$z$ mean of within-clip $r$ over clips, bootstrap 95\% CIs).}
-  \label{fig:e2bars}
+  \includegraphics[width=\linewidth]{fig_e2_heat.pdf}
+  \caption{Leave-clip-out ridge prediction of TRIBE~v2 ROI time courses (audio-masked) from each feature set:
+  Fisher-$z$ mean of the within-clip $r$ over clips. Bold: bootstrap 95\% CI above zero (uncorrected).}
+  \label{fig:e2heat}
 \end{figure}
 
-\begin{figure}[t]
+\begin{figure}[tbp]
   \centering
-  \includegraphics[width=\linewidth]{fig_e2_surface.png}
-  \caption{Vertex-wise leave-clip-out $r$ on fsaverage5 (inflated, lateral and medial views) for VLM
-  annotations, low-level features, CLIP embeddings and annotations + descriptions; the display threshold
-  $r>0.02$ is descriptive (no vertex-level test).}
+  \includegraphics[width=0.92\linewidth]{fig_e2_surface.png}
+  \caption{Vertex-wise leave-clip-out $r$ on the inflated fsaverage5 surface for the low-level features, the VLM
+  annotations, the VLM region ratings and the PCA-reduced CLIP baseline (audio-masked target). The display
+  threshold is descriptive (no vertex-level test).}
   \label{fig:e2surf}
 \end{figure}
 
-\begin{table}[t]
+\Cref{tab:e2}, \cref{fig:e2heat} and \cref{fig:e2surf} give the leave-clip-out accuracy of the ridge regressions.
+Against the clip-permutation null, only the five low-level features predicted TRIBE~v2's within-clip dynamics
+above chance (mean ROI $r=\EtwoROILowLevel$, null 95th percentile \EtwoNullNinetyFiveLowLevel,
+$p=\EtwoNullPLowLevel$). The 30 VLM annotations reached \EtwoROIVlmAnn{} ($p=\EtwoNullPVlmAnn$), the VLM's 21
+region ratings \EtwoROIVlmRoi{} ($p=\EtwoNullPVlmRoi$), the description embeddings \EtwoROIVlmDesc, the 512-d
+CLIP embeddings \EtwoROIClipEmb{} ($p=\EtwoNullPClipEmb$) and the PCA-reduced CLIP baseline
+\EtwoROIClipEmbPca{} ($p=\EtwoNullPClipEmbPca$). Concatenations did not change this ordering (annotations +
+descriptions \EtwoROIVlmAnnPlusDesc, all VLM outputs \EtwoROIVlmAll, annotations + low-level
+\EtwoROIVlmAnnPlusLowLevel, CLIP + annotations \EtwoROIClipEmbPlusVlmAnn). Per ROI (\cref{fig:e2heat},
+\cref{tab:e2roi}), the low-level set had a CI above zero in \EtwoNCIPosLowLevel{} ROIs, led by early visual
+cortex (V2/V3 \EtwoLowLevelVTwoVThree, V1 \EtwoLowLevelVOne); the annotations' best ROIs were anterior STS
+(\EtwoVlmAnnASTS) and posterior STS (\EtwoVlmAnnPSTS), i.e.\ where the annotations name speech, but only
+\EtwoNCIPosVlmAnn{} of their 21 uncorrected CIs excluded zero. The fusiform parcel was predicted about equally by
+the annotations (\EtwoVlmAnnFFA) and the low-level features (\EtwoLowLevelFFA).
+
+\paragraph{Standardisation and cadence.} \Cref{tab:e2global} shows that the comparison depends on what is
+standardised. With global standardisation the pooled $r$, which includes between-clip variance, is highest for
+the VLM annotations (\EtwoGlobalPooledVlmAnn) and the VLM region ratings (\EtwoGlobalPooledVlmRoi), then the
+512-d CLIP embeddings (\EtwoGlobalPooledClipEmb); the low-level features, whose clip means carry no useful
+between-clip information, fall to \EtwoGlobalPooledLowLevel. Within clips the ordering is unchanged. Resampling
+the low-level features to the VLM's 0.5\,Hz cadence left them at \EtwoCadenceLowLevel; the CLIP sets stayed near
+zero (\EtwoCadenceClipEmb, \EtwoCadenceClipEmbPca). FIR delays changed the means to \FIRVlmAnn{} (annotations),
+\FIRLowLevel{} (low-level) and \FIRClipEmb{} (CLIP). The inner cross-validation chose the top of the penalty grid
+for \AlphaTopFracAll\% of the ROI targets over all sets (\cref{app:alphas}); we read this as a statement about
+how little within-clip signal a linear map can transfer across clips, not about any particular model.
+
+\begin{table}[tbp]
   \centering\small
-  \caption{E2 summary: number of features $d$, mean leave-clip-out $r$ over the 21 ROIs, mean and
-  fraction $>0.1$ over the 20,484 vertices (no-audio TRIBE~v2 target).}
-  \label{tab:e2}
-  \input{../results/tables/e2_summary.tex}
+  \caption{E2 standardisation variants (audio-masked target, mean over the 21 ROIs). Within-clip
+  standardisation is the preregistered metric; global standardisation keeps between-clip differences and is
+  scored both as within-clip $r$ and as pooled $r$ over all analysed timesteps; the last column resamples the
+  low-level and CLIP features to the VLM's 0.5\,Hz cadence.}
+  \label{tab:e2global}
+  \resizebox{\linewidth}{!}{\input{../results/tables/e2_global.tex}}
 \end{table}
 
-\Cref{tab:e2} and \cref{fig:e2bars} give the leave-clip-out accuracy of our ridge regressions from each
-feature set. Averaged over ROIs, the five low-level features predicted TRIBE~v2 best
-($r=\EtwoROILowLevel$; vertex mean \EtwoVtxLowLevel), the 30 VLM annotations reached
-\EtwoROIVlmAnn{} (vertex mean \EtwoVtxVlmAnn), the VLM's 21 zero-shot ROI ratings used as features
-\EtwoROIVlmRoi{}, the 384-d description embeddings \EtwoROIVlmDesc{}, and the 512-d CLIP embeddings
-\EtwoROIClipEmb{} (vertex mean \EtwoVtxClipEmb). Concatenations improved on the annotations alone
-(annotations + descriptions \EtwoROIVlmAnnPlusDesc{}, all VLM outputs \EtwoROIVlmAll{}, annotations +
-low-level \EtwoROIVlmAnnPlusLowLevel{}, CLIP + annotations \EtwoROIClipEmbPlusVlmAnn{}) but none reached
-the low-level baseline. The penalties chosen by the inner leave-clip-out CV (per outer fold:
-annotations \AlphaVlmAnn; low-level \AlphaLowLevel; CLIP \AlphaClipEmb) often sat at the top of the
-grid, i.e.\ with \NClipsMain{} training clips the best generalising linear map is close to a
-correlation-weighted projection rather than a fitted regression.
-
-The regional pattern is more informative than the average. VLM annotations were best in the
-language/STS group (IFG \EtwoVlmAnnIFGLang{}; cf.\ low-level \EtwoLowLevelIFGLang{}) and in FFA
-(\EtwoVlmAnnFFA{} vs.\ low-level \EtwoLowLevelFFA{}), i.e.\ where the annotations name the relevant
-content (speech, faces). Low-level features were best in V1 (\EtwoLowLevelVOne{} vs.\ annotations
-\EtwoVlmAnnVOne{}) and in dorsal visual cortex, where luminance and motion energy drive TRIBE~v2's
-predictions. CLIP's only notable ROI was PPA (\EtwoClipEmbPPA{}).
-
-\paragraph{H3.} Our preregistered contrasts (annotations minus low-level, Fisher $z$, bootstrap CI
-over clips) were \HthreeAnnMinusLowlevelCategorySelective{} for the category-selective group,
-\HthreeAnnMinusLowlevelLanguageSts{} for language/STS, \HthreeAnnMinusLowlevelDmn{} for DMN and
-\HthreeAnnMinusLowlevelVOne{} for V1. The V1 part of H3 holds (low-level wins clearly); the ``VLM beats
-low-level in high-level ROIs'' part holds only as a trend for language/STS, not for category-selective
-or DMN ROIs. The second part of H3, that VLM annotations fall short of CLIP, is not supported:
-annotations minus CLIP over all ROIs was \HthreeAnnMinusClipAll{} (numerically in the VLM's favour),
-and overall annotations minus low-level was \HthreeAnnMinusLowlevelAll{}. Adding FIR delays of 0--4 TRs
-changed the means to \FIRVlmAnn{} (annotations), \FIRLowLevel{} (low-level) and \FIRClipEmb{} (CLIP).
+\paragraph{H3.} The preregistered contrasts (annotations minus low-level, Fisher $z$, bootstrap CI over clips)
+were \HthreeAnnMinusLowlevelCategorySelective{} for the category-selective group,
+\HthreeAnnMinusLowlevelLanguageSts{} for language/STS, \HthreeAnnMinusLowlevelDmn{} for the default-mode group
+and \HthreeAnnMinusLowlevelVOne{} for V1. The ``not in V1'' clause is consistent with the data, but as a reversal
+(low-level wins) rather than a null; the ``better than low-level in high-level ROIs'' clause is not supported in
+any group, and the default-mode contrast is a reversal with a CI excluding zero. The second clause, that the
+annotations fall short of CLIP, is not supported either: annotations minus CLIP over all ROIs was
+\HthreeAnnMinusClipAll{} (minus the PCA-reduced CLIP baseline \HthreeAnnMinusClippcaAll), i.e.\ no difference.
+Overall, annotations minus low-level was \HthreeAnnMinusLowlevelAll. H3 is not supported.
 
 \subsection{E3: representational similarity}
 \label{sec:e3}
 
-\begin{figure}[t]
+\begin{figure}[tbp]
   \centering
   \includegraphics[width=\linewidth]{fig_rdm.pdf}
-  \caption{Window-level (5\,s) RDMs over all main-clip windows (\EthreeNWindows{} windows, clip
-  boundaries as thin lines): TRIBE~v2 whole-cortex patterns, VLM description embeddings, VLM
-  annotations (all from un-z-scored data).}
+  \caption{Window-level RDMs over all \EthreeNWindows{} main-clip windows (\EthreeWindowsPerClip{} per clip, clip
+  boundaries as thin white lines), rank-transformed for display: TRIBE~v2 whole-cortex patterns, VLM annotations,
+  low-level features and CLIP embeddings.}
   \label{fig:rdm}
 \end{figure}
 
-\begin{table}[t]
+\begin{table}[tbp]
   \centering\small
-  \caption{E3: Spearman correlation between the TRIBE~v2 whole-cortex RDM and each model RDM, over all
-  window pairs and over between-clip pairs only, with the clip-permutation null.}
+  \caption{E3: Spearman correlation between the TRIBE~v2 whole-cortex RDM and each model RDM over between-clip
+  window pairs (primary) and over all pairs, with the clip-permutation null (95th percentile) and $p$-values
+  FDR-corrected across the four model RDMs.}
   \label{tab:e3}
-  \input{../results/tables/e3_rsa.tex}
+  \resizebox{\linewidth}{!}{\input{../results/tables/e3_rsa.tex}}
 \end{table}
 
-This is where the VLM's output matches the encoding model best (\cref{tab:e3}, \cref{fig:rdm}). The
-TRIBE~v2 whole-cortex RDM correlated with the RDM of the VLM's 30 annotations at
-$\rho=\EthreeVlmAnn$ (between-clip pairs only: \EthreeBetweenVlmAnn; clip-permutation null 95th
-percentile \EthreeNullVlmAnn, $p=\EthreePVlmAnn$), more than with the low-level RDM
-($\rho=\EthreeLowLevel$, $p=\EthreePLowLevel$), the CLIP RDM ($\rho=\EthreeClipEmb$,
-$p=\EthreePClipEmb$) or the description-embedding RDM ($\rho=\EthreeVlmDesc$, $p=\EthreePVlmDesc$).
-Per ROI, the annotation RDM was significantly related to the TRIBE~v2 RDM in
-\EthreeROINsigVlmAnn{} of 21 ROIs (best \EthreeROIBestVlmAnn, $\rho=\EthreeROIBestRhoVlmAnn$), the
-description RDM in \EthreeROINsigVlmDesc{} (best \EthreeROIBestVlmDesc,
-$\rho=\EthreeROIBestRhoVlmDesc$). Because the windows of one clip are similar to each other in every
-representation, part of any RDM agreement is clip identity; the between-clip-only $\rho$ and the
-clip-permutation null account for that, and the annotation result survives both
-(leave-one-clip-out range \DrvLooMin--\DrvLooMax).
+The TRIBE~v2 whole-cortex RDM correlated with the RDM of the VLM's 30 annotations at $\rho=\EthreeVlmAnn$ over
+between-clip pairs (null 95th percentile \EthreeNullVlmAnn, $p_\mathrm{FDR}=\EthreePVlmAnn$; all pairs
+\EthreeAllVlmAnn), more than with the low-level RDM ($\rho=\EthreeLowLevel$, $p_\mathrm{FDR}=\EthreePLowLevel$),
+the CLIP RDM ($\rho=\EthreeClipEmb$, $p_\mathrm{FDR}=\EthreePClipEmb$) or the description-embedding RDM
+($\rho=\EthreeVlmDesc$, $p_\mathrm{FDR}=\EthreePVlmDesc$); \cref{tab:e3}, \cref{fig:rdm}. The annotation
+result is stable under leave-one-clip-out (range \DrvLooMin--\DrvLooMax). Per ROI (\cref{app:perroi}), the
+annotation RDM correlated with the ROI-restricted TRIBE~v2 RDM at \EthreeROIMinVlmAnn--\EthreeROIMaxVlmAnn{} in
+all 21 ROIs; the narrow range shows that this is one whole-cortex partition seen 21 times, not regional
+selectivity.
 
-\paragraph{What drives the match.} Much of it is whether a window contains speech. Single-annotation
-RDMs give \DrvTopSingle{}, and a binary has-speech indicator alone gives $\rho=\DrvHasSpeech$; the
-non-speech annotations alone give \DrvNonSpeech{}. Partialling the has-speech RDM out of both sides
-leaves $\rho=\DrvPartialHas$, and partialling out the low-level RDM leaves \DrvPartialLow. So the
-annotation geometry matches TRIBE~v2's mostly through the speech/no-speech partition, with a
-remaining scene- and motion-related component; the same per-ROI pattern (including the ``best'' FFA)
-reflects this global partition in every ROI rather than face selectivity. Part of the speech effect is
-shared input: TRIBE~v2's text modality receives the transcript that the VLM also sees.
+\paragraph{What drives the match.} \Cref{tab:e3drivers} decomposes the annotation result. A clip-level
+has-speech indicator alone gives $\rho=\DrvHasSpeech$ ($p=\DrvHasSpeechP$), the four speech-related annotations
+alone \DrvSpeechOnly, and the 26 non-speech annotations alone \DrvNonSpeech{} ($p=\DrvNonSpeechP$); the
+strongest single annotations are \DrvTopSingle. Partialling the has-speech RDM out of both sides leaves
+$\rho=\DrvPartialHas$ ($p=\DrvPartialHasP$), partialling has-speech and the low-level RDM leaves
+\DrvPartialHasLow{} ($p=\DrvPartialHasLowP$). The same partials reduce the low-level RDM to
+\DrvLowPartialHas{} ($p=\DrvLowPartialHasP$) and the CLIP RDM to \DrvClipPartialHas{} ($p=\DrvClipPartialHasP$).
+So the annotation geometry matches TRIBE~v2's partly through the speech partition and partly through a
+component that neither the speech indicator nor the low-level features explain, and net of speech it still
+exceeds the two baselines. Part of the speech component is shared input: TRIBE~v2's text modality receives a
+transcript of the same audio that the VLM receives as text.
 
-\subsection{E4: in-silico localizer}
+\begin{table}[tbp]
+  \centering\small
+  \caption{What drives the E3 annotation match: single-block RDMs and partial rank correlations (between-clip
+  pairs) with the clip-permutation null.}
+  \label{tab:e3drivers}
+  \resizebox{\linewidth}{!}{\input{../results/tables/e3_drivers.tex}}
+\end{table}
+
+\subsection{E4: in silico localizer}
 \label{sec:e4}
 
-\begin{figure}[t]
+\begin{figure}[tbp]
   \centering
   \includegraphics[width=\linewidth]{fig_e4.pdf}
-  \caption{Localizer contrasts: globally z-scored ROI response for timesteps in the top minus bottom
-  quartile of the VLM's face, scene, body and text annotations, in TRIBE~v2 (top) and in the VLM's own
-  ROI ratings (bottom); the expected target ROI is highlighted; bootstrap 95\% CIs over clips.}
+  \caption{Localizer contrasts in TRIBE~v2 (audio-masked): high minus low VLM annotation score per ROI for
+  faces, scenes, bodies and text, on globally $z$-scored responses (top), on within-clip $z$-scored responses
+  (middle), and as the unique coefficient when each ROI is regressed on all 30 annotations (bottom). The
+  expected target ROI is outlined.}
   \label{fig:e4}
 \end{figure}
 
-\begin{table}[t]
-  \centering\small
-  \caption{E4: contrast at the expected target ROI and its rank among the 21 ROIs.}
+\begin{table}[tbp]
+  \centering\scriptsize
+  \caption{E4 at the expected target ROI: contrast [bootstrap 95\% CI] and rank among the 21 ROIs [bootstrap
+  interval of the rank] for the three versions. The circular contrasts on the VLM's own ratings are in the result
+  files (\texttt{e4\_localizer.csv}, source \texttt{vlm}).}
   \label{tab:e4}
-  \input{../results/tables/e4_localizer.tex}
+  \resizebox{\linewidth}{!}{\input{../results/tables/e4_localizer.tex}}
 \end{table}
 
-As a sanity check of the deployment, we contrasted TRIBE~v2's predictions between timesteps the VLM
-annotated as rich vs.\ poor in faces, scenes, bodies and text (\cref{fig:e4}, \cref{tab:e4}). TRIBE~v2
-shows the expected selectivity for scenes (PPA $\Delta z=\EfourScenesTribe$, rank
-\EfourScenesTribeRank{} of 21) and bodies (LOC \EfourBodiesTribe{}, rank \EfourBodiesTribeRank, behind
-MT+), a weak and uncertain one for text (VWFA \EfourTextTribe{}, rank \EfourTextTribeRank) and
-\emph{none} for faces: the FFC contrast was \EfourFacesTribe{} (rank \EfourFacesTribeRank), with the
-largest face-related differences in posterior and anterior STS. The VLM's own ratings reproduce the
-face, scene and text contrasts at the expected ROI (faces \EfourFacesVlm{}, scenes \EfourScenesVlm{},
-text \EfourTextVlm{}; bodies \EfourBodiesVlm{}, rank \EfourBodiesVlmRank{} behind pSTS and motor
-cortex), which is expected since the same model produced annotations and ratings. The face result
-explains the negative FFA agreement in E1 and the absent across-clip FFA correlation: the VLM's face
-rating does what a textbook says FFA does, and TRIBE~v2's fusiform prediction does not.
+\Cref{tab:e4} and \cref{fig:e4} give the contrasts; \cref{tab:e4occ} in the appendix gives the composition of
+the high and low sets. The high sets are sets of clips: the top three clips supply
+\EfourOccTopThreeFaces\% of the face-high timesteps (\EfourOccTopClipsFaces), and the face-high set contains
+speech in \EfourOccSpeechHighFaces{} of its timesteps against \EfourOccSpeechLowFaces{} in the face-low set.
+Scenes behave as expected on globally $z$-scored responses (PPA $\Delta z=\EfourScenesGlobalTribe$, rank
+\EfourScenesGlobalTribeRank, interval \EfourScenesGlobalTribeRankci), and the scene contrast also engages the
+PCC/precuneus union through its parieto-occipital parcels (\EfourTopScenesGlobal); within clips the PPA
+contrast shrinks to \EfourScenesWithinTribe{} (rank \EfourScenesWithinTribeRank), and net of the other
+annotations it is \EfourUniqueScenes. Bodies are the most consistent contrast: LOC is second to MT+ in all
+three versions (global \EfourBodiesGlobalTribe, within-clip \EfourBodiesWithinTribe, unique
+\EfourUniqueBodies), and the fusiform parcel responds to bodies (\EfourBodiesFFC, rank \EfourBodiesFFCRank) more
+than to faces. For text, VWFA ranks \EfourTextGlobalTribeRank{} (interval \EfourTextGlobalTribeRankci) with the
+largest text-related responses in auditory cortex (\EfourTopTextGlobal), a speech confound, and no effect
+within clips (\EfourTextWithinTribe) or net of the other annotations (\EfourUniqueText).
+
+For faces the contrast at the fusiform parcel is \EfourFacesGlobalTribe{} (rank \EfourFacesGlobalTribeRank,
+interval \EfourFacesGlobalTribeRankci) on globally $z$-scored responses, \EfourFacesWithinTribe{} within clips
+and \EfourUniqueFaces{} net of the other annotations; the largest face-related responses are in the superior
+temporal sulcus (\EfourTopFacesGlobal), the signature of the performance and lecture clips that make up the
+high set. At parcel level (\cref{tab:e4parcels}) the fusiform (L/R FFC \EfourParcelFacesLFFC/\EfourParcelFacesRFFC)
+and the neighbouring TE2p and PIT are weakly positive while the ventromedial scene parcels are strongly
+negative; FFC ranks \EfourFFCVentralRankFaces{} of \EfourVentralN{} ventral parcels for faces. We conclude that
+this stimulus set, whose only close-up human faces are computer-animated and whose live-action faces are small
+podium shots, cannot isolate face selectivity, and we make no claim about the fusiform either way.

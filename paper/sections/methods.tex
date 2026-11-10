@@ -1,124 +1,198 @@
 \section{Methods}
 \label{sec:methods}
 
-\begin{figure}[t]
+\begin{figure}[tbp]
   \centering
   \includegraphics[width=\linewidth]{fig_pipeline.pdf}
-  \caption{Pipeline. Standardised 30\,s clips go to TRIBE~v2 on a dedicated Baseten L4 (trimodal and
-  no-audio conditions from one feature extraction) and, as 0.5\,Hz frames plus a local Whisper transcript,
-  to GLM-5.3-Flash on the Baseten Model APIs, which returns per-second ROI ratings, annotations and a
-  description in one JSON object per 10\,s window. Analyses E1--E4 compare the two sides.}
+  \caption{Pipeline. Standardised 30\,s clips go to TRIBE~v2 (trimodal and audio-masked conditions from one
+  feature extraction) and, as 0.5\,Hz frames plus a local Whisper transcript, to GLM-5.3-Flash, which returns
+  region ratings, annotations and a description for each rated second in one JSON object per 10\,s window.
+  Analyses E1--E4 compare the two sides on seconds \AnalysisStart--\AnalysisEnd{} of each clip.}
   \label{fig:pipeline}
 \end{figure}
 
+\Cref{fig:pipeline} summarises the protocol. We wrote the hypotheses and the analysis plan down before the main
+runs (\texttt{PREREGISTRATION.md} in the repository); the deviations from that plan, with their reasons, are
+listed in \cref{tab:deviations}, and every analysis choice that was made after main-set data had been seen is
+labelled exploratory or post hoc below.
+
 \subsection{Stimuli}
-We used \NClipsMain{} main clips and 3 pilot clips of 30\,s each (\VideoMinutes{} min of video), all
-openly licensed (CC~BY, CC~BY-SA or public domain) and downloaded from Wikimedia Commons; we list
-sources, licences and attributions in \cref{tab:clips}. We stratified the main set over faces/dialogue
-(4 clips), bodies/dance/sport (4), places/landscape/architecture (3, one of them a silent 1890s
-street film), objects/hands/close-ups (2), on-screen text and text with narration (2), animals (3),
-music without speech (2), narration over drawings or footage (2) and fast vs.\ slow motion (2). We re-encoded every clip to H.264 at 640\,px long side, 25\,fps, with mono
-16\,kHz AAC audio (a real silent track for silent sources). We used the pilot clips only to choose the
-prompt variant and the lag (\cref{sec:e1}) and excluded them from all main analyses. One main clip
-(\texttt{schumann}) had to be re-cut from a different passage of the same recording because TRIBE~v2's
-own transcription step rejected the first excerpt (NOTES.md); no clip was excluded.
+We used \NClipsMain{} main clips and 3 pilot clips of 30\,s each (\VideoMinutes{} min of video), all openly
+licensed (CC~BY, CC~BY-SA or public domain) and downloaded from Wikimedia Commons; sources, licences and
+attributions are in \cref{tab:clips}. We stratified the main set over faces/dialogue (4 clips),
+bodies/dance/sport (4), places/landscape/architecture (3, one of them a silent 1890s street film),
+objects/hands/close-ups (2), on-screen text and text with narration (2), animals (3), music without speech
+(2), narration over drawings or footage (2) and fast vs.\ slow motion (2). \NClipsSpeech{} of the main clips
+contain English speech and \NClipsNonSpeech{} do not; this binary has-speech indicator plays a large role in
+the results. We re-encoded every clip to H.264 at 640\,px long side, 25\,fps, with mono 16\,kHz AAC audio (a
+real silent track for silent sources). The pilot clips served only to choose the prompt variant and to run the
+preregistered lag-selection procedure; they are excluded from all main analyses. One main clip (the Schumann
+excerpt) was re-cut from a different passage of the same recording because TRIBE~v2's own transcription step
+rejected the first excerpt; no clip was excluded. We transcribed speech locally with faster-whisper
+(\texttt{medium}, int8, word timestamps). TRIBE~v2's own WhisperX transcript is returned by our endpoint and
+compared with the local one in \cref{app:transcripts}.
 
-We transcribed speech locally with faster-whisper (\texttt{medium}, int8, word timestamps); nine
-clips contain English speech. Our endpoint also returns TRIBE~v2's own WhisperX transcript, which we
-compare to the local one in \cref{app:transcripts}.
-
-\subsection{TRIBE~v2 deployment}
+\subsection{TRIBE~v2}
 \label{sec:tribe}
-We packaged TRIBE~v2 (repository commit \texttt{af58661}, weights revision \texttt{f894e78}) as a Truss
-and deployed it on one NVIDIA L4 (24\,GB) with scale-to-zero autoscaling
-(\texttt{min\_replica}=0, \texttt{max\_replica}=1, 120\,s scale-down). All weights are mounted from
-Baseten's weight cache before the container starts; LLaMA-3.2-3B is loaded in fp16 and V-JEPA~2 runs
-under bf16 autocast so that the three extractors, the encoder and WhisperX fit in 24\,GB. The endpoint
-accepts a base64 video, runs \texttt{get\_events\_dataframe} and \texttt{predict}, and returns
-\texttt{(n\_timesteps, 20484)} float16 predictions (TR = 1\,s, hemodynamic offset of 5\,s already
-removed by the model), the transcript and timings. The \emph{no-audio} condition (video + text) is
-obtained by zeroing the audio modality at the encoder input, which is exactly what TRIBE~v2's
-training-time modality dropout ($p=0.3$) does, so it is in-distribution for the model; we compute it
-from the same extracted features in about one second. A 10\,s smoke test produced finite, non-constant
-predictions with the expected shape (\cref{app:deploy}). TRIBE~v2's first five outputs of a clip are
-produced without pre-clip context and show an onset transient ($\approx0.5$\,SD below the clip mean
-across ROIs); all analyses therefore use seconds 5--29 of each clip. We had no local GPU, so we ran no local parity
-check.
+We ran TRIBE~v2 (repository commit \texttt{af58661}, weights revision \texttt{f894e78} \citep{tribev2repo}) on one
+NVIDIA L4 GPU; the packaging is described in \cref{app:deploy}. The model returns \texttt{(n\_timesteps,
+20484)} predictions on fsaverage5 at a repetition time (TR) of 1\,s. Its training pairs the fMRI sample at
+$t+5$\,s with the stimulus at $t$, so the predicted series is indexed by stimulus time: the hemodynamic
+\emph{delay} is removed inside the model, the hemodynamic \emph{dispersion} is not. This fact fixes the
+alignment we use in E1. The model is a bidirectional transformer over the whole 30\,s clip, and its predictions
+carry transients at both ends: the first outputs are produced without preceding context and the last ones
+without following context. \Cref{fig:onset} shows the mean within-clip $z$-scored time course per region
+averaged over clips: auditory regions start at \OnsetAOneTZero\,SD at $t=0$, language regions stay depressed
+for about ten seconds (anterior temporal cortex \OnsetATLTFive\,SD at $t=5$\,s and \OnsetATLTNine\,SD at
+$t=9$\,s), and in the last two seconds visual regions fall and auditory and temporal regions rise by more than
+one SD (V4/VO \EndVFourTTwentyNine, anterior STS \EndASTSTTwentyNine{} at $t=29$\,s). The mean absolute
+deviation over regions is \OnsetMeanAbsTFive{} at $t=5$\,s, \MidMeanAbs{} over $t=10$--25\,s, and
+\EndMeanAbsTTwentyEight{} and \EndMeanAbsTTwentyNine{} at $t=28$ and 29\,s. All analyses therefore use
+seconds \AnalysisStart--\AnalysisEnd{} of each clip (\NValidSamples{} samples); the language-region onset
+depression is addressed by a sensitivity analysis that starts those regions at \LangStart\,s.
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\linewidth]{fig_onset.pdf}
+  \caption{Onset and end transients. Mean within-clip $z$-scored ROI time course (over all 30\,s) averaged over
+  the \NClipsMain{} main clips, for TRIBE~v2 (left) and the VLM's raw ratings (right); one line per ROI,
+  coloured by group, the black line is the mean over ROIs. Shaded: the seconds excluded from all analyses.}
+  \label{fig:onset}
+\end{figure}
+
+\paragraph{Two conditions.} The \emph{trimodal} condition is the model as released (video + audio + text).
+The \emph{audio-masked} condition zeroes the audio features at the encoder input, analogous to the
+modality dropout TRIBE~v2 applies during training; both conditions are computed from one feature
+extraction. Because the model was trained to predict the response to the full audiovisual movie from whatever
+modalities it was given, the audio-masked output is TRIBE~v2's \emph{imputation} of the audiovisual response
+from video and text, not a prediction of the response to a silent film. We preregistered the audio-masked
+condition as the ``VLM-matched'' target and report both conditions throughout; \cref{sec:h4} returns to what
+the masking does.
 
 \subsection{VLM protocol}
 \label{sec:vlm}
-We called GLM-5.3-Flash (\texttt{zai-org/GLM-5.3-Flash}, 1M context, fp8) through the OpenAI-compatible
-endpoint with temperature 0, JSON mode, \texttt{reasoning\_effort=none} and
-\texttt{enable\_thinking=false}; we report the small residual number of reasoning tokens in
-\cref{tab:costs}. Each call covers one 10\,s window and contains a static system prompt (the 21 ROI
-descriptions, the 30 annotation definitions and the output format; \cref{app:prompts}), the window's
-five frames (one every 2\,s, JPEG, 448\,px long side, \texttt{detail: low}, 144 image tokens each) with
-their timestamps, and the transcript words of that window with start times. The model answers with one
-object per frame time containing the 21 ROI ratings (integers 0--9), 30 annotations (0--9) and a
-description of at most 15 words. We interpolate the ratings at the five frame times linearly to 1\,Hz. The VLM never sees audio or
-any TRIBE output. We validate every response against a JSON schema, retry an invalid response once
-and then skip it, and cache every response on disk keyed by the request, so re-running the pipeline
-costs nothing.
+We called GLM-5.3-Flash through an OpenAI-compatible endpoint with temperature 0, JSON mode and reasoning
+disabled (a small number of reasoning tokens still leaks; \cref{app:compute}). Each call covers one 10\,s
+window and contains a static system prompt (the 21 ROI descriptions, the 30 annotation definitions and the
+output format; \cref{app:prompts}), the window's five frames (one every 2\,s at $t=1,3,\dots$\,s, JPEG, 448\,px
+long side, low detail) with their timestamps, and the transcript words of that window with start times. The
+model answers with one object per frame time containing the 21 ROI ratings (integers 0--9), 30 annotations
+(0--9) and a description of at most 15 words. We interpolate the ratings linearly from the five frame times to
+1\,Hz. The VLM never sees audio or any TRIBE~v2 output. Every response is validated against a JSON schema and
+cached on disk keyed by the request. We compared two prompt variants on the pilot clips, direct rating and
+describe-then-rate (the description precedes the ratings), and used the better one (\PilotVariant) for the main
+run. As exploratory variants we withheld the transcript on the five main clips with the most words (H2) and
+drew two samples at temperature 0.7 on five randomly chosen main clips (self-consistency).
 
-We compared two prompt variants on the pilot: \emph{direct} rating, and \emph{describe-then-rate},
-in which the description precedes the ratings, and used the better one (\PilotVariant) for the main
-run. As exploratory variants, we withheld the transcript on the five main clips with the most words
-(H2) and drew two samples at temperature 0.7 on five randomly chosen main clips (self-consistency).
-
-\subsection{Regions of interest}
+\subsection{Regions of interest and hypotheses}
+\label{sec:rois}
 TRIBE~v2 ships no ROI definitions, so we used the HCP-MMP1 parcellation \citep{glasser2016parcellation}
-projected to fsaverage5 (ENIGMA Toolbox \citep{lariviere2021enigma}; names from the official MMP1.0 label
-table, ordering verified by a left/right mirror check, median parcel-centroid distance 2.8\,mm). We defined twenty-one
-functional ROIs as unions of parcels (\cref{tab:rois}): V1; V2V3; V4/VO; MT+; FFA (FFC);
-PPA (PHA1--3); LOC (LO1--3); VWFA (left TE2p+PH); A1; auditory belt; auditory association (A4, A5, TA2);
-posterior and anterior STS; left IFG language (44, 45, IFJa, IFSp); left anterior temporal language
-(TGd, TE1a, TE1m); TPJ; precuneus/PCC; mPFC; dorsal attention (IPS, FEF); sensorimotor/premotor; dorsal
-visual (V3A/B, V6, V7, IPS1). ROI time courses are vertex means, z-scored within clip over the analysed seconds (5--29). We did not use Yeo-7 networks
-because no fsaverage5 version is available without a FreeSurfer installation.
+projected to fsaverage5 (ENIGMA Toolbox \citep{lariviere2021enigma}) and defined 21 ROIs as unions of parcels;
+\cref{tab:rois} lists the parcels, sizes and the one-line description each ROI was given in the prompt. The
+display names used in this paper are approximations: ``fusiform (FFC)'' is the FFC parcel, not a functionally
+localised face area; ``PPA'', ``LOC'' and ``VWFA'' are likewise parcel unions. ROI time courses are vertex
+means, $z$-scored within clip over the analysed seconds. We grouped the ROIs as \emph{early visual} (V1,
+V2/V3), \emph{category-selective} (fusiform, PPA, LOC, VWFA), \emph{auditory} (A1, auditory belt, auditory
+association), \emph{language/STS} (IFG, anterior temporal, posterior STS, anterior STS) and \emph{default-mode}
+(PCC/precuneus, mPFC); the remaining six ROIs (V4/VO, MT+, TPJ, IPS/FEF, sensorimotor, dorsal visual) belong to
+no group. The preregistered hypotheses were:
+\begin{itemize}
+  \item \textbf{H1} (E1, confirmatory): the zero-shot ratings correlate positively with TRIBE~v2 within clips in
+  the category-selective group, and the group mean exceeds the early-visual and the default-mode group means
+  (paired bootstrap over clips).
+  \item \textbf{H2} (exploratory, 5 clips): withholding the transcript lowers the within-clip agreement in the
+  language/STS group.
+  \item \textbf{H3} (E2, confirmatory): ridge regression from the VLM annotations predicts TRIBE~v2 better than
+  five low-level features in the category-selective, language/STS and default-mode groups but not in V1, and
+  worse than CLIP image embeddings on average.
+  \item \textbf{H4} (confirmatory): agreement is lower against the trimodal than against the audio-masked
+  condition, most in the auditory group.
+\end{itemize}
+After the main results were in, reviewers of an earlier draft pointed out that several unions mix networks
+(the PCC/precuneus union contains parieto-occipital scene parcels; V4/VO contains the scene-selective VMV
+parcels; LOC is the retinotopic LO1--3; VWFA includes TE2p, 2\,cm anterior to the canonical site; IFG includes
+the multiple-demand parcels IFJa and IFSp; TPJ mixes angular-gyrus and TPOJ parcels). The VLM ratings and the
+prompt descriptions are fixed data, so we could not re-prompt; we instead redefined the TRIBE-side vertex sets
+for these ROIs as a clearly post-hoc analysis (\cref{tab:rois_revised}, \cref{app:revised}).
 
 \subsection{Analyses}
-All our learned mappings use leave-clip-out cross-validation (GroupKFold, 5 folds, clips as groups).
-We average correlations over clips through Fisher~$z$ (with $|r|$ clipped at 0.99), give 95\%
-confidence intervals as bootstraps over clips (2000 resamples), and compute permutation $p$-values
-corrected across ROIs with Benjamini--Hochberg FDR at $q=0.05$ \citep{benjamini1995fdr}. We wrote the
-hypotheses and the analysis plan down before the main runs (\texttt{PREREGISTRATION.md}); the
-deviations, all made before the text was written and most of them after an independent code review,
-are listed in NOTES.md and summarised in \cref{sec:limitations}.
+\label{sec:analyses}
+All learned mappings use leave-clip-out cross-validation (grouped 5-fold, clips as groups). We average
+correlations over clips through Fisher~$z$ (the inverse hyperbolic tangent of $r$, with $|r|$ clipped at 0.99),
+give 95\% confidence intervals as bootstraps over clips (\NBoot{} resamples), and correct permutation
+$p$-values across ROIs with Benjamini--Hochberg false-discovery-rate (FDR) control at $q=0.05$
+\citep{benjamini1995fdr}. Within-clip correlations rest on \NValidSamples{} strongly autocorrelated samples; we
+report Bartlett's effective sample size \citep{bartlett1935timecorrelation}, $N_\mathrm{eff}=N(1-ab)/(1+ab)$
+with $a,b$ the lag-1 autocorrelations of the two series, alongside every within-clip statistic.
 
-\paragraph{E1, zero-shot.} Per ROI and clip, the Pearson and Spearman correlation between the
-(interpolated, optionally lagged and HRF-convolved) VLM rating and the TRIBE~v2 ROI time course over
-seconds 5--29. The HRF convolution holds the pre-stimulus value constant (edge padding); zero padding
-creates a 7\,s onset ramp that coincides with TRIBE~v2's onset transient and produced spurious
-agreement in a first version of this analysis. We chose the lag ($-6$ to $+6$\,s) and the HRF option on
-the pilot (\PilotLag\,s, \PilotHRF). The primary null pairs the VLM series of each clip with the
-TRIBE~v2 series of a different clip (1000 random derangements, aggregated like the observed statistic),
-which keeps every clip's own temporal structure in both models; we also report an exhaustive circular
-shift null within clip (shifts of 5--20\,s; with only 16 distinct shifts its smallest attainable $p$ is
-0.06, so it is descriptive). Pairs in which the VLM rating is constant over the clip
-have no defined correlation; we report both the mean over defined pairs (with $n$ per ROI) and the mean
-with those pairs counted as $r=0$. We also report the across-clip correlation of clip means and the
-per-timestep spatial correlation over the 21-ROI profile.
+\paragraph{E1, zero-shot.} Per ROI and clip, the Pearson (and Spearman) correlation over the analysed seconds
+between the VLM rating and the TRIBE~v2 ROI time course. The VLM rating is a step-like, 1\,Hz-interpolated
+series; TRIBE~v2's output is smooth and stimulus-aligned. The \emph{primary} transform is therefore fixed a
+priori from TRIBE~v2's documentation rather than fitted: the rating is convolved with the canonical SPM
+double-gamma haemodynamic response function (HRF; peak at 5\,s, 30\,s kernel \citep{friston1998hrf}), with the
+pre-stimulus value held constant (edge padding), and then advanced by \PrimaryLag\,s so that only the HRF's
+dispersion remains and the delay that TRIBE~v2 has already removed is not applied twice; for the last five
+analysed seconds the advanced series uses edge-held values. We report two further settings alongside: the
+\emph{raw} interpolated rating at lag 0, and the setting selected by the preregistered procedure (maximum mean
+$r$ over a $13$-lag $\times$ 2-transform grid on the 3 pilot clips), which chose the HRF-convolved rating at lag
+$+\PilotLag$\,s. A lag $\times$ transform sensitivity table over the main set is given for completeness.
+Pairs whose raw rating is constant over the analysed seconds have no defined correlation under any transform
+and are excluded (their count is reported; a flat-as-zero estimate is also given).
 
-\paragraph{E2, learned.} Ridge regression from each feature set to the 21 ROI time courses and to
-all 20,484 vertices, with the penalty $\alpha\in\{10^{0},\dots,10^{9}\}$ chosen for each outer fold by an
-inner leave-clip-out CV on the training clips (the preregistration said ``RidgeCV''; sklearn's
-leave-one-sample-out selection is not clip-aware and overfits the within-clip autocorrelation, so we
-replaced it before looking at main-set results). The chosen penalties are saved and reported. Feature sets:
-(a) VLM annotations (30), (b) VLM description embeddings (all-MiniLM-L6-v2 \citep{wang2020minilm,reimers2019sbert}, 384),
-(c) VLM ROI ratings (21), (d) low-level features (luminance, RMS contrast, frame-difference motion
-energy, audio RMS, word rate; 5), (e) CLIP ViT-B/32 image embeddings (open\_clip, laion2b; 512)
-\citep{radford2021clip,cherti2022openclip}, and concatenations. We report an FIR variant with delays of 0--4 TRs
-for (a), (d) and (e).
+The primary null pairs the VLM series of each clip with the TRIBE~v2 series of a different clip (\NSwap{}
+random derangements, aggregated like the observed statistic); it keeps every clip's own temporal structure,
+including onset transients and window boundaries, in both models. Per ROI we report the two-sided $p$-value of
+the observed Fisher mean against this null, FDR-corrected over the 21 ROIs, and the null's mean and 95th
+percentile; a non-zero null mean indicates a temporal template shared by unrelated clips. We also pool all ROI
+$\times$ clip pairs into one statistic with the same null, and run the pooled test per ROI group. The
+preregistered circular-shift null (exhaustive shifts of 5--18\,s within clip) is reported in the result
+files only: with \NValidSamples{} samples it has 14 distinct shifts and a smallest attainable $p$ of 0.07, so it
+cannot reject at $q=0.05$ by construction. Variants of the primary analysis: the analysed window extended to
+29\,s; the leave-one-clip-out mean time course of each model subtracted from each clip (``template removed'',
+which removes any clip-independent temporal template); the across-ROI mean time course regressed out of each
+ROI within clip in both models (``global signal removed''); and a start at \LangStart\,s. Across clips, we
+correlate the VLM's mean raw rating with TRIBE~v2's mean response over the \NClipsMain{} clips per ROI, with a
+Pearson and a permutation $p$-value, and report the same correlation with the has-speech indicator partialled
+out of both sides and restricted to the \NClipsNonSpeech{} non-speech clips, each with its own FDR family. A
+global-level check correlates the two models' per-clip means over all ROIs.
 
-\paragraph{E3, RSA.} Window-level (5\,s, five windows per clip) representational dissimilarity matrices
-\citep{kriegeskorte2008rsa} from un-z-scored TRIBE~v2 whole-cortex patterns ($1-r$), from VLM description
-embeddings ($1-\cos$), from VLM annotations ($1-r$), and from the low-level and CLIP features, compared by
-Spearman correlation of their upper triangles over all window pairs and over between-clip pairs only;
-the null permutes clip identities (windows move with their clip), 1000 permutations. We run the same
-analysis per ROI. (Within-clip z-scoring, which we used in a first version, forces a clip's windows
-apart and inverts the block structure; all RDMs now use raw data.)
+\paragraph{E2, learned.} Ridge regression from each feature set to the 21 ROI time courses and to all 20,484
+vertices. The penalty $\alpha\in\{10^{0},\dots,10^{9}\}$ is chosen per target and per outer fold by an inner
+leave-clip-out cross-validation on the training clips, scored by the within-clip $r$ of the held-out clips
+(scikit-learn's \texttt{RidgeCV} \citep{pedregosa2011sklearn} selects by leave-one-\emph{sample}-out, which is
+not clip-aware and overfits the within-clip autocorrelation; \cref{tab:deviations}). Feature sets: (a) VLM
+annotations (30), (b) VLM description embeddings (all-MiniLM-L6-v2 \citep{wang2020minilm,reimers2019sbert}, 384),
+(c) VLM ROI ratings (21), (d) low-level features (luminance, RMS contrast, frame-difference motion energy,
+audio RMS, word rate; 5), (e) CLIP ViT-B/32 image embeddings (open\_clip, LAION-2B; 512)
+\citep{radford2021clip,cherti2022openclip}, (f) a PCA-reduced CLIP baseline whose dimension ($\{\PcaDims\}$) is
+chosen in the inner loop together with $\alpha$, and concatenations. The preregistered metric is the within-clip
+$r$ with features and targets standardised within clip; we add a variant with global standardisation (pooled
+over clips), for which we report both the within-clip $r$ and the pooled $r$ that includes between-clip
+variance, a variant in which the low-level and CLIP features are resampled to the VLM's 0.5\,Hz cadence, and a
+finite-impulse-response (FIR) variant with delays of 0--4 TRs. The null for the mean ROI $r$ re-assigns whole
+clips of the target to other clips' features (\NCvNull{} derangements, full cross-validation each time). The
+chosen penalties are tabulated in \cref{app:alphas}.
 
-\paragraph{E4, in-silico localizer.} For faces, scenes, bodies and text, we contrast timesteps in the top vs.\
-bottom quartile of the corresponding VLM annotation in TRIBE~v2's ROI responses (a sanity check of the
-deployment) and in the VLM's own ROI ratings, both z-scored globally (pooled over clips) so that clips
-that are wholly rich or poor in a category keep their level; CIs are bootstraps over clips.
+\paragraph{E3, representational similarity.} The analysed seconds of each clip are split into
+\EthreeWindowsPerClip{} windows of 5--6\,s. Representational dissimilarity matrices (RDMs) are computed from
+un-$z$-scored data: TRIBE~v2 whole-cortex window means ($1-r$), VLM description embeddings ($1-\cos$), VLM
+annotations ($1-r$ over the 30 annotations), low-level features (Euclidean, globally standardised) and CLIP
+embeddings ($1-\cos$); low-dimensional blocks (single annotations, the four speech annotations, the
+has-speech indicator) use Euclidean distance so that no distance is undefined. The primary statistic is
+Spearman's $\rho$ between the upper triangles over \emph{between-clip} window pairs only, because the windows
+of one clip are close to each other in every representation (mean TRIBE~v2 distance \DrvDistTribeWithin{}
+within vs.\ \DrvDistTribeBetween{} between clips); the all-pairs $\rho$ is reported alongside. The null
+permutes clip identities (windows move with their clip; \NPerm{} permutations), $p$-values are FDR-corrected
+across the four model RDMs, and partial rank correlations given the has-speech and low-level RDMs receive the
+same permutation null.
+
+\paragraph{E4, in silico localizer.} For faces, scenes, bodies and text we contrast TRIBE~v2's ROI responses
+between timesteps in the top quartile of the corresponding VLM annotation score and timesteps in the bottom
+quartile. For faces and text the 25th percentile of the integer scores is 0, so the contrast is
+\emph{present vs.\ absent}; the occupancy and clip composition of both sets are reported. We compute the contrast
+three ways: on globally $z$-scored responses (between-clip differences kept), on within-clip $z$-scored
+responses (the preregistered ROI definition), and as the unique regression coefficient of the contrast score
+when each ROI is regressed on all 30 annotations at once (which controls speech, music, cartoon and the other
+annotations). Ranks of the target ROI among the 21 carry a clip-resampling bootstrap interval. The same
+contrasts on the VLM's own ratings are circular (the same model produced annotations and ratings) and are
+listed only for completeness.

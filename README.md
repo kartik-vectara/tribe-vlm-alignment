@@ -1,8 +1,7 @@
 # tribe-vlm-alignment
 
-Can a vision–language model (GLM-5.3-Flash, Baseten Model APIs) simulate an fMRI encoding model
-(TRIBE v2, Meta FAIR, on a dedicated Baseten L4)? A small preregistered experiment with a LaTeX
-write-up in `paper/main.pdf`.
+Does a vision–language model (GLM-5.3-Flash) reproduce what an fMRI encoding model (TRIBE v2, Meta FAIR)
+computes? A small preregistered experiment with a LaTeX write-up in `paper/main.pdf`.
 
 - `PREREGISTRATION.md` — hypotheses and analysis plan, written before the main runs.
 - `NOTES.md` — verified facts, every decision, incidents, deviations, costs.
@@ -15,13 +14,21 @@ write-up in `paper/main.pdf`.
   `manifest.csv`), transcripts in `data/transcripts/`.
 - `results/tribe/*.npz` — TRIBE v2 predictions (float16, both conditions); `results/vlm/cache/` —
   every VLM response (keyed by request hash) so re-runs cost $0; `results/tables/`, `results/figures/`.
-- `results/costs.csv` — every billable event.
+- `results/costs.csv` — every billable event (incl. a manually reconciled row for two failed TRIBE attempts).
+- `results/features/*.npz` — committed feature matrices (low-level, CLIP, VLM outputs, description embeddings).
+
+Network-fetched inputs that a clean machine needs only to *rebuild* inputs that are already committed:
+Wikimedia Commons sources (`make stimuli`), `ffmpeg`/`ffprobe`, the faster-whisper `medium` weights (only if a
+transcript is missing), the open_clip ViT-B/32 LAION-2B and all-MiniLM-L6-v2 weights from the Hugging Face hub
+(only if a feature file is missing), and nilearn's fsaverage5 mesh (surface figure). `make analyze` and
+`make paper` need none of the API keys. The VLM disk cache is keyed by the full request including the frame
+JPEG bytes; the committed `results/vlm/runs/*.json` files are the data the analyses read, so do not delete them.
 
 ## Reproduce
 
 ```bash
 make setup      # uv sync (Python 3.11, pinned lockfile)
-make test       # unit tests (rois, stats, VLM schema)
+make test       # unit tests (rois, stats, VLM schema, analysis invariants)
 make all        # stimuli -> tribe -> vlm -> analyze -> paper   ($0 with the committed caches)
 ```
 

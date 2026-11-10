@@ -122,6 +122,36 @@ def lagged(x: np.ndarray, lag: int) -> np.ndarray:
     return np.concatenate([x[-lag:], np.full(-lag, x[-1])])
 
 
+def n_eff_bartlett(x: np.ndarray, y: np.ndarray) -> float:
+    """Effective number of independent samples for the correlation of two autocorrelated series (Bartlett's
+    first-order approximation, N (1 - a b) / (1 + a b) with a, b the lag-1 autocorrelations)."""
+    x = np.asarray(x, float); y = np.asarray(y, float)
+    if len(x) < 3 or x.std() == 0 or y.std() == 0:
+        return np.nan
+    a = pearson(x[:-1], x[1:]); b = pearson(y[:-1], y[1:])
+    if np.isnan(a) or np.isnan(b):
+        return np.nan
+    return float(len(x) * (1 - a * b) / (1 + a * b))
+
+
+def partial_corr(x: np.ndarray, y: np.ndarray, *controls: np.ndarray) -> float:
+    """Pearson correlation of x and y after regressing both on the control variables (with intercept)."""
+    x = np.asarray(x, float); y = np.asarray(y, float)
+    Z = np.column_stack([np.ones(len(x))] + [np.asarray(c, float) for c in controls])
+    rx = x - Z @ np.linalg.lstsq(Z, x, rcond=None)[0]
+    ry = y - Z @ np.linalg.lstsq(Z, y, rcond=None)[0]
+    return pearson(rx, ry)
+
+
+def perm_pvalue_corr(x: np.ndarray, y: np.ndarray, n_perm: int, rng: np.random.Generator, *controls) -> float:
+    """Two-sided permutation p-value for a (partial) correlation over n points, permuting y (and its controls
+    stay attached to x)."""
+    obs = partial_corr(x, y, *controls) if controls else pearson(x, y)
+    null = np.array([(partial_corr(x, y[p], *controls) if controls else pearson(x, y[p]))
+                     for p in (rng.permutation(len(x)) for _ in range(n_perm))])
+    return perm_pvalue(obs, null, "two-sided")
+
+
 def clip_swap_null(stat_fn, n_clips: int, n_perm: int, rng: np.random.Generator) -> np.ndarray:
     """Null for a within-clip statistic aggregated over clips: pair model A of clip i with model B of
     clip pi(i) for random derangements pi (no clip paired with itself). `stat_fn(pairs)` takes a list

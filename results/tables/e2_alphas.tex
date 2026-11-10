@@ -1,0 +1,18 @@
+\begin{tabular}{lrrrr}
+\toprule
+feature set (targets) & median $\log_{10}\alpha$ & top of grid & bottom of grid & mean inner-CV $r$ \\
+\midrule
+VLM annotations (21 ROIs) & 9.0 & 49\% & 12\% & \num{0.07} \\
+VLM annotations (vertices) & 9.0 & 49\% & 16\% & \num{0.06} \\
+VLM descriptions (21 ROIs) & 4.0 & 44\% & 23\% & \num{0.06} \\
+VLM descriptions (vertices) & 4.0 & 41\% & 19\% & \num{0.08} \\
+VLM region ratings (21 ROIs) & 3.0 & 40\% & 14\% & \num{0.09} \\
+VLM region ratings (vertices) & 3.0 & 37\% & 20\% & \num{0.08} \\
+low-level (21 ROIs) & 4.0 & 51\% & 13\% & \num{0.15} \\
+low-level (vertices) & 9.0 & 57\% & 27\% & \num{0.10} \\
+CLIP (21 ROIs) & 2.0 & 20\% & 30\% & \num{0.04} \\
+CLIP (vertices) & 3.0 & 30\% & 25\% & \num{0.05} \\
+CLIP (PCA) (21 ROIs) & 0.0 & 31\% & 66\% & \num{0.02} \\
+CLIP (PCA) (vertices) & 0.0 & 39\% & 57\% & \num{0.03} \\
+\bottomrule
+\end{tabular}

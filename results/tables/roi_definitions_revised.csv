@@ -1,0 +1,10 @@
+revised_id,rated_roi,hemi,parcels,n_vertices,reason
+PCC_core,PCC_Prec,both,31pv 31pd 31a 23d v23ab d23ab,326,"default-mode core of the PCC/precuneus union, without the parieto-occipital/retrosplenial visual parcels"
+MedParVis,PCC_Prec,both,POS1 PCV 7m RSC,457,the medial-parietal visual / scene parcels that were mixed into PCC_Prec
+V4_only,V4_VO,both,V4 V8,252,V4/VO without the scene-selective ventromedial parcels VMV1-3 and VVC
+VMV_VVC,V4_VO,both,VMV1 VMV2 VMV3 VVC,190,the ventromedial (scene-selective) parcels that were mixed into V4_VO
+LOC_rev,LOC,both,LO2 LO3 PH,206,"object-selective lateral occipital cortex: LO2/LO3 plus PH (posterior fusiform/pFs), without the retinotopic LO1"
+VWFA_PH,VWFA,left,PH,66,"left PH only, the parcel whose centroid is closest to the canonical VWFA; TE2p lies 2 cm anterior"
+IFG_4445,IFG_lang,left,44 45,106,"Broca's area proper (44, 45) without the multiple-demand parcels IFJa and IFSp"
+TPJ_angular,TPJ,both,PGi PGs,437,angular-gyrus (default-mode) part of the TPJ union
+TPJ_tpoj,TPJ,both,TPOJ2 TPOJ3,155,temporo-parieto-occipital junction part of the TPJ union

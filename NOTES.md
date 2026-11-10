@@ -298,3 +298,141 @@ were wrong and are superseded.
 - E2 inner-CV score is now the mean within-clip r (same metric as the outer loop).
 - Minor: per-ROI table caption (clip-swap null), z-scoring window stated, error-analysis narrative
   removed.
+
+## 16. Adversarial review resolution (2026-11-10, five reviews: statistics, neuroscience, ML methodology, editorial, code/reproducibility)
+
+Every finding of the five reviews (`scratchpad/reviews/{stats,neuro,ml,writing,code}.md` of the review
+session) is listed here with what was done. Hard constraints: no new API calls (all VLM responses and TRIBE
+predictions are the fixed data); the 21 rated ROIs and their prompt descriptions are fixed; PREREGISTRATION.md
+is untouched. All analyses re-run with `make analyze` (now: rois -> features -> e1 pilot/main -> e2 -> e3 -> e4
+-> transcript_compare -> figures -> paper_numbers); 23 tests pass (15 existing + 8 new).
+
+### 16.1 E1 alignment and within-clip inference (stats 1-3, 9-11; neuro 1, 5; ML 1, 10; code 2, 4, 10, 11)
+- **Primary transform fixed a priori from TRIBE's documentation** (`analysis.primary_transform`): HRF-convolved
+  rating advanced by 5 s (dispersion only; TRIBE's output is stimulus-aligned). Raw lag 0 reported alongside.
+  The pilot-procedure choice (re-run with the new window: still describe-then-rate / HRF / +2 s) is reported as
+  the "preregistered-procedure" result and no longer called "the preregistered setting".
+- **Analysis window 5-27 s** (`analysis.end_s: 28`): the per-ROI onset/end curve (`e1_onset_curve.csv`,
+  fig_onset) shows an end transient at t = 28-29 s (visual ROIs -1 to -1.7 SD, auditory/STS +1 to +1.8 SD),
+  larger than the residual onset; t >= 10 s for language/STS ROIs is a sensitivity variant (0.14 -> 0.25).
+- **Flat pairs**: undefined on the raw rating over the analysed window before the transform (`raw_flat`), in
+  every analysis (pilot, main, sensitivity, H2, revised ROIs). 122/504 pairs; per-ROI n now consistent.
+- **Two-sided clip-swap p-values with FDR**; CI-vs-zero inference dropped from the text; N_eff (Bartlett) per
+  ROI and setting (`e1_neff.json`; mean 1.9 primary, 3.9 raw); pooled-over-ROIs test (`e1_pooled.csv`) and
+  per-group pooled tests; sensitivity grid with 1000 derangements, null mean, 95th pct and p (`tab:sens`).
+- Variants (`e1_variants.csv`): window to 29 s, leave-one-clip-out template removed, global signal removed,
+  late start. Headline: primary pooled r 0.13 (null 0.02, 95th 0.11, p 0.03); raw lag 0: 0.11 (p 0.04);
+  pilot procedure: 0.03 (null 0.04, p 0.76); trimodal target: 0.19 (p 0.002). No ROI survives FDR in any
+  setting. Template removed 0.10 (p 0.07), global signal removed 0.07 (p 0.15).
+- H1 at the primary setting: catsel - early visual -0.26 [-0.53, 0.02], catsel - DMN 0.01 [-0.54, 0.52]; not
+  supported; "reversed in sign" wording removed. The pSTS/PCC negatives exist only at the misaligned setting.
+- The per-ROI circular-shift null is kept in the result files, described as unusable by construction.
+- Mean-r convention: the pair-level Fisher mean is used everywhere (the 0.02-vs-0.03 discrepancy is gone).
+
+### 16.2 Across-clip (stats 4, 12; neuro 7; ML 4)
+- `e1_across_clip.csv`: Pearson and permutation p, has-speech-partialled r with permutation p and its own FDR
+  family, non-speech-clips-only r (n = 17) with FDR, partial on both global means; `e1_across_global.json`
+  codes the global-mean check (r = 0.11, p = 0.62) that was previously "checked by the reviewer".
+- 6 ROIs survive FDR unpartialled; none in the partialled or non-speech families (visual ROIs keep their point
+  estimates, 0.61 -> 0.58 for V1, 0.62 -> 0.58 for LOC; auditory/language drop to 0.33-0.41). Text now says the
+  visual agreement is a consistent point estimate without corrected significance and the auditory/language
+  agreement is substantially the speech partition. `AcrossNAboveHalf` removed.
+
+### 16.3 E3 (stats 5; neuro 7; ML 4; code 5)
+- `rdm()` asserts no NaN; low-dimensional blocks use Euclidean distance (speech-only rho 0.07 -> 0.40, which
+  matches the full annotation RDM). Between-clip rho is primary (0.37); FDR across the four model RDMs;
+  permutation nulls for every partial; has-speech indicator now clip-level from the manifest (not `speech > 2`);
+  4 windows of 5-6 s per clip (96 windows) because of the shortened window; driver JSON regenerated;
+  shared-transcript caveat in results and limitations; the "21/21 ROIs significant" sentence replaced by the
+  range (0.22-0.38, one partition seen 21 times). vlm_desc p_FDR = 0.039 is reported with the correction.
+
+### 16.4 E4 (stats 6; neuro 3; ML 3; code 12)
+- Occupancy table (`e4_occupancy.csv`): faces and text are present-vs-absent (q25 = 0) and labelled so; clip
+  composition, top-3 share and has-speech fractions reported. Three versions: global z, within-clip z
+  (preregistered), unique coefficient from a regression on all 30 annotations; rank bootstrap CIs; parcel-level
+  ventral table (`e4_parcels.csv`); FFC bodies contrast (+0.62, rank 3) reported. VLM-side bars removed from the
+  figure and table; the CSV keeps them under source "vlm" labelled circular. Text: faces not testable on this
+  set; no FFA claim either way; "textbook localizer" and "most confident" wording removed. Faces: FFC +0.12 rank
+  9 [2-13] global, 0.00 within, -0.06 unique.
+
+### 16.5 E2 (stats 7; ML 5; code 1, 3, 9)
+- Per-target alpha in the inner loop (ROIs and vertices), alpha histogram/table (`e2_alphas.tex`, appendix),
+  no "correlation projection" interpretation; separate `e2_alphas_fir.csv`; `e2_alphas_full.csv` no longer
+  contaminated; `e2_alphas_global.csv`. PCA-reduced CLIP baseline with the dimension chosen in the inner loop
+  (`e2_pca_dims.csv`). Clip-permutation null for the mean ROI r (200 derangements, `e2_null.csv`): only
+  low-level is above chance (0.18, p 0.005); annotations 0.06 (p 0.22); CLIP -0.01; CLIP-PCA 0.02.
+  Global-standardisation variant (`e2_global.csv`): pooled r annotations 0.23, region ratings 0.22, CLIP 0.14,
+  low-level -0.05. Baselines at the VLM cadence (`e2_cadence.csv`): low-level 0.21. H3 verdict: not supported
+  (V1 clause a reversal, DMN reversal with CI excluding zero, no CLIP difference). "Face-area signal" claim and
+  "CLIP does not generalise" claim removed. Figures regenerated from the current tables (code 1).
+
+### 16.6 Audio-masked condition and H4 (neuro 2, 10)
+- Renamed "audio-masked (imputed)" everywhere; defined as TRIBE's imputation of the audiovisual response from
+  video + text; "exactly what dropout does" -> "analogous to" with the projector-width caveat in the appendix.
+  A1-by-clip-type table (`e1_a1_by_clip_type.csv`): masking raises A1 for quiet clips. H4 is reversed in
+  direction (agreement higher against trimodal, pooled 0.19 vs 0.13) and reinterpreted; the "modality gap"
+  paragraph rewritten.
+
+### 16.7 ROIs (neuro 4, 6, 8, 9)
+- Display-name map (`common.ROI_DISPLAY`, `ROI_SHORT`, `FEATURE_DISPLAY`, `CLIP_DISPLAY`); "fusiform (FFC)"
+  everywhere; VMV scene selectivity, description problems (PCC "low during stimulation", pSTS vs STSdp/STSvp)
+  documented as limitations. Post-hoc revised TRIBE-side vertex sets (`rois.ROI_DEFS_REVISED`: PCC core vs
+  medial-parietal visual, V4 only vs VMV/VVC, LOC = LO2/LO3 + PH, VWFA = left PH, IFG = 44/45, TPJ angular vs
+  TPOJ) with E1 within/across statistics (`e1_revised_rois.csv`, appendix tables); none changes a conclusion.
+  The original definitions remain the preregistered analysis. Stimulus-set limits (no live-action close-up
+  faces) stated; FFA conclusions demoted to "not testable here".
+
+### 16.8 H2, self-consistency, misc (stats 8, 11, 13; ML 6, 9; code 8, 13, 14)
+- H2: effective n per ROI (3-5), full table in the appendix, "largest drop in A1" sentence and the A1
+  mechanism deleted; verdict "uninformative". Self-consistency on the 12 rated points inside the window;
+  Fisher, plain and median means and the sample-vs-T0 column (Beethoven: samples anticorrelated, -0.15; vs T0
+  0.23); "ceiling" wording removed. Hand-typed numbers replaced by macros or removed (144 image tokens, "nine
+  clips with speech", "24 training clips", r~0.25, ~0.5 SD, 7 s ramp). experiment.yaml comment on the pilot
+  choice fixed. `vlm_run.py`/NOTES "15 s window (8 frames)" wording: historical (section 3 of these notes is
+  superseded by section 5).
+
+### 16.9 Reproducibility and code (code 6, 7, 15, 16)
+- `transcribe.py` constructs the Whisper model lazily; `results/features/*.npz` are tracked (stale .gitignore
+  line removed); network-fetched weights and binaries documented in README and the compute appendix;
+  `tribe_client.run_clip` logs L4 minutes on the failure path; a manual reconciled row for the two failed
+  Schumann attempts (2.98 min, from the batch-log gap) added to costs.csv; the cost table now sums (an
+  "abandoned output formats and vision probe" row carries the pre-format-change calls). New tests
+  (`tests/test_analysis.py`): flat-after-transform -> NaN, rdm no-NaN, cv_predict leakage + inner-fold
+  isolation, permute_clips derangement, clip_block_null order preservation + calibration, template/global-signal
+  removal, tribe_vertices gap interpolation, display-name coverage, N_eff. `make analyze` runs `rois.py` first.
+
+### 16.10 Paper (writing A1-A12, B1-B16, C)
+- Declarative title; author line unchanged (name/affiliation to be supplied); "Preprint, November 2026".
+- H1-H4 and the ROI groups stated in Methods; jargon defined on first use (TR, HRF with the kernel named, RDM,
+  Fisher z, grouped CV, N_eff); no cost/vendor detail outside the compute appendix; no NOTES.md references; no
+  narration of earlier versions (one deviations longtable in the appendix); every figure referenced; E4 as a
+  heatmap, E2 as a heatmap, surface maps with column headers and a bottom colour bar, RDMs rank-transformed with
+  axis labels, onset-curve figure, across-clip figure, example clip = best + median side by side with the
+  selection stated; display names in prose/tables/figures; siunitx \num for every number (true minus, no -0.00),
+  p floors as "< 0.001", "nan" removed from the transcript table (now captioned); cleveref capitalised;
+  placeins; attribution table completed from the Commons file pages (Gonzalo Mucientes, Franklin Rainier,
+  Moscow Conservatory / Hakhnazaryan, Rabinovich) with diacritics restored; eleven standard references added
+  after verification (Kanwisher 1997, Epstein & Kanwisher 1998, Downing 2001, Cohen 2000, Fedorenko 2010,
+  Raichle 2001, Friston 1998, Yeo 2011, Hoerl & Kennard 1970, Pedregosa 2011, Bartlett 1935); arXiv entries as
+  @misc; vendor note and dead entry removed; abstract ~200 words with six numbers; conclusion one paragraph
+  without a hypothesis tally; limitations consolidated.
+
+### 16.11 Declined or partially addressed (with reasons)
+- **Protocol changes that need new VLM or TRIBE calls** (ML 2, 6, 7, 8; neuro 3(iv), 5 "run TRIBE on 60 s
+  clips", neuro 4 "prompt ablation", ML 4 "re-run TRIBE with the local transcript", stats 5 "TRIBE video-only
+  condition"): not run (hard constraint: no new paid API calls). Each is stated as a limitation or as the first
+  thing to try, and no sentence of the form "a VLM cannot ..." remains.
+- **Yeo-7 networks, local parity check, per-parcel Dice against the FreeSurfer annot** (neuro 6): not done; the
+  atlas mapping is described as verified by the mirror check only.
+- **Equivalence bound for the null claim** (stats 3): not added; the paper no longer makes a null claim about
+  within-clip tracking.
+- **Attenuation-corrected r from self-consistency** (ML 6): not computed; with k = 2 samples at T = 0.7 on 5
+  clips (two of them anticorrelated) the reliability estimate is too unstable to divide by.
+- **Clip-stratified tie-breaking in E4** (stats 6): present-vs-absent labelling plus the within-clip and
+  unique-coefficient versions were chosen instead; the occupancy table makes the set composition explicit.
+- **Direct-prompt variant on the main set** (ML 7): would need API calls; the pilot comparison is reported as
+  the only prompt-sensitivity datum.
+- **"figures newer than tables" guard / CI check** (code 16.7-8): not added as a test; `make analyze` regenerates
+  figures after the tables in one target, and all figures were regenerated for this version.
+- **Journal-style verbatim prompt appendix** (writing C): the prompt and schema stay in the appendix (the
+  reproducibility of the protocol depends on them).

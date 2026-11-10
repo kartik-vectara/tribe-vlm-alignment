@@ -30,13 +30,15 @@ def transcribe(wav: Path, model) -> dict:
 
 
 def main(only: str | None = None):
-    from faster_whisper import WhisperModel
     OUT.mkdir(parents=True, exist_ok=True)
-    model = WhisperModel(MODEL, device="cpu", compute_type="int8")
+    model = None   # constructed lazily: with all transcripts committed, no model (and no download) is needed
     for r in read_manifest(only):
         out = OUT / f"{r['clip_id']}.json"
         if out.exists():
             continue
+        if model is None:
+            from faster_whisper import WhisperModel
+            model = WhisperModel(MODEL, device="cpu", compute_type="int8")   # fetches Systran/faster-whisper-medium on first use
         wav = (ROOT / r["file"]).with_suffix(".wav")
         res = transcribe(wav, model)
         out.write_text(json.dumps(res, ensure_ascii=False, indent=0))

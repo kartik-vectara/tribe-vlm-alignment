@@ -1,15 +1,16 @@
-\begin{tabular}{lrrrr}
+\begin{tabular}{lrrrrrr}
 \toprule
-feature set & $d$ & mean ROI $r$ & mean vertex $r$ & frac.\ vertices $r>0.1$ \\
+feature set & $d$ & mean ROI $r$ & null 95th pct & $p$ & mean vertex $r$ & vertices $r>0.1$ \\
 \midrule
-vlm\_ann & 30 & 0.041 & 0.037 & 0.33 \\
-vlm\_desc & 384 & 0.056 & 0.054 & 0.31 \\
-vlm\_roi & 21 & 0.068 & 0.022 & 0.27 \\
-low\_level & 5 & 0.172 & 0.110 & 0.58 \\
-clip\_emb & 512 & -0.030 & -0.009 & 0.12 \\
-vlm\_ann+desc & 414 & 0.083 & 0.084 & 0.44 \\
-vlm\_all & 435 & 0.091 & 0.083 & 0.44 \\
-vlm\_ann+low\_level & 35 & 0.084 & 0.063 & 0.40 \\
-clip\_emb+vlm\_ann & 542 & -0.014 & 0.035 & 0.24 \\
+VLM annotations & 30 & \num{0.06} & \num{0.12} & \num{0.219} & \num{0.01} & 27\% \\
+VLM descriptions & 384 & \num{0.05} & -- & -- & \num{0.05} & 34\% \\
+VLM region ratings & 21 & \num{0.07} & \num{0.11} & \num{0.129} & \num{0.03} & 32\% \\
+low-level & 5 & \num{0.18} & \num{0.09} & \num{0.005} & \num{0.12} & 63\% \\
+CLIP & 512 & \num{-0.01} & \num{0.07} & \num{0.557} & \num{0.02} & 18\% \\
+annotations + descriptions & 414 & \num{0.07} & -- & -- & \num{0.06} & 36\% \\
+all VLM outputs & 435 & \num{0.07} & -- & -- & \num{0.06} & 39\% \\
+annotations + low-level & 35 & \num{0.09} & -- & -- & \num{0.04} & 35\% \\
+CLIP + annotations & 542 & \num{0.01} & -- & -- & \num{0.03} & 23\% \\
+CLIP (PCA) & 512 & \num{0.02} & \num{0.07} & \num{0.383} & \num{0.03} & 20\% \\
 \bottomrule
 \end{tabular}

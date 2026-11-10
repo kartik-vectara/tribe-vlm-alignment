@@ -21,8 +21,49 @@ TABLES = ROOT / "results" / "tables"
 FIGS = ROOT / "results" / "figures"
 DURATION = int(CFG["clips"]["duration_s"])
 T0 = int(CFG["analysis"].get("start_s", 0))        # first second used in the analyses (TRIBE onset transient excluded)
-VALID = np.arange(DURATION) >= T0
+T1 = int(CFG["analysis"].get("end_s", DURATION))   # exclusive end (TRIBE end transient excluded)
+VALID = (np.arange(DURATION) >= T0) & (np.arange(DURATION) < T1)
 RNG = np.random.default_rng(CFG["seed"])
+
+# Display names used in prose, tables and figures (code identifiers stay in the result files).
+ROI_DISPLAY = {
+    "V1": "V1", "V2V3": "V2/V3", "V4_VO": "V4/VO", "MT_plus": "MT+", "FFA": "fusiform (FFC)", "PPA": "PPA",
+    "LOC": "LOC", "VWFA": "VWFA", "A1": "A1", "AudBelt": "auditory belt", "AudAssoc": "auditory association",
+    "pSTS": "posterior STS", "aSTS": "anterior STS", "IFG_lang": "IFG", "ATL_lang": "anterior temporal",
+    "TPJ": "TPJ", "PCC_Prec": "PCC/precuneus", "mPFC": "mPFC", "DAN_IPS": "IPS/FEF", "Motor": "sensorimotor",
+    "DorsalVis": "dorsal visual",
+}
+ROI_SHORT = {  # for tick labels
+    "V1": "V1", "V2V3": "V2/V3", "V4_VO": "V4/VO", "MT_plus": "MT+", "FFA": "FFC", "PPA": "PPA", "LOC": "LOC",
+    "VWFA": "VWFA", "A1": "A1", "AudBelt": "A belt", "AudAssoc": "A assoc", "pSTS": "pSTS", "aSTS": "aSTS",
+    "IFG_lang": "IFG", "ATL_lang": "ATL", "TPJ": "TPJ", "PCC_Prec": "PCC/Prec", "mPFC": "mPFC", "DAN_IPS": "IPS/FEF",
+    "Motor": "motor", "DorsalVis": "dorsal vis",
+}
+GROUP_DISPLAY = {"category_selective": "category-selective", "early_visual": "early visual", "auditory": "auditory",
+                 "language_sts": "language/STS", "dmn": "default-mode", "other": "other"}
+FEATURE_DISPLAY = {"vlm_ann": "VLM annotations", "vlm_desc": "VLM descriptions", "vlm_roi": "VLM region ratings",
+                   "low_level": "low-level", "clip_emb": "CLIP", "clip_emb_pca": "CLIP (PCA)",
+                   "vlm_ann+desc": "annotations + descriptions", "vlm_all": "all VLM outputs",
+                   "vlm_ann+low_level": "annotations + low-level", "clip_emb+vlm_ann": "CLIP + annotations"}
+CLIP_DISPLAY = {"alinejad": "Alinejad speech", "hickel": "Hickel lecture", "elephants_dream": "Elephants Dream",
+                "sintel": "Sintel", "molly_dance": "Molly dancers", "sattriya_dance": "Sattriya dance",
+                "boxing_1947": "boxing 1947", "football_u17": "football U17", "nature_norway": "Norway nature",
+                "antarctica": "Antarctica", "france_1895": "France 1895", "pancakes": "pancakes", "mayonnaise": "mayonnaise",
+                "bbb_credits": "Big Buck Bunny credits", "offside": "offside rule", "kittens": "kittens",
+                "capercaillie": "capercaillie", "big_buck_bunny": "Big Buck Bunny", "schumann": "Schumann",
+                "beethoven": "Beethoven trio", "green_spaces": "green spaces", "dutch_cities": "Dutch cities",
+                "monorail": "monorail", "earth_timelapse": "Earth timelapse", "tears_of_steel": "Tears of Steel",
+                "high_falls": "High Falls", "pasta": "pasta"}
+
+
+def roi_display(roi: str) -> str:
+    return ROI_DISPLAY.get(roi, roi)
+
+
+def has_speech(clips: list[str]) -> np.ndarray:
+    """Binary has-speech indicator from the manifest (local transcript has speech)."""
+    m = manifest_by_id()
+    return np.array([int(m[c]["has_speech"]) for c in clips], float)
 
 _MASKS = None
 
@@ -115,9 +156,18 @@ def zscore_cols(x: np.ndarray) -> np.ndarray:
 def save_table(name: str, rows: list[dict]):
     import csv
     TABLES.mkdir(parents=True, exist_ok=True)
+    fields = list(rows[0].keys())
+    for r in rows[1:]:
+        fields += [k for k in r if k not in fields]
     with (TABLES / f"{name}.csv").open("w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
+        w = csv.DictWriter(f, fieldnames=fields, restval="")
         w.writeheader(); w.writerows(rows)
+
+
+def csv_rows(name: str) -> list[dict]:
+    import csv
+    p = TABLES / f"{name}.csv"
+    return list(csv.DictReader(p.open())) if p.exists() else []
 
 
 def save_json(name: str, obj):
@@ -130,3 +180,41 @@ def global_zscore(arrays: list[np.ndarray]) -> list[np.ndarray]:
     cat = np.vstack([a[VALID] for a in arrays])
     mu, sd = cat.mean(0), cat.std(0) + 1e-8
     return [(a - mu) / sd for a in arrays]
+
+
+def remove_template(series: dict[str, np.ndarray]) -> dict[str, np.ndarray]:
+    """Subtract from each clip's (T, K) series the mean time course over the *other* clips (leave-one-clip-out
+    template). Removes any clip-independent temporal template (onset / end transients, window boundaries) that both
+    models could share without the stimulus. Each series is first z-scored over the analysed seconds."""
+    keys = list(series)
+    z = {}
+    for c in keys:
+        x = np.asarray(series[c], float)
+        v = x[VALID]
+        z[c] = (x - v.mean(0)) / (v.std(0) + 1e-8)
+    out = {}
+    for c in keys:
+        others = np.array([z[o] for o in keys if o != c])
+        out[c] = z[c] - np.nanmean(others, axis=0)
+    return out
+
+
+def remove_global_signal(series: dict[str, np.ndarray]) -> dict[str, np.ndarray]:
+    """Regress the across-ROI mean time course (global signal) out of every ROI column, within clip, over the
+    analysed seconds (the removal is fitted on VALID and applied to the whole series)."""
+    out = {}
+    for c, x in series.items():
+        x = np.asarray(x, float)
+        g = np.nanmean(x, axis=1)
+        gv = g[VALID]
+        gv = (gv - gv.mean()) / (gv.std() + 1e-8)
+        gz = (g - g[VALID].mean()) / (g[VALID].std() + 1e-8)
+        res = np.empty_like(x)
+        for k in range(x.shape[1]):
+            xv = x[VALID, k]
+            if np.isnan(xv).any() or xv.std() == 0:
+                res[:, k] = x[:, k]; continue
+            beta = np.dot(gv, xv - xv.mean()) / np.dot(gv, gv)
+            res[:, k] = x[:, k] - beta * gz
+        out[c] = res
+    return out

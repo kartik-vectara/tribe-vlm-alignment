@@ -18,4 +18,3 @@ paper/*.synctex.gz
 .pytest_cache/
 data/clips/frames_1hz/
 results/figures/pages/
-results/features/

@@ -1,7 +1,7 @@
 {
  "n_pairs": 504,
- "n_flat": 120,
- "frac_flat": 0.23809523809523808,
+ "n_flat": 122,
+ "frac_flat": 0.24206349206349206,
  "per_clip": {
   "alinejad": 1,
   "hickel": 0,
@@ -20,12 +20,35 @@
   "offside": 0,
   "kittens": 11,
   "capercaillie": 5,
-  "big_buck_bunny": 2,
-  "schumann": 8,
+  "big_buck_bunny": 3,
+  "schumann": 9,
   "beethoven": 15,
   "green_spaces": 0,
   "dutch_cities": 0,
   "monorail": 11,
   "earth_timelapse": 8
+ },
+ "per_roi": {
+  "V1": 4,
+  "V2V3": 4,
+  "V4_VO": 2,
+  "MT_plus": 0,
+  "FFA": 12,
+  "PPA": 2,
+  "LOC": 4,
+  "VWFA": 11,
+  "A1": 3,
+  "AudBelt": 2,
+  "AudAssoc": 3,
+  "pSTS": 3,
+  "aSTS": 10,
+  "IFG_lang": 13,
+  "ATL_lang": 12,
+  "TPJ": 7,
+  "PCC_Prec": 13,
+  "mPFC": 8,
+  "DAN_IPS": 3,
+  "Motor": 3,
+  "DorsalVis": 3
  }
 }

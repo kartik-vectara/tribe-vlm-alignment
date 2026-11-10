@@ -1,0 +1,19 @@
+\begin{tabular}{llrrrrr}
+\toprule
+VLM transform & target & pairs & mean $r$ & null mean & null 95th pct & $p$ \\
+\midrule
+HRF, advanced 5\,s (primary) & audio-masked & 382 & \num{0.13} & \num{0.02} & \num{0.11} & \num{0.030} \\
+HRF, advanced 5\,s (primary) & trimodal & 382 & \num{0.19} & \num{0.02} & \num{0.11} & \num{0.002} \\
+raw, lag 0 & audio-masked & 382 & \num{0.11} & \num{0.02} & \num{0.09} & \num{0.037} \\
+raw, lag 0 & trimodal & 382 & \num{0.16} & \num{0.03} & \num{0.10} & \num{0.003} \\
+HRF, lag $+2$\,s (pilot procedure) & audio-masked & 379 & \num{0.03} & \num{0.04} & \num{0.14} & \num{0.764} \\
+HRF, lag $+2$\,s (pilot procedure) & trimodal & 379 & \num{0.08} & \num{0.05} & \num{0.14} & \num{0.567} \\
+\midrule
+primary, window to 29\,s & audio-masked & 384 & \num{0.12} & \num{0.02} & \num{0.10} & \num{0.046} \\
+primary, template removed & audio-masked & 382 & \num{0.10} & \num{0.00} & \num{0.09} & \num{0.069} \\
+primary, global signal removed & audio-masked & 382 & \num{0.07} & \num{0.01} & \num{0.07} & \num{0.148} \\
+primary, language/STS ROIs, start 10\,s & audio-masked & 58 & \num{0.25} & \num{0.04} & \num{0.22} & \num{0.062} \\
+primary, language/STS ROIs, start 5\,s & audio-masked & 58 & \num{0.14} & \num{0.06} & \num{0.21} & \num{0.349} \\
+primary, all ROIs, start 10\,s & audio-masked & 373 & \num{0.10} & \num{0.01} & \num{0.10} & \num{0.117} \\
+\bottomrule
+\end{tabular}

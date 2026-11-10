@@ -461,3 +461,4 @@ timestamp_utc,service,item,quantity,unit,rate_usd_per_unit,usd,note
 2026-11-10T19:11:17+00:00,glm,cached_input_tokens,1280,token,3e-08,0.000038,schumann__describe_then_rate:20-30
 2026-11-10T19:11:17+00:00,glm,output_tokens,1977,token,5e-07,0.000989,schumann__describe_then_rate:20-30
 2026-11-10T19:15:51+00:00,tribe_l4,predict:schumann,4.56,minute,0.0142,0.064600,"conditions=full,noaudio server_total_s=271.9"
+2026-11-10T18:48:00+00:00,tribe_l4,"predict_failed:schumann(original excerpt, 2 attempts)",2.983,minute,0.0142,0.042259,"manual reconciliation: the two failed attempts (TRIBE AddSentenceToWords raised on 3 hallucinated words) were not logged by the client; 179 s = gap between predict:big_buck_bunny and predict:beethoven minus beethoven's own 262.6 s, incl. 2 x 10 s retry sleeps"

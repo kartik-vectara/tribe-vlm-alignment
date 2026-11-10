@@ -9,23 +9,26 @@
 \usepackage{amsmath,amssymb}
 \usepackage{siunitx}
 \usepackage{xcolor}
+\usepackage{array}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
-\usepackage{cleveref}
+\usepackage[capitalise,noabbrev]{cleveref}
 \usepackage{caption}
 \usepackage{float}
+\usepackage[section]{placeins}
 \usepackage{url}
 \usepackage{xurl}
 \usepackage{fvextra}
 \usepackage{longtable}
 \captionsetup{font=small,labelfont=bf}
+\sisetup{detect-all=false,mode=text,text-series-to-math=true,text-family-to-math=true}
 \graphicspath{{figures/}}
 \input{numbers.tex}
 
-\title{Can a vision--language model simulate an in-silico brain?\\
-\large Zero-shot and learned alignment between GLM-5.3-Flash and TRIBE~v2 predicted cortical responses}
+\title{A vision--language model partially reproduces the content structure of an fMRI encoding model's predictions but only weakly tracks their dynamics\\
+\large Zero-shot and learned alignment between GLM-5.3-Flash and TRIBE~v2}
 \author{Kartik\\Vectara\\\texttt{kartik@vectara.com}}
-\date{November 2026}
+\date{Preprint, November 2026}
 
 \begin{document}
 \maketitle
@@ -41,12 +44,12 @@
 \input{sections/discussion}
 \input{sections/limitations}
 \input{sections/conclusion}
-\input{sections/reproducibility}
 
 \bibliographystyle{plainnat}
 \bibliography{refs}
 
 \appendix
+\input{sections/reproducibility}
 \input{sections/appendix}
 
 \end{document}

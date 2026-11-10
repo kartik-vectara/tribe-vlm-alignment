@@ -1,27 +1,27 @@
-\begin{tabular}{lrrrr}
+\begin{tabular}{lrrrrrrr}
 \toprule
-ROI & across-clip $r$ & $p_\mathrm{FDR}$ & across-clip $\rho$ & TRIBE full vs.\ no-audio $r$ \\
+ROI & $r$ & $p_\mathrm{FDR}$ & $r$ | has-speech & $p_\mathrm{FDR}$ & $r$ (non-speech clips) & $p_\mathrm{FDR}$ & TRIBE~v2 trimodal vs.\ masked $r$ \\
 \midrule
-V1 & 0.54$^*$ & 0.031 & 0.51 & 0.96 \\
-V2V3 & 0.45 & 0.085 & 0.42 & 0.96 \\
-V4\_VO & 0.43 & 0.085 & 0.42 & 0.95 \\
-MT\_plus & 0.19 & 0.483 & 0.21 & 0.96 \\
-FFA & -0.04 & 0.939 & -0.00 & 0.94 \\
-PPA & 0.44 & 0.085 & 0.35 & 0.94 \\
-LOC & 0.51$^*$ & 0.050 & 0.45 & 0.96 \\
-VWFA & 0.02 & 0.955 & 0.05 & 0.96 \\
-A1 & 0.25 & 0.397 & 0.17 & 0.87 \\
-AudBelt & 0.13 & 0.626 & 0.04 & 0.84 \\
-AudAssoc & 0.62$^*$ & 0.009 & 0.59 & 0.88 \\
-pSTS & 0.26 & 0.397 & 0.22 & 0.92 \\
-aSTS & 0.65$^*$ & 0.009 & 0.54 & 0.92 \\
-IFG\_lang & 0.25 & 0.397 & 0.40 & 0.89 \\
-ATL\_lang & 0.63$^*$ & 0.009 & 0.65 & 0.90 \\
-TPJ & 0.01 & 0.968 & 0.18 & 0.92 \\
-PCC\_Prec & -0.18 & 0.483 & -0.16 & 0.92 \\
-mPFC & -0.22 & 0.445 & -0.09 & 0.87 \\
-DAN\_IPS & 0.31 & 0.287 & 0.26 & 0.95 \\
-Motor & 0.43 & 0.085 & 0.40 & 0.91 \\
-DorsalVis & 0.18 & 0.483 & 0.33 & 0.95 \\
+V1 & \num{0.61}$^*$ & \num{0.006} & \num{0.58} & \num{0.057} & \num{0.59} & \num{0.130} & \num{0.96} \\
+V2/V3 & \num{0.52}$^*$ & \num{0.034} & \num{0.46} & \num{0.117} & \num{0.43} & \num{0.321} & \num{0.97} \\
+V4/VO & \num{0.46} & \num{0.056} & \num{0.47} & \num{0.117} & \num{0.56} & \num{0.130} & \num{0.95} \\
+MT+ & \num{0.28} & \num{0.311} & \num{0.17} & \num{0.641} & \num{0.08} & \num{0.761} & \num{0.96} \\
+fusiform (FFC) & \num{0.00} & \num{0.993} & \num{0.06} & \num{0.795} & \num{0.28} & \num{0.508} & \num{0.94} \\
+PPA & \num{0.47} & \num{0.056} & \num{0.45} & \num{0.117} & \num{0.42} & \num{0.321} & \num{0.93} \\
+LOC & \num{0.62}$^*$ & \num{0.006} & \num{0.58} & \num{0.057} & \num{0.62} & \num{0.130} & \num{0.95} \\
+VWFA & \num{0.03} & \num{0.930} & \num{0.11} & \num{0.692} & \num{0.22} & \num{0.552} & \num{0.96} \\
+A1 & \num{0.32} & \num{0.241} & \num{0.22} & \num{0.523} & \num{0.23} & \num{0.552} & \num{0.83} \\
+auditory belt & \num{0.20} & \num{0.435} & \num{0.14} & \num{0.641} & \num{0.15} & \num{0.650} & \num{0.84} \\
+auditory association & \num{0.66}$^*$ & \num{0.005} & \num{0.41} & \num{0.155} & \num{0.39} & \num{0.321} & \num{0.86} \\
+posterior STS & \num{0.22} & \num{0.381} & \num{0.14} & \num{0.641} & \num{0.21} & \num{0.552} & \num{0.89} \\
+anterior STS & \num{0.67}$^*$ & \num{0.005} & \num{0.33} & \num{0.288} & \num{0.27} & \num{0.508} & \num{0.90} \\
+IFG & \num{0.23} & \num{0.381} & \num{0.26} & \num{0.492} & \num{0.38} & \num{0.321} & \num{0.89} \\
+anterior temporal & \num{0.64}$^*$ & \num{0.006} & \num{0.39} & \num{0.163} & \num{0.36} & \num{0.321} & \num{0.89} \\
+TPJ & \num{0.08} & \num{0.771} & \num{0.19} & \num{0.641} & \num{0.37} & \num{0.321} & \num{0.93} \\
+PCC/precuneus & \num{-0.17} & \num{0.514} & \num{-0.15} & \num{0.641} & \num{-0.13} & \num{0.695} & \num{0.92} \\
+mPFC & \num{-0.24} & \num{0.379} & \num{0.06} & \num{0.795} & \num{0.19} & \num{0.563} & \num{0.87} \\
+IPS/FEF & \num{0.36} & \num{0.176} & \num{0.29} & \num{0.375} & \num{0.23} & \num{0.552} & \num{0.95} \\
+sensorimotor & \num{0.47} & \num{0.056} & \num{0.45} & \num{0.117} & \num{0.47} & \num{0.294} & \num{0.91} \\
+dorsal visual & \num{0.24} & \num{0.379} & \num{0.13} & \num{0.641} & \num{0.10} & \num{0.748} & \num{0.95} \\
 \bottomrule
 \end{tabular}

@@ -1,0 +1,17 @@
+\begin{tabular}{lrr}
+\toprule
+RDM & $\rho$ with TRIBE~v2 (between-clip pairs) & $p$ \\
+\midrule
+has-speech indicator (clip level) & \num{0.30} & \num{0.005} \\
+four speech annotations only & \num{0.40} & \num{0.002} \\
+26 non-speech annotations only & \num{0.18} & \num{0.003} \\
+\midrule
+annotations, partial given has-speech & \num{0.28} & \ensuremath{<}\num{0.001} \\
+annotations, partial given has-speech and low-level & \num{0.27} & \ensuremath{<}\num{0.001} \\
+annotations, partial given low-level & \num{0.34} & \ensuremath{<}\num{0.001} \\
+low-level, partial given has-speech & \num{0.10} & \num{0.140} \\
+CLIP, partial given has-speech & \num{0.15} & \num{0.042} \\
+CLIP, partial given has-speech and low-level & \num{0.13} & \num{0.050} \\
+descriptions, partial given has-speech & \num{0.13} & \num{0.039} \\
+\bottomrule
+\end{tabular}

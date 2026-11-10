@@ -43,15 +43,22 @@ def run():
         rows.append({"clip": cid, **compare(local, tribe)})
     C.save_table("transcript_compare", rows)
     speech = [r for r in rows if r["n_local"] >= 5 or r["n_tribe"] >= 5]
-    lines = ["Local faster-whisper (medium) vs.\\ TRIBE~v2's WhisperX (large-v3) transcripts. Word agreement = matched words / max(words). ",
+    n_halluc = sum(1 for r in rows if r["n_local"] == 0 and r["n_tribe"] > 0)
+    lines = ["The VLM received a local faster-whisper (\\texttt{medium}) transcript; TRIBE~v2's text modality received the model's own WhisperX (large-v3) transcript. ",
+             "Word agreement = matched words / max(words). ",
              f"Over the {len(speech)} clips where either model found $\\geq 5$ words, mean agreement was "
              f"{np.mean([r['word_agreement'] for r in speech]):.2f} and the median timing offset of matched words "
-             f"{np.nanmedian([r['median_abs_offset_s'] for r in speech]):.2f}\\,s; clips with no speech in either transcript are omitted.",
-             "", "\\begin{center}\\scriptsize", "\\begin{tabular}{lrrrrr}", "\\toprule",
-             "clip & local words & TRIBE words & matched & agreement & median $|\\Delta t|$ (s) \\\\", "\\midrule"]
+             f"{np.nanmedian([r['median_abs_offset_s'] for r in speech]):.2f}\\,s. On {n_halluc} clips without local words TRIBE~v2's transcript "
+             "contains words (hallucinated on music, animal calls or noise); clips with no words in either transcript are omitted from the table.",
+             "", "\\begin{table}[H]", "\\centering\\scriptsize",
+             "\\caption{Local vs.\\ TRIBE~v2 transcripts for the clips where either transcript has at least five words.}", "\\label{tab:transcripts}",
+             "\\begin{tabular}{lrrrrr}", "\\toprule",
+             "clip & local words & TRIBE~v2 words & matched & agreement & median $|\\Delta t|$ (s) \\\\", "\\midrule"]
     for r in speech:
-        lines.append(f"{r['clip'].replace('_', chr(92) + '_')} & {r['n_local']} & {r['n_tribe']} & {r['n_matched']} & {r['word_agreement']:.2f} & {r['median_abs_offset_s']:.2f} \\\\")
-    lines += ["\\bottomrule", "\\end{tabular}", "\\end{center}"]
+        name = C.CLIP_DISPLAY.get(r["clip"], r["clip"])
+        dt = f"{r['median_abs_offset_s']:.2f}" if r["median_abs_offset_s"] == r["median_abs_offset_s"] else "--"
+        lines.append(f"{name} & {r['n_local']} & {r['n_tribe']} & {r['n_matched']} & {r['word_agreement']:.2f} & {dt} \\\\")
+    lines += ["\\bottomrule", "\\end{tabular}", "\\end{table}"]
     (C.TABLES / "transcript_compare.tex").write_text("\n".join(lines) + "\n")
     print(f"{len(rows)} clips compared; {len(speech)} with speech")
 

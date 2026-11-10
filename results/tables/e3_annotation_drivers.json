@@ -1,32 +1,66 @@
 {
- "rho_has_speech_indicator": 0.3403397865791278,
- "rho_speech_annotations_only": 0.07090532869300294,
- "rho_nonspeech_annotations_only": 0.2422950682716839,
- "partial_rho_given_speech_annotations": 0.40040487519844775,
- "partial_rho_given_has_speech": 0.29129778670233397,
- "partial_rho_given_low_level": 0.348785638404382,
- "loo_min": 0.38053243668620207,
- "loo_max": 0.4512895238559457,
+ "rho_has_speech_indicator": 0.30325915013214744,
+ "p_has_speech_indicator": 0.004995004995004995,
+ "null95_has_speech_indicator": 0.1651597794115194,
+ "rho_speech_annotations_only": 0.4044364409013547,
+ "p_speech_annotations_only": 0.001998001998001998,
+ "null95_speech_annotations_only": 0.20686437762652085,
+ "rho_nonspeech_annotations_only": 0.18099955305651078,
+ "p_nonspeech_annotations_only": 0.002997002997002997,
+ "null95_nonspeech_annotations_only": 0.09697070300226669,
+ "partial_vlm_ann_given_has_speech": 0.279197438465865,
+ "p_partial_vlm_ann_given_has_speech": 0.000999000999000999,
+ "partial_vlm_ann_given_has_speech_low_level": 0.267858081335631,
+ "p_partial_vlm_ann_given_has_speech_low_level": 0.000999000999000999,
+ "partial_vlm_ann_given_low_level": 0.33871214602504934,
+ "p_partial_vlm_ann_given_low_level": 0.000999000999000999,
+ "partial_low_level_given_has_speech": 0.10188682793342047,
+ "p_partial_low_level_given_has_speech": 0.13986013986013987,
+ "partial_clip_emb_given_has_speech": 0.14880736392298513,
+ "p_partial_clip_emb_given_has_speech": 0.04195804195804196,
+ "partial_clip_emb_given_has_speech_low_level": 0.13409678415932186,
+ "p_partial_clip_emb_given_has_speech_low_level": 0.04995004995004995,
+ "partial_clip_emb_given_low_level": 0.14085880189528274,
+ "p_partial_clip_emb_given_low_level": 0.059940059940059943,
+ "partial_vlm_desc_given_has_speech": 0.12987565158453623,
+ "p_partial_vlm_desc_given_has_speech": 0.03896103896103896,
+ "partial_vlm_desc_given_has_speech_low_level": 0.12919471543478725,
+ "p_partial_vlm_desc_given_has_speech_low_level": 0.04395604395604396,
+ "partial_vlm_desc_given_low_level": 0.12847114384479405,
+ "p_partial_vlm_desc_given_low_level": 0.04895104895104895,
+ "loo_min": 0.34189834199179026,
+ "loo_max": 0.4212816435220873,
  "top_single": [
   {
    "annotation": "speech",
-   "spearman_rho": 0.40506001545474446
-  },
-  {
-   "annotation": "language_complexity",
-   "spearman_rho": 0.3763907532034927
+   "rho_between_clips": 0.3995708717159876,
+   "spearman_rho": 0.4116818456336482
   },
   {
    "annotation": "speaker_visible",
-   "spearman_rho": 0.3709833211165269
+   "rho_between_clips": 0.3898194820247784,
+   "spearman_rho": 0.3946938599154499
+  },
+  {
+   "annotation": "language_complexity",
+   "rho_between_clips": 0.372226216091823,
+   "spearman_rho": 0.3890181997323322
   },
   {
    "annotation": "word_rate",
-   "spearman_rho": 0.35693805888276303
+   "rho_between_clips": 0.3578082550271138,
+   "spearman_rho": 0.3721405613724564
   },
   {
    "annotation": "scene_depth",
-   "spearman_rho": 0.27109487138338384
+   "rho_between_clips": 0.22174236533505365,
+   "spearman_rho": 0.26242467763099303
   }
- ]
+ ],
+ "n_windows_has_speech": 28,
+ "n_windows": 96,
+ "mean_dist_tribe_within": 0.23820441236027318,
+ "mean_dist_tribe_between": 0.7004006322721702,
+ "mean_dist_ann_within": 0.06907364229044605,
+ "mean_dist_ann_between": 0.6950901126502244
 }

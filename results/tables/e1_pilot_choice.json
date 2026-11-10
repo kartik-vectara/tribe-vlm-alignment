@@ -1,6 +1,7 @@
 {
- "mean_r": 0.20248032066109448,
+ "mean_r": 0.23752136625848136,
  "variant": "describe_then_rate",
  "hrf": true,
- "lag_s": 2
+ "lag_s": 2,
+ "procedure": "max mean within-clip r over the lag x transform grid on the 3 pilot clips (PREREGISTRATION.md)"
 }

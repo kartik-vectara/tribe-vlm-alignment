@@ -1,86 +1,172 @@
 \subsection{E1: zero-shot simulation}
 \label{sec:e1}
 
-\begin{figure}[t]
+\begin{figure}[tbp]
   \centering
   \includegraphics[width=\linewidth]{fig_e1_bars.pdf}
-  \caption{Zero-shot agreement per ROI. Bars: Fisher-$z$ mean over the main clips of the within-clip
-  Pearson correlation (seconds 5--29) between the VLM's HRF-convolved rating and TRIBE~v2's no-audio ROI
-  time course, with bootstrap 95\% CIs; faded bars are not significant against the clip-swap null
-  (grey band: null mean to 95th percentile; FDR $q=0.05$). Black ticks: the same statistic against the
-  trimodal TRIBE~v2 condition. Colours mark the ROI groups used in the hypotheses.}
+  \caption{Zero-shot within-clip agreement per ROI at the primary setting (HRF-convolved rating advanced by
+  \PrimaryLag\,s, audio-masked target): Fisher-$z$ mean over clips of the within-clip Pearson correlation with
+  bootstrap 95\% CIs; grey band: 5th--95th percentile of the clip-swap null; markers: the same statistic for the
+  raw rating at lag 0 and for the setting chosen by the preregistered pilot procedure. No ROI survives FDR in any
+  setting.}
   \label{fig:e1}
 \end{figure}
 
-\begin{figure}[t]
+\begin{table}[tbp]
+  \centering\scriptsize
+  \caption{E1 pooled over ROIs and clips: Fisher mean of the within-clip $r$ over all defined ROI $\times$ clip
+  pairs, with the clip-swap null (\NSwap{} derangements) and two-sided $p$. Top: the three transforms against both
+  TRIBE~v2 conditions. Bottom: variants of the primary analysis.}
+  \label{tab:pooled}
+  \resizebox{\linewidth}{!}{\input{../results/tables/e1_pooled.tex}}
+\end{table}
+
+\paragraph{Within clips.} Pooled over the \EonePooledNPairs{} defined ROI $\times$ clip pairs, the within-clip
+correlation at the primary setting was $r=\EonePooledR$ against a clip-swap null with mean \EonePooledNull{} and
+95th percentile \EonePooledNullNinetyFive{} ($p=\EonePooledP$; \cref{tab:pooled}). The raw rating at lag 0 gave
+\EoneRawPooledR{} ($p=\EoneRawPooledP$), and the lag $\times$ transform grid (\cref{tab:sens}) peaks at exactly these
+two settings (raw at lag \SensRawPeakLag, HRF-convolved at lag $\SensHrfPeakLag$\,s; maximum \SensMaxR), which is
+what TRIBE~v2's documented alignment predicts. The setting chosen by the preregistered pilot procedure
+(HRF-convolved, lag $+\PilotLag$\,s) amounts to a net delay of about 7\,s relative to a stimulus-aligned target and
+gives \EonePreregPooledR{} against a null mean of \EonePreregPooledNull{} ($p=\EonePreregPooledP$); we report it
+as the preregistered-procedure result and regard the pilot selection, not the main-set data, as the error. The
+effective sample size per clip is small: Bartlett's $N_\mathrm{eff}$ averages \EoneNeffPrimary{} at the primary
+setting and \EoneNeffRaw{} for the raw rating, so a single within-clip $r$ is almost uninformative and the per-ROI
+null 95th percentile averages \EoneSwapNinetyFive.
+
+Accordingly, no ROI is individually significant (\cref{fig:e1}, \cref{tab:e1roi}): the smallest FDR-corrected
+$p$ is \EoneMinPFDR, and even uncorrected, \EoneNUncorrected{} of 21 ROIs pass $p<0.05$. The largest per-ROI means are
+\EoneTopROIs. By group (\cref{tab:groups}), early visual cortex gives \EoneGroupEarlyVisual{}
+($p=\EoneGroupPEarlyVisual$ against the group-pooled null), auditory cortex \EoneGroupAuditory{}
+($p=\EoneGroupPAuditory$), category-selective cortex \EoneGroupCategorySelective{}
+($p=\EoneGroupPCategorySelective$), language/STS \EoneGroupLanguageSts{} ($p=\EoneGroupPLanguageSts$) and
+default-mode cortex \EoneGroupDmn{} ($p=\EoneGroupPDmn$). Several language-region nulls have a positive mean
+(anterior STS \EoneNullASTS, auditory association \EoneNullAudAssoc), the signature of the shared onset ramp in
+those regions (\cref{fig:onset}).
+
+\begin{table}[tbp]
+  \centering\small
+  \caption{E1 by ROI group: Fisher mean over the group's ROI $\times$ clip pairs with the two-sided clip-swap $p$
+  (primary setting, audio-masked target), and the same mean against the trimodal target, for the raw rating and for
+  the pilot-procedure setting.}
+  \label{tab:groups}
+  \input{../results/tables/e1_groups.tex}
+\end{table}
+
+\paragraph{Variants.} Extending the window to 29\,s lowers the pooled statistic to \EoneVarWindowFullR{}
+($p=\EoneVarWindowFullP$). Removing each model's leave-one-clip-out mean time course gives \EoneVarTemplateR{}
+with a null mean of \EoneVarTemplateNull{} ($p=\EoneVarTemplateP$), i.e.\ the shared template accounts for part
+but not all of the agreement, and under this variant the early-visual group is the only one that stays above its
+null (\EoneVarTemplateEarlyVisualR, $p=\EoneVarTemplateEarlyVisualP$). Regressing the across-ROI mean out of both
+models leaves \EoneVarGlobalR{} ($p=\EoneVarGlobalP$): most of the within-clip agreement is a shared global
+component rather than region-specific tracking. Starting the language/STS ROIs at \LangStart\,s, after their
+onset depression, raises their mean from \EoneVarLangFiveR{} to \EoneVarLangTenR{} ($p=\EoneVarLangTenP$).
+For \EoneFlatFrac\% of the clip $\times$ ROI pairs (\EoneFlatN{} of \EoneFlatPairs) the VLM gave a constant rating
+over the analysed seconds, so no correlation exists; the per-ROI $n$ ranges from \EoneMinN{} to \EoneMaxN{}
+(\cref{tab:e1roi}; \EoneFlatWorstClipN{} of 21 ratings were flat for the \EoneFlatWorstClip{} clip).
+\Cref{fig:example} shows the best-matched and the median clip.
+
+\begin{figure}[tbp]
   \centering
-  \includegraphics[width=0.85\linewidth]{fig_example_clip.pdf}
-  \caption{The best-matched main clip among those whose VLM ratings vary in all six displayed ROIs:
-  TRIBE~v2 no-audio ROI time courses (blue) and the VLM's ratings after HRF convolution (orange), both
-  z-scored, seconds 5--29.}
+  \includegraphics[width=\linewidth]{fig_example_clip.pdf}
+  \caption{Two example clips, chosen by their mean within-clip $r$ over ROIs: the best-matched clip (left) and the
+  median clip (right). TRIBE~v2 audio-masked ROI time courses (blue) and the VLM's ratings after HRF convolution
+  and the 5\,s advance (orange), both $z$-scored over the analysed seconds. The best case is shown as the best
+  case; the median clip is representative.}
   \label{fig:example}
 \end{figure}
 
-\paragraph{Within clips, the VLM barely tracks TRIBE~v2.} Averaged over the 21 ROIs, we find a
-within-clip correlation of $r=\EoneMeanR$ between the VLM's region ratings and TRIBE~v2's no-audio
-time courses at the preregistered, pilot-chosen setting (\cref{fig:e1}, \cref{tab:e1roi};
-\EoneMeanRFlatZero{} when the flat ratings discussed below are counted as $r=0$). No ROI is significant
-against the clip-swap null after FDR, whose 95th percentile averages \EoneSwapNinetyFive{} because
-25 autocorrelated samples per clip give the within-clip $r$ very few effective degrees of freedom. The
-result does not hinge on the pilot's choice: over all 26 lag$\times$HRF settings on the main set
-(\cref{tab:sens}) the mean within-clip $r$ never exceeds \SensMaxR{} (raw ratings at lag 0:
-\SensRawLagZero{}, swap-null mean \SensRawLagZeroNull), and the pilot curve that selected the lag was
-flat between 0 and 3\,s, so the chosen setting (\SensChosenR, null \SensChosenNull) is one of the
-worse ones by chance. Within-clip agreement is therefore small under any reasonable transform, an
-order of magnitude below the between-clip agreement reported below. Only \EonePosROIs{} has a bootstrap CI above zero
-($r=\EoneRVFourVO$), and two ROIs have CIs below zero (\EoneNegROIs: $r=\EoneRPSTS$ and \EoneRPCCPrec).
-The ROI groups behave accordingly: early visual \EoneGroupEarlyVisual, auditory \EoneGroupAuditory,
-category-selective \EoneGroupCategorySelective, language/STS \EoneGroupLanguageSts{} and default-mode
-\EoneGroupDmn. For \EoneFlatFrac\% of the clip$\times$ROI pairs (\EoneFlatN{} of \EoneFlatPairs) the VLM
-gave a constant rating over the whole clip, so no within-clip correlation exists; the per-ROI $n$
-therefore ranges from \EoneMinN{} to \EoneMaxN{} (\cref{tab:e1roi}).
+\paragraph{H1.} The preregistered contrast, category-selective minus early visual (difference of per-clip Fisher
+$z$, $n=\EoneNCatselMinusEarlyVisual$ clips with both groups defined), was \EoneCatselMinusEarlyVisual{} at the
+primary setting and \EonePreregCatselMinusEarlyVisual{} at the pilot-procedure setting; category-selective minus
+default-mode was \EoneCatselMinusDmn{} ($n=\EoneNCatselMinusDmn$) and \EonePreregCatselMinusDmn. The
+category-selective group itself is \EoneGroupCategorySelective. H1 is not supported: the point estimates run
+opposite to the hypothesis for the early-visual contrast and the CIs include zero.
 
-\paragraph{H1 is not supported.} Our preregistered contrast (category-selective minus early visual,
-difference of per-clip Fisher $z$) was \EoneCatselMinusEarlyVisual{} and category-selective minus DMN was
-\EoneCatselMinusDmn{}: both CIs include zero, and the point estimate of the first has the opposite sign
-to the hypothesis. The FFA agreement was negative ($r=\EoneRFFA$).
+\paragraph{Across clips.} Clip means behave differently (\cref{tab:across}, \cref{fig:across}). The across-clip
+correlation between the VLM's mean raw rating and TRIBE~v2's mean response survived FDR across the 21 ROIs in
+\AcrossNFDR{} of them: \AcrossFDRROIs; PPA (\AcrossPPA, $p_\mathrm{FDR}=\AcrossPPPA$) and motor cortex
+(\AcrossMotor) did not, and the fusiform parcel (\AcrossFFA) and VWFA (\AcrossVWFA) were uncorrelated. The
+has-speech indicator is strongly correlated with both models' clip means in the auditory and language ROIs
+(VLM / TRIBE~v2: auditory association \AcrossSpeechVlmAudAssoc/\AcrossSpeechTribeAudAssoc, anterior STS
+\AcrossSpeechVlmASTS/\AcrossSpeechTribeASTS, anterior temporal \AcrossSpeechVlmATLLang/\AcrossSpeechTribeATLLang)
+and not in the visual ROIs. Partialling it out leaves the visual correlations almost unchanged
+(\AcrossFDRVisualROIs) and reduces the auditory and language ones to about half (\AcrossFDRAuditoryROIs);
+restricted to the \NClipsNonSpeech{} non-speech clips the visual ROIs give V1 \AcrossNonSpeechVOne, LOC
+\AcrossNonSpeechLOC{} and V4/VO \AcrossNonSpeechVFourVO. In the smaller speech-partialled and non-speech families
+no ROI passes FDR (smallest $p_\mathrm{FDR}$ \AcrossMinPFDRPartial{} and \AcrossMinPFDRNonSpeech), so the
+visual between-clip agreement is a consistent point estimate that does not reach corrected significance in 24
+clips, and the auditory/language agreement is substantially the speech partition. The pattern is not a
+global-level effect: the two models' per-clip means over all ROIs correlate at \AcrossGlobalR{}
+($p=\AcrossGlobalP$), and the regional correlations persist after both global means are partialled out (mean
+\AcrossMeanPartialGlobal). The per-timestep correlation between the two models' 21-ROI profiles was
+\EoneSpatial.
 
-\paragraph{Across clips, it does.} Clip means tell a different story (\cref{tab:across}). The
-across-clip correlation (24 points per ROI) between the VLM's mean rating and TRIBE~v2's mean response
-survived FDR across the 21 ROIs in \AcrossNFDR{} of them: \AcrossFDRROIs{} (PPA \AcrossPPA{},
-$p_\mathrm{FDR}=\AcrossPPPA$, did not). It was \AcrossFFA{} for FFA, \AcrossVWFA{} for VWFA and
-uncorrelated for the default-mode ROIs (\AcrossPCCPrec{}, \AcrossMPFC). The VLM knows which clips are
-``scene'', ``speech'' or ``object'' clips in TRIBE~v2's terms, but not which drive the face area. The
-pattern is not a global-level effect: the two models' per-clip global means are unrelated, and the
-regional correlations persist after removing them (NOTES.md).
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\linewidth]{fig_across.pdf}
+  \caption{Across-clip agreement per ROI: correlation over the \NClipsMain{} clip means between the VLM's mean raw
+  rating and TRIBE~v2's mean audio-masked response (solid), and the same correlation with the has-speech indicator
+  partialled out of both sides (hatched). Asterisks: FDR $q=0.05$ in the unpartialled family.}
+  \label{fig:across}
+\end{figure}
 
-\paragraph{Spatial profile.} The per-timestep correlation between the two models' 21-ROI profiles
-(both z-scored per ROI within clip) was $r=\EoneSpatial$.
+\begin{table}[tbp]
+  \centering\scriptsize
+  \caption{Across-clip agreement and the audio-dependence ceiling. $r$: correlation over the \NClipsMain{} clips
+  between the VLM's mean rating and TRIBE~v2's mean audio-masked response, with FDR-corrected $p$; $r$ | has-speech:
+  the same with the has-speech indicator partialled out; non-speech: restricted to the \NClipsNonSpeech{} clips
+  without speech; last column: within-clip correlation between TRIBE~v2's trimodal and audio-masked time courses.}
+  \label{tab:across}
+  \resizebox{\linewidth}{!}{\input{../results/tables/e1_across_clip.tex}}
+\end{table}
 
-\paragraph{H4: trimodal vs.\ no-audio.} Against the trimodal TRIBE~v2 condition we find a mean agreement
-of $r=\HfourMeanRFullAll$. Our preregistered difference (no-audio minus trimodal, Fisher $z$) averaged
-\HfourAllDz{} over ROIs and \HfourAudDz{} in the auditory group (A1 \HfourAOne{}, belt \HfourAudBelt{},
-association \HfourAudAssoc{}); \HfourNPos{} ROIs had a CI above zero and \HfourNNeg{} below. H4 is not
-supported. The reason is in \cref{tab:across}: TRIBE~v2's own full and no-audio time courses correlate at
-$r=\CeilMin$--\CeilMax{} per ROI (auditory \CeilAud, visual \CeilVis), so removing audio changes little
-of what the VLM is trying to match.
+\begin{table}[tbp]
+  \centering\scriptsize
+  \caption{Lag $\times$ transform sensitivity of the pooled within-clip statistic on the main set (audio-masked
+  target): mean $r$, clip-swap null mean and 95th percentile (\NSwap{} derangements) and two-sided $p$. Bold: the
+  primary setting; underlined: the setting chosen by the preregistered pilot procedure. Negative lags advance the
+  VLM series.}
+  \label{tab:sens}
+  \resizebox{\linewidth}{!}{\input{../results/tables/e1_lag_sensitivity.tex}}
+\end{table}
 
-\paragraph{H2: transcript withheld (exploratory, \HtwoN{} clips).} In the language/STS group the
-agreement was $r=\HtwoLangWith$ with the transcript and \HtwoLangWithout{} without it (mean Fisher-$z$
-difference \HtwoLangDz; IFG \HtwoIFGLang{}, anterior temporal \HtwoATLLang{}): no transcript effect
-where we expected one. With five clips and no correction across the 21 ROIs, no difference is
-convincing; the largest was in A1 (\HtwoAOne{}, CI touching zero), consistent with the transcript being
-the VLM's main cue that any sound is present. On the two clips whose speaker is off screen the IFG
-rating itself collapsed without the transcript (NOTES.md), but TRIBE~v2's IFG time course was not better
-matched with it.
+\paragraph{H4: trimodal vs.\ audio-masked.}
+\label{sec:h4}
+Against the trimodal condition the pooled within-clip agreement was \emph{higher}, $r=\EonePooledFullR$
+($p=\EonePooledFullP$), than against the audio-masked condition, and the difference (audio-masked minus
+trimodal, Fisher $z$) averaged \HfourAllDz{} over ROIs and \HfourAudDz{} in the auditory group, with the most
+negative values in \HfourMostNegROIs{} (\cref{tab:h4}); \HfourNNegPoint{} of 21 ROIs had a negative point
+estimate, \HfourNNeg{} a CI below zero and \HfourNPos{} a CI above zero. H4 predicted the opposite direction and
+is not supported. TRIBE~v2's own trimodal and audio-masked time courses correlate at
+$r=\CeilMin$--\CeilMax{} per ROI (auditory \CeilAud, visual \CeilVis; \cref{tab:across}). The A1 means by clip type
+(\cref{tab:a1}) show what the masking does: in the trimodal condition A1 averages \AOneFullSpeech{} for speech
+clips, \AOneFullMusic{} for the two music clips, \AOneFullNoSpeech{} for all non-speech clips and
+\AOneFullSilent{} for the silent film; with the audio masked these become \AOneMaskedSpeech, \AOneMaskedMusic,
+\AOneMaskedNoSpeech{} and \AOneMaskedSilent. Masking the audio raises the predicted auditory response of the
+quietest clips: the model fills in the sound it expects from the pictures and the transcript, which is what an
+imputation does, and it is also what the VLM is asked to do. The higher agreement with the trimodal target is
+then expected, because the VLM's transcript- and vision-based inference of sound matches the sound-driven
+prediction better than it matches TRIBE~v2's own imputation of it.
 
-\paragraph{Reliability.} Two samples we drew at temperature 0.7 agreed with each other at
-$r=\SelfConsistencyR$ (Fisher mean over non-flat ROIs, $|r|$ clipped at 0.99; plain mean
-\SelfConsistencyPlain, range \SelfConsistencyMin{} to \SelfConsistencyMax{} over \SelfConsistencyN{}
-clips). This is sample-to-sample variability at $T=0.7$, not the noise of the $T=0$ run, but it shows
-that the VLM's within-clip rating dynamics are themselves only moderately reproducible.
+\paragraph{H2: transcript withheld (exploratory).} On the \HtwoN{} speech-richest clips (\HtwoNMin--\HtwoNMax{}
+defined per ROI), the language/STS group was $r=\HtwoLangWith$ with the transcript and \HtwoLangWithout{} without
+it (mean difference \HtwoLangDz; \cref{tab:h2}). \HtwoNCIExcl{} of 21 bootstrap intervals from at most five clips
+exclude zero, in both directions and in regions unrelated to language, which is what sampling noise at this $n$
+produces; we regard H2 as uninformative on this design.
 
-\paragraph{Error analysis.} Best clips: \BestClips{} (top $r=\BestClipR$); worst: \WorstClips{}
-(bottom $r=\WorstClipR$). We do not read structure into this ordering: the spread of per-clip means
-is of the same size as the clip-swap null, and the same clip type (animated dialogue) appears in both
-lists.
+\paragraph{Reliability.} Two samples at temperature 0.7 on \SelfConsistencyN{} clips agreed with each other on the
+\SelfConsistencyNRated{} rated points of the analysed window at a plain mean $r$ of \SelfConsistencyPlain{} (median
+of per-clip medians \SelfConsistencyMedian, range \SelfConsistencyMin{} to \SelfConsistencyMax{};
+\cref{tab:selfcons}); the samples correlated with the temperature-0 run used in all analyses at
+\SelfConsistencyVsTZero{} on average, but for the \SelfConsistencyWorstClip{} clip the two samples were
+anticorrelated (\SelfConsistencyWorstR) and only weakly related to the temperature-0 run
+(\SelfConsistencyWorstVsTZero). The VLM's within-clip rating dynamics are therefore themselves only moderately
+reproducible, and least so on the static clips where most ratings are flat.
+
+\paragraph{Post-hoc ROI definitions.} \Cref{tab:revised} (\cref{app:revised}) repeats the within-clip and
+across-clip statistics with the revised TRIBE-side vertex sets. None of the revisions changes a conclusion: the
+default-mode core of the PCC/precuneus union gives \RevPCCCoreWithin{} within and \RevPCCCoreAcross{} across
+clips, V4 without the ventromedial parcels \RevVFourOnlyWithin{} and \RevVFourOnlyAcross, LOC redefined as
+LO2/LO3 + PH \RevLOCRevWithin{} and \RevLOCRevAcross, and left PH alone as the VWFA \RevVWFAPHWithin{} and
+\RevVWFAPHAcross.

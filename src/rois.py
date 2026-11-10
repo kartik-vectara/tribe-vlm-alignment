@@ -70,6 +70,47 @@ ROI_DEFS: list[tuple[str, str, list[str], str]] = [
 
 ROI_IDS = [r[0] for r in ROI_DEFS]
 
+# Post-hoc revised TRIBE-side vertex sets (reviewer-identified anatomical mismatches). The VLM ratings and prompt
+# descriptions are fixed data; only the TRIBE vertex set is redefined. Each entry: (revised_id, rated ROI whose
+# VLM rating is compared against it, hemisphere, parcels, reason). Reported as a clearly labelled post-hoc analysis.
+ROI_DEFS_REVISED: list[tuple[str, str, str, list[str], str]] = [
+    ("PCC_core", "PCC_Prec", "both", ["31pv", "31pd", "31a", "23d", "v23ab", "d23ab"],
+     "default-mode core of the PCC/precuneus union, without the parieto-occipital/retrosplenial visual parcels"),
+    ("MedParVis", "PCC_Prec", "both", ["POS1", "PCV", "7m", "RSC"],
+     "the medial-parietal visual / scene parcels that were mixed into PCC_Prec"),
+    ("V4_only", "V4_VO", "both", ["V4", "V8"],
+     "V4/VO without the scene-selective ventromedial parcels VMV1-3 and VVC"),
+    ("VMV_VVC", "V4_VO", "both", ["VMV1", "VMV2", "VMV3", "VVC"],
+     "the ventromedial (scene-selective) parcels that were mixed into V4_VO"),
+    ("LOC_rev", "LOC", "both", ["LO2", "LO3", "PH"],
+     "object-selective lateral occipital cortex: LO2/LO3 plus PH (posterior fusiform/pFs), without the retinotopic LO1"),
+    ("VWFA_PH", "VWFA", "left", ["PH"],
+     "left PH only, the parcel whose centroid is closest to the canonical VWFA; TE2p lies 2 cm anterior"),
+    ("IFG_4445", "IFG_lang", "left", ["44", "45"],
+     "Broca's area proper (44, 45) without the multiple-demand parcels IFJa and IFSp"),
+    ("TPJ_angular", "TPJ", "both", ["PGi", "PGs"],
+     "angular-gyrus (default-mode) part of the TPJ union"),
+    ("TPJ_tpoj", "TPJ", "both", ["TPOJ2", "TPOJ3"],
+     "temporo-parieto-occipital junction part of the TPJ union"),
+]
+
+
+def revised_vertex_masks(labels: np.ndarray | None = None, names: list[str] | None = None) -> dict[str, np.ndarray]:
+    labels = load_parcel_labels() if labels is None else labels
+    names = load_parcel_names() if names is None else names
+    name_to_id = {n: i + 1 for i, n in enumerate(names)}
+    masks = {}
+    for rid, _, hemi, parcels, _ in ROI_DEFS_REVISED:
+        ids = []
+        for p in parcels:
+            if hemi in ("both", "left"):
+                ids.append(name_to_id[f"L_{p}"])
+            if hemi in ("both", "right"):
+                ids.append(name_to_id[f"R_{p}"])
+        masks[rid] = np.isin(labels, ids)
+        assert masks[rid].sum() > 0, rid
+    return masks
+
 
 def load_parcel_labels() -> np.ndarray:
     """Parcel id per vertex. The ENIGMA file has 17 right-hemisphere vertices carrying the left id 180
@@ -130,3 +171,9 @@ if __name__ == "__main__":
         w = csv.DictWriter(f, fieldnames=["roi", "hemi", "parcels", "n_vertices", "description"])
         w.writeheader(); w.writerows(roi_table())
     json.dump({r: int(m.sum()) for r, m in roi_vertex_masks().items()}, open(ROOT / "results" / "tables" / "roi_sizes.json", "w"), indent=1)
+    rev = revised_vertex_masks()
+    with (ROOT / "results" / "tables" / "roi_definitions_revised.csv").open("w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=["revised_id", "rated_roi", "hemi", "parcels", "n_vertices", "reason"])
+        w.writeheader()
+        for rid, rated, hemi, parcels, reason in ROI_DEFS_REVISED:
+            w.writerow({"revised_id": rid, "rated_roi": rated, "hemi": hemi, "parcels": " ".join(parcels), "n_vertices": int(rev[rid].sum()), "reason": reason})

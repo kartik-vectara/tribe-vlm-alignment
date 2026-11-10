@@ -1,24 +1,32 @@
 \section{Related work}
 
 \paragraph{Brain encoding models.}
-Encoding models predict brain responses from stimulus features and are evaluated by held-out
-prediction accuracy \citep{naselaris2011encoding}. Semantic features of natural speech tile much of
-cortex \citep{huth2016natural}; features from pretrained language models predict language-network
-responses and the best-predicting models are those that predict upcoming words
-\citep{schrimpf2021neural,caucheteux2022brains}. The Algonauts~2025 challenge \citep{gifford2025algonauts}
-benchmarked whole-brain encoding of multimodal movies on the CNeuroMod data; the winning entry, TRIBE
-\citep{dascoli2025tribe}, fused pretrained text, audio and video representations with a transformer over
-time. TRIBE~v2 \citep{dascoli2026tribev2} scales this to several fMRI datasets and releases weights (CC
-BY-NC~4.0) with an inference API that predicts average-subject responses on fsaverage5 with a 5\,s
-hemodynamic shift already removed; its extractors are LLaMA~3.2-3B \citep{grattafiori2024llama3},
-V-JEPA~2 ViT-g \citep{assran2025vjepa2} and Wav2Vec-BERT~2.0, with WhisperX \citep{bain2023whisperx,radford2022whisper}
-for word timings.
+Encoding models predict brain responses from stimulus features and are evaluated by held-out prediction
+accuracy \citep{naselaris2011encoding}. Semantic features of natural speech tile much of cortex
+\citep{huth2016natural}; features from pretrained language models predict language-network responses, and
+the best-predicting models are those that predict upcoming words \citep{schrimpf2021neural,caucheteux2022brains}.
+The Algonauts~2025 challenge \citep{gifford2025algonauts} benchmarked whole-brain encoding of multimodal
+movies; the winning entry, TRIBE \citep{dascoli2025tribe}, fused pretrained text, audio and video
+representations with a transformer over time. TRIBE~v2 \citep{dascoli2026tribev2,tribev2repo} scales this to
+several fMRI datasets and releases weights (CC~BY-NC~4.0) with an inference API that predicts average-subject
+responses on fsaverage5 with the 5\,s hemodynamic lag already removed; its extractors are LLaMA~3.2-3B
+\citep{grattafiori2024llama3}, V-JEPA~2 ViT-g \citep{assran2025vjepa2} and Wav2Vec-BERT~2.0, with WhisperX
+\citep{bain2023whisperx,radford2022whisper} for word timings.
+
+\paragraph{Functional regions.}
+The regions we ask the VLM about are the classic functionally defined areas: the fusiform face area
+\citep{kanwisher1997ffa}, the parahippocampal place area \citep{epstein1998ppa}, the extrastriate body area
+\citep{downing2001eba}, the visual word form area \citep{cohen2000vwfa}, the language network
+\citep{fedorenko2010language} and the default-mode network \citep{raichle2001dmn}. Because TRIBE~v2 predicts
+a group-average surface, we approximate each with unions of parcels of the HCP-MMP1 atlas
+\citep{glasser2016parcellation}; the limits of that approximation are part of our results.
 
 \paragraph{LLMs and VLMs as annotators and simulators.}
 Large language models label text at or above crowd-worker quality \citep{gilardi2023chatgpt} and can
-simulate the response distributions of human subpopulations \citep{argyle2023outofone}. Here the
-simulated ``subject'' is a brain-encoding model rather than a survey respondent, and the VLM is asked for
-both direct region-level ratings and interpretable annotations that a separate regression maps to the
-target. Representational similarity analysis \citep{kriegeskorte2008rsa} lets us compare the two models'
-geometries without any fitted mapping. CLIP-style image embeddings \citep{radford2021clip,cherti2022openclip}
-serve as the strong visual baseline that a VLM's symbolic outputs are measured against.
+simulate the response distributions of human subpopulations \citep{argyle2023outofone}. Here the simulated
+``subject'' is a brain-encoding model rather than a survey respondent, and the VLM is asked for both direct
+region-level ratings and interpretable annotations that a separate ridge regression
+\citep{hoerl1970ridge} maps to the target. Representational similarity analysis \citep{kriegeskorte2008rsa}
+lets us compare the two models' geometries without any fitted mapping. CLIP-style image embeddings
+\citep{radford2021clip,cherti2022openclip} serve as the visual baseline that a VLM's symbolic outputs are
+measured against.

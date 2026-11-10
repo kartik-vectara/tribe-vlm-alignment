@@ -27,6 +27,7 @@ vlm:
 	$(PY) src/vlm_run.py selfconsistency
 
 analyze:
+	$(PY) src/rois.py
 	$(PY) src/features.py
 	$(PY) src/analysis/e1_zero_shot.py pilot
 	$(PY) src/analysis/e1_zero_shot.py main

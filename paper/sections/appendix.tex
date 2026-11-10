@@ -1,7 +1,157 @@
+\section{Deviations from the preregistration}
+\label{app:deviations}
+{\scriptsize
+\begin{longtable}{>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{4.6cm}}
+  \caption{Deviations from \texttt{PREREGISTRATION.md}. ``After data'' means the change was made after main-set
+  results had been seen; such analyses are reported as exploratory or post hoc.}\label{tab:deviations}\\
+  \toprule
+  item & preregistered & as run & reason / timing \\
+  \midrule
+  \endfirsthead
+  \toprule
+  item & preregistered & as run & reason / timing \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  VLM window and cadence & 15\,s windows, per-second ratings & 10\,s windows, ratings at the 0.5\,Hz frame times interpolated to 1\,Hz, keyed-object JSON & fixed-length arrays failed validation on the pilot; before main-set data \\
+  E1 alignment & lag and HRF option chosen on the pilot by maximum mean $r$ & primary: HRF-convolved rating advanced by \PrimaryLag\,s (from TRIBE~v2's documented 5\,s offset); raw lag 0 and the pilot-procedure choice (HRF, lag $+\PilotLag$\,s) reported alongside & the pilot curve was flat and its choice double-counts the hemodynamic delay; after data \\
+  HRF padding & not specified & edge-padded convolution & zero padding created an onset ramp shared with TRIBE~v2's transient; after data \\
+  analysis window & all 30\,s & seconds \AnalysisStart--\AnalysisEnd & TRIBE~v2 onset and end transients (\cref{fig:onset}); after data \\
+  E1 null & circular shift within clip, $\ge1000$ permutations, minimum shift 5\,s & clip-swap derangements (\NSwap), two-sided, FDR; circular shift exhaustive and descriptive & with \NValidSamples{} samples the circular null has 14 shifts and cannot reach $q=0.05$; after data \\
+  E1 pooled test, $N_\mathrm{eff}$, variants & not specified & pooled-over-ROIs test, Bartlett $N_\mathrm{eff}$, template-removed, global-signal-removed and late-start variants & reviewer requests; after data \\
+  flat ratings & not specified & pairs with a constant raw rating over the analysed seconds excluded (and flat-as-zero reported) & no correlation exists for a constant rating; after data \\
+  across-clip analysis & ``also across-clip $r$ of clip means'', no hypothesis & $p$ and FDR, has-speech partialled and non-speech-only columns, global-mean check & exploratory; after data \\
+  E2 penalty selection & \texttt{RidgeCV}, alphas $10^{-1}$--$10^{5}$ & nested leave-clip-out selection per target, alphas $10^{0}$--$10^{9}$, PCA-reduced CLIP baseline, permutation null, global-standardisation and cadence variants & \texttt{RidgeCV} is not clip-aware; grid extended after the inner CV hit its top; variants after data \\
+  E3 RDMs & $1-r$ RDMs; null by clip-block shuffles & un-$z$-scored data, Euclidean for low-dimensional blocks, between-clip pairs primary, FDR across the four model RDMs, permutation nulls for partials; \EthreeWindowsPerClip{} windows of 5--6\,s per clip & within-clip $z$-scoring inverted the block structure; after data \\
+  E4 contrast & top vs.\ bottom quartile, ROI responses $z$-scored within clip & present-vs-absent where the 25th percentile is 0; global-$z$, within-clip-$z$ and unique-coefficient versions; rank bootstrap; parcel-level table; VLM-side contrasts labelled circular & within-clip $z$ removes the between-clip contrast; after data \\
+  ROI definitions & 21 parcel unions & unchanged for all confirmatory analyses; post-hoc revised TRIBE-side vertex sets reported separately & anatomical mismatches found in review; after data \\
+  audio-masked condition & ``VLM-matched'' target & reported as an imputation; both conditions throughout & reinterpretation; after data \\
+  self-consistency & $k=2$, $T=0.7$, 5 clips & computed on the rated points inside the analysed window; plain mean and median reported & consistency with the other analyses; after data \\
+  Yeo-7 networks, local parity check & planned & not done & no fsaverage5 Yeo atlas without FreeSurfer; no local GPU \\
+  Schumann clip & exclusion rule for failed clips & re-cut from another passage of the same recording & TRIBE~v2's transcription step rejected the first excerpt; before analysis \\
+\end{longtable}}
+
+\section{ROI definitions}
+\label{app:rois}
+\begin{table}[H]
+  \centering\scriptsize
+  \caption{Functional ROIs as unions of HCP-MMP1 parcels on fsaverage5 (both hemispheres unless noted), with the
+  description given to the VLM.}
+  \label{tab:rois}
+  \input{../results/tables/roi_definitions.tex}
+\end{table}
+
+\section{Post-hoc revised ROI definitions}
+\label{app:revised}
+\begin{table}[H]
+  \centering\scriptsize
+  \caption{Post-hoc revised TRIBE-side vertex sets. The VLM rating of the rated ROI is unchanged; only the
+  TRIBE~v2 vertex set it is compared with differs.}
+  \label{tab:rois_revised}
+  \resizebox{\linewidth}{!}{\input{../results/tables/roi_definitions_revised.tex}}
+\end{table}
+\begin{table}[H]
+  \centering\scriptsize
+  \caption{E1 with the revised vertex sets (primary setting, audio-masked target): within-clip Fisher mean with the
+  clip-swap $p$ and across-clip $r$, each with the original union's value in parentheses, and the across-clip $r$
+  with has-speech partialled out.}
+  \label{tab:revised}
+  \resizebox{\linewidth}{!}{\input{../results/tables/e1_revised_rois.tex}}
+\end{table}
+
+\section{Per-ROI results}
+\label{app:perroi}
+\begin{table}[H]
+  \centering\scriptsize
+  \caption{E1 per ROI (primary setting, audio-masked target). $n$: clips with a non-flat VLM rating; $r$:
+  Fisher-$z$ mean of within-clip Pearson correlations with bootstrap 95\% CI; null mean and two-sided $p$ against the
+  clip-swap null, FDR-corrected over ROIs; last two columns: the same mean for the raw rating at lag 0 and for the
+  pilot-procedure setting.}
+  \label{tab:e1roi}
+  \resizebox{\linewidth}{!}{\input{../results/tables/e1_roi.tex}}
+\end{table}
+\begin{table}[H]
+  \centering\scriptsize
+  \caption{E1 per ROI, continued: the same mean against the trimodal target, Spearman $\rho$, the flat-as-zero
+  estimate, Bartlett's effective sample size and the clip-swap null's 95th percentile.}
+  \label{tab:e1roiextra}
+  \input{../results/tables/e1_roi_extra.tex}
+\end{table}
+\begin{table}[H]
+  \centering\scriptsize
+  \caption{E2 per ROI (audio-masked target): leave-clip-out $r$ per feature set; $^*$: bootstrap 95\% CI above zero
+  (uncorrected).}
+  \label{tab:e2roi}
+  \resizebox{\linewidth}{!}{\input{../results/tables/e2_roi.tex}}
+\end{table}
+\begin{table}[H]
+  \centering\scriptsize
+  \caption{H4 per ROI (primary setting): within-clip agreement against the audio-masked and the trimodal
+  condition, their difference, and TRIBE~v2's own agreement between the two conditions.}
+  \label{tab:h4}
+  \resizebox{\linewidth}{!}{\input{../results/tables/e1_h4.tex}}
+\end{table}
+\begin{table}[H]
+  \centering\scriptsize
+  \caption{H2 per ROI (exploratory, \HtwoN{} clips; $n$: clips with a defined difference). Bootstrap intervals from at
+  most five clips are not calibrated and are shown for completeness.}
+  \label{tab:h2}
+  \input{../results/tables/e1_h2.tex}
+\end{table}
+\begin{table}[H]
+  \centering\scriptsize
+  \caption{A1 by clip type (mean predicted response over the analysed seconds, raw units) in the trimodal and
+  audio-masked conditions.}
+  \label{tab:a1}
+  \input{../results/tables/e1_a1_by_clip_type.tex}
+\end{table}
+\begin{table}[H]
+  \centering\scriptsize
+  \caption{Self-consistency: agreement between two temperature-0.7 samples on the \SelfConsistencyNRated{} rated
+  points of the analysed window, per clip, over the ROIs whose ratings vary, and the samples' agreement with the
+  temperature-0 run.}
+  \label{tab:selfcons}
+  \input{../results/tables/e1_selfconsistency.tex}
+\end{table}
+\begin{table}[H]
+  \centering\scriptsize
+  \caption{E4 set composition: size of the high and low sets, whether the low set is ``annotation absent'', number
+  of clips in the high set, share of the three largest clips, and has-speech fraction of both sets.}
+  \label{tab:e4occ}
+  \input{../results/tables/e4_occupancy.tex}
+\end{table}
+\begin{table}[H]
+  \centering\scriptsize
+  \caption{E4 at parcel level (globally $z$-scored vertex responses, high minus low, mean over the parcel), left and
+  right hemisphere.}
+  \label{tab:e4parcels}
+  \resizebox{\linewidth}{!}{\input{../results/tables/e4_parcels.tex}}
+\end{table}
+
+\section{Ridge penalties}
+\label{app:alphas}
+\begin{table}[H]
+  \centering\scriptsize
+  \caption{Penalties chosen by the inner leave-clip-out cross-validation (audio-masked target), per feature set and
+  target type, over the five outer folds: median $\log_{10}\alpha$ over targets, fraction of targets at the top
+  ($10^{9}$) and bottom ($10^{0}$) of the grid, and the mean inner-validation $r$ of the chosen penalties.}
+  \label{tab:alphas}
+  \input{../results/tables/e2_alphas.tex}
+\end{table}
+
+\section{Stimuli}
+\label{app:clips}
+{\scriptsize\input{../results/tables/clips.tex}}
+
+\section{Transcripts}
+\label{app:transcripts}
+\input{../results/tables/transcript_compare.tex}
+
 \section{Prompts and schema}
 \label{app:prompts}
-The system prompt of the \emph{direct} variant (static, cached prefix), followed by an example user
-turn (the five frames of the window are attached as images after this text):
+The system prompt of the \emph{direct} variant (static, cached prefix), followed by an example user turn (the five
+frames of the window are attached as images after this text):
 {\scriptsize\VerbatimInput[breaklines=true,breakanywhere=true]{../results/tables/prompt_direct.txt}}
 
 The \emph{describe-then-rate} variant differs only in the final instruction:
@@ -10,45 +160,24 @@ The \emph{describe-then-rate} variant differs only in the final instruction:
 JSON schema used for validation (for a 5-frame window):
 {\scriptsize\VerbatimInput[breaklines=true]{../results/tables/schema.json}}
 
-\section{ROI definitions}
-\label{app:rois}
-\begin{table}[H]
-  \centering\scriptsize
-  \caption{Functional ROIs as unions of HCP-MMP1 parcels on fsaverage5 (both hemispheres unless noted).}
-  \label{tab:rois}
-  \input{../results/tables/roi_definitions.tex}
-\end{table}
-
-\section{Stimuli}
-\label{app:clips}
-{\scriptsize\input{../results/tables/clips.tex}}
-
-\section{Per-ROI results}
-\label{app:perroi}
-\begin{table}[H]
-  \centering\scriptsize
-  \caption{E1 per ROI (main clips). $r$: Fisher-z mean of within-clip Pearson correlations with
-  bootstrap 95\% CI; $\rho$: Spearman; trimodal: against the full TRIBE~v2 condition; $n$: clips with a non-flat VLM rating; $^*$:
-  significant at FDR $q=0.05$ against the clip-swap null.}
-  \label{tab:e1roi}
-  \input{../results/tables/e1_roi.tex}
-\end{table}
-
-\section{Transcripts}
-\label{app:transcripts}
-\input{../results/tables/transcript_compare.tex}
-
 \section{Deployment}
 \label{app:deploy}
-The Truss (\texttt{deploy/truss\_tribev2/}) uses the \texttt{baseten/truss-server-base:3.12-gpu}
-image, pins \texttt{torch 2.6.0}, \texttt{transformers 4.57.6} and the TRIBE~v2 commit, installs
-WhisperX~3.8.6 in an isolated \texttt{uv} tool environment at build time (its torch pin conflicts with
-TRIBE's), and mounts five weight sets through Baseten's weight cache: \texttt{facebook/tribev2},
-\texttt{unsloth/Llama-3.2-3B} (an ungated byte-identical mirror of the gated Meta repository),
-\texttt{facebook/vjepa2-vitg-fpc64-256}, \texttt{facebook/w2v-bert-2.0} and
-\texttt{Systran/faster-whisper-large-v3}. Resources: one L4, one request at a time
-(\texttt{predict\_concurrency} = 1), scale-to-zero with a 120\,s delay. The \texttt{noaudio} condition wraps the encoder's \texttt{forward}
-to pop the audio features from the batch, which \texttt{FmriEncoderModel.aggregate\_features} replaces
-with zeros. Cold start: image pull and model load 2--4 minutes, then the first WhisperX call pages the
-image in lazily (about 7 minutes); warm clips take \TribeMinPerClip{} minutes each. The smoke test
-(10\,s clip) is in \texttt{results/tribe/smoke.npz}.
+The Truss (\path{deploy/truss_tribev2/}) uses a GPU server base image, pins \texttt{torch 2.6.0},
+\texttt{transformers 4.57.6} and the TRIBE~v2 commit, installs WhisperX~3.8.6 in an isolated tool environment
+at build time (its torch pin conflicts with TRIBE's), and mounts five weight sets through the provider's weight
+cache:
+\begin{itemize}\setlength{\itemsep}{0pt}
+  \item \texttt{facebook/tribev2} (revision \texttt{f894e78});
+  \item \texttt{unsloth/Llama-3.2-3B}, an ungated byte-identical mirror of the gated Meta repository;
+  \item \texttt{facebook/vjepa2-vitg-fpc64-256};
+  \item \texttt{facebook/w2v-bert-2.0};
+  \item \texttt{Systran/faster-whisper-large-v3}.
+\end{itemize}
+LLaMA-3.2-3B is loaded in fp16 and V-JEPA~2 runs under bf16 autocast so that the three extractors, the encoder
+and WhisperX fit in 24\,GB; we could not compare the deployment's output with a reference run on the original
+stack (no local GPU), so a small systematic difference from the released model cannot be excluded. Resources: one
+L4, one request at a time, scale-to-zero. The audio-masked condition wraps the encoder's forward pass to remove
+the audio features from the batch, which the model's feature aggregation replaces with zeros of the projected
+width; this is analogous to, not identical with, the training-time modality dropout, which zeroes the projected
+features. A 10\,s smoke test produced finite, non-constant predictions with the expected shape
+(\texttt{results/tribe/smoke.npz}).

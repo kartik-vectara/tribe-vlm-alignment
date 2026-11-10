@@ -66,7 +66,13 @@ def run_clip(video: Path, out: Path, conditions: list[str], deployment: str | No
         "filename": video.name,
         "conditions": conditions,
     }
-    res = call(payload, deployment)
+    t0 = time.time()
+    try:
+        res = call(payload, deployment)
+    except Exception as e:
+        # the replica was billed while it ran WhisperX / feature extraction before failing: log it anyway
+        log_l4_minutes((time.time() - t0) / 60, f"predict_failed:{clip_id}", f"conditions={','.join(conditions)} error={str(e)[:80]}")
+        raise
     arrays = {c: decode_npy(b) for c, b in res["predictions_npy_base64"].items()}
     seg = np.array([[s["start"], s["duration"]] for s in res["segments"]], dtype=np.float32)
     words = res.get("words", [])
