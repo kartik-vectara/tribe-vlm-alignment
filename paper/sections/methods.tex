@@ -73,7 +73,7 @@ functional ROIs as unions of parcels (\cref{tab:rois}): V1; V2V3; V4/VO; MT+; FF
 PPA (PHA1--3); LOC (LO1--3); VWFA (left TE2p+PH); A1; auditory belt; auditory association (A4, A5, TA2);
 posterior and anterior STS; left IFG language (44, 45, IFJa, IFSp); left anterior temporal language
 (TGd, TE1a, TE1m); TPJ; precuneus/PCC; mPFC; dorsal attention (IPS, FEF); sensorimotor/premotor; dorsal
-visual (V3A/B, V6, V7, IPS1). ROI time courses are vertex means, z-scored within clip. We did not use Yeo-7 networks
+visual (V3A/B, V6, V7, IPS1). ROI time courses are vertex means, z-scored within clip over the analysed seconds (5--29). We did not use Yeo-7 networks
 because no fsaverage5 version is available without a FreeSurfer installation.
 
 \subsection{Analyses}
@@ -93,7 +93,8 @@ agreement in a first version of this analysis. We chose the lag ($-6$ to $+6$\,s
 the pilot (\PilotLag\,s, \PilotHRF). The primary null pairs the VLM series of each clip with the
 TRIBE~v2 series of a different clip (1000 random derangements, aggregated like the observed statistic),
 which keeps every clip's own temporal structure in both models; we also report an exhaustive circular
-shift null within clip (shifts of 5--20\,s). Pairs in which the VLM rating is constant over the clip
+shift null within clip (shifts of 5--20\,s; with only 16 distinct shifts its smallest attainable $p$ is
+0.06, so it is descriptive). Pairs in which the VLM rating is constant over the clip
 have no defined correlation; we report both the mean over defined pairs (with $n$ per ROI) and the mean
 with those pairs counted as $r=0$. We also report the across-clip correlation of clip means and the
 per-timestep spatial correlation over the 21-ROI profile.

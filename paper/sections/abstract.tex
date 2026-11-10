@@ -5,13 +5,15 @@ On \NClipsMain{} openly licensed 30\,s clips we showed the VLM 0.5\,Hz frames an
 asked it to rate 21 cortical regions from one-line functional descriptions, to annotate 30 content
 features and to describe the scene (ratings at the frame times, interpolated to 1\,Hz); we ran TRIBE~v2
 on a dedicated single-L4 deployment in a trimodal and a no-audio condition. Within clips, the VLM's
-ratings did not track TRIBE~v2's no-audio time courses (mean $r=\EoneMeanR$, \EoneNSig/21 ROIs
-significant against a clip-swap null), and our preregistered hypothesis that category-selective
-visual areas would be easiest was not supported (FFA $r=\EoneRFFA$). Between clips the picture
-reverses: the VLM's mean ratings predicted which clips drive TRIBE~v2's auditory, temporal, scene and
-object regions ($r$ up to \AcrossASTS), the RDM of its 30 annotations matched TRIBE~v2's whole-cortex
-RDM at $\rho=\EthreeVlmAnn$ ($p=\EthreePVlmAnn$; low-level features \EthreeLowLevel, CLIP
-\EthreeClipEmb), and a leave-clip-out ridge mapping from the annotations recovered language- and
+ratings barely tracked TRIBE~v2's no-audio time courses (mean $r=\EoneMeanR$ at the preregistered
+setting, at most \SensMaxR{} under any lag or HRF choice, \EoneNSig/21 ROIs significant against a
+clip-swap null), and our preregistered hypothesis that category-selective visual areas would be easiest
+was not supported (FFA $r=\EoneRFFA$). Between clips the picture reverses: the VLM's mean ratings
+predicted which clips drive TRIBE~v2's early visual, object, auditory-association and anterior temporal
+regions ($r$ up to \AcrossASTS, \AcrossNFDR{} ROIs after FDR), the RDM of its 30 annotations matched
+TRIBE~v2's whole-cortex RDM at $\rho=\EthreeVlmAnn$ ($p=\EthreePVlmAnn$; low-level features
+\EthreeLowLevel, CLIP \EthreeClipEmb), mostly through whether a window contains speech
+(has-speech indicator alone \DrvHasSpeech), and a leave-clip-out ridge mapping from the annotations recovered language- and
 face-area signal ($r\approx0.25$) but less of the total than five low-level features
 (\EtwoROIVlmAnn{} vs.\ \EtwoROILowLevel{} over ROIs). An in-silico localizer showed TRIBE~v2 responding
 to VLM-annotated scenes and bodies in the expected regions but not to faces in the fusiform. Removing

@@ -12,6 +12,8 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+import json
+
 import numpy as np
 from scipy.spatial.distance import pdist
 from scipy.stats import spearmanr
@@ -38,7 +40,8 @@ def between_only(d: np.ndarray, cw: np.ndarray) -> np.ndarray:
 
 
 def rdm(X: np.ndarray, metric: str) -> np.ndarray:
-    return pdist(X, metric=metric)
+    d = pdist(X, metric=metric)
+    return np.nan_to_num(d, nan=1.0)      # correlation/cosine distance is undefined for constant rows -> maximal
 
 
 def rsa_stat(a: np.ndarray, b: np.ndarray) -> float:
@@ -89,6 +92,48 @@ def run():
                      "null_mean": float(null.mean()), "null_95": float(np.quantile(null, 0.95)),
                      "p_perm": float((1 + (null >= obs).sum()) / (1 + len(null))), "n_windows": int(T.shape[0]), "n_clips": len(clips)})
     C.save_table("e3_rsa", rows)
+
+    # --- what drives the annotation match: single annotations, a binary has-speech RDM, partial rho, LOO
+    from src.prompts import ANN_IDS
+    from scipy.stats import rankdata
+    def partial_spearman(a, b, *controls):
+        ra, rb = rankdata(a), rankdata(b)
+        Xc = np.column_stack([np.ones(len(ra))] + [rankdata(c) for c in controls])
+        res_a = ra - Xc @ np.linalg.lstsq(Xc, ra, rcond=None)[0]
+        res_b = rb - Xc @ np.linalg.lstsq(Xc, rb, rcond=None)[0]
+        return float(np.corrcoef(res_a, res_b)[0, 1])
+    single = []
+    for j, key in enumerate(ANN_IDS):
+        col = Ann[:, j:j + 1]
+        if col.std() == 0:
+            continue
+        single.append({"annotation": key, "spearman_rho": rsa_stat(rdm_t, rdm(col, "euclidean"))})
+    single.sort(key=lambda r: -r["spearman_rho"])
+    C.save_table("e3_single_annotation_rsa", single)
+    speech_keys = ["speech", "speaker_visible", "word_rate", "language_complexity"]
+    sp_idx = [ANN_IDS.index(k) for k in speech_keys]
+    has_speech = (Ann[:, ANN_IDS.index("speech")] > 2).astype(float)[:, None]
+    rdm_speech = rdm(Ann[:, sp_idx], "correlation"); rdm_has = rdm(has_speech, "euclidean")
+    low = np.vstack([window_means(C.features(c)["low_level"]) for c in clips]); low = (low - low.mean(0)) / (low.std(0) + 1e-8)
+    rdm_low = rdm(low, "euclidean")
+    nonspeech_idx = [i for i in range(len(ANN_IDS)) if i not in sp_idx]
+    loo = []
+    for c in np.unique(cw):
+        keep = cw != c
+        from scipy.spatial.distance import squareform
+        Mt = squareform(rdm_t)[np.ix_(keep, keep)]; Ma = squareform(rdm_a)[np.ix_(keep, keep)]
+        iu = np.triu_indices(keep.sum(), 1); loo.append(rsa_stat(Mt[iu], Ma[iu]))
+    C.save_json("e3_annotation_drivers", {
+        "rho_has_speech_indicator": rsa_stat(rdm_t, rdm_has),
+        "rho_speech_annotations_only": rsa_stat(rdm_t, rdm_speech),
+        "rho_nonspeech_annotations_only": rsa_stat(rdm_t, rdm(Ann[:, nonspeech_idx], "correlation")),
+        "partial_rho_given_speech_annotations": partial_spearman(rdm_t, rdm_a, rdm_speech),
+        "partial_rho_given_has_speech": partial_spearman(rdm_t, rdm_a, rdm_has),
+        "partial_rho_given_low_level": partial_spearman(rdm_t, rdm_a, rdm_low),
+        "loo_min": float(min(loo)), "loo_max": float(max(loo)),
+        "top_single": single[:5],
+    })
+    print("annotation drivers:", json.dumps(C.TABLES.joinpath("e3_annotation_drivers.json").read_text()[:400]))
     np.savez_compressed(C.TABLES / "e3_rdms.npz", tribe=rdm_t, vlm_desc=rdm_d, vlm_ann=rdm_a, clip_of_window=cw)
 
     # per-ROI RSA (TRIBE pattern restricted to the ROI's vertices)

@@ -4,11 +4,12 @@
 \paragraph{The answer to our question.} We call a region simulable if a model that has never seen
 fMRI can reproduce the time course that the encoding model predicts for it, either when asked directly
 (E1) or through a light-weight mapping (E2). On that definition our answer is a qualified no, and the
-qualification is about time scale. At the scale of seconds within a clip, the VLM's region ratings do
-not track TRIBE~v2 anywhere (E1). At the scale of clips and 5\,s windows, they do: the VLM's mean
-ratings order the clips the way TRIBE~v2 orders them in auditory, temporal, scene and object regions,
-and the geometry of its 30 annotations over windows matches the geometry of TRIBE~v2's whole-cortex
-patterns better than low-level features or CLIP embeddings do (E3). What the VLM contains, in verbal
+qualification is about time scale. At the scale of seconds within a clip, the VLM's region ratings barely
+track TRIBE~v2 ($r\le\SensMaxR$ under any transform, no region significant; E1). At the scale of clips
+and 5\,s windows, they do: the VLM's mean ratings order the clips the way TRIBE~v2 orders them in early
+visual, object, auditory-association and anterior temporal regions, and the geometry of its 30
+annotations over windows matches the geometry of TRIBE~v2's whole-cortex patterns better than low-level
+features or CLIP embeddings do (E3), mostly because both know which windows contain speech. What the VLM contains, in verbal
 form, is therefore the \emph{content} structure of the encoding model's predictions, not their
 dynamics.
 
@@ -21,7 +22,7 @@ clip, a landscape, a close-up of hands'', which is exactly what the annotations 
 regional means reflect. A first version of our E1 analysis reported $r\approx0.3$ within clips; an
 independent review traced it to a zero-padded HRF convolution that put a 7\,s onset ramp in every VLM
 series, coinciding with an onset transient in TRIBE~v2's output. With edge padding, the first 5\,s
-excluded and a clip-swap null, the within-clip agreement disappears (NOTES.md). We report this because
+excluded and a clip-swap null, the within-clip agreement shrinks to $r\le\SensMaxR$ (NOTES.md). We report this because
 it is the kind of artefact that would have confirmed the thesis.
 
 \paragraph{Why not the face area?} The category-selective result is our clearest negative. The VLM's
@@ -38,8 +39,8 @@ should happen is the one where the encoding model disagrees.
 
 \paragraph{Zero-shot vs.\ learned.} The two routes agree on where the VLM is informative (language-
 and STS-related cortex, FFA for the learned route, scene and object regions for the between-clip
-route) and where it is not (V1 dynamics, default-mode cortex, whose ratings the VLM gets backwards
-across clips: \AcrossPCCPrec{} and \AcrossMPFC). The learned mapping from annotations reached
+route) and where it is not (V1 dynamics, and default-mode cortex, whose clip means are uncorrelated
+between the models: \AcrossPCCPrec{} and \AcrossMPFC). The learned mapping from annotations reached
 $r\approx0.25$ in IFG, aSTS and FFA with \NClipsMain{} training clips, but on average five low-level
 features (luminance, contrast, motion energy, audio RMS, word rate) predict TRIBE~v2 better, and the
 ridge penalties the inner CV selected show why: with so few clips the best generalising map is nearly
@@ -50,8 +51,9 @@ continuous ones at 1\,Hz.
 because TRIBE~v2 itself changes little when the audio is removed: its trimodal and no-audio ROI time
 courses correlate at $r=\CeilMin$--\CeilMax{} (auditory ROIs \CeilAud). On 30\,s clips with transcripts,
 most of what the audio contributes to TRIBE~v2's predictions is also available from the text and the
-pictures. The transcript ablation (H2) points the same way: withholding the transcript did not reduce
-the VLM's agreement in language ROIs, only in A1, where the transcript is its cue that sound exists.
+pictures. The transcript ablation (H2) points the same way: withholding the transcript did not reduce the
+VLM's agreement in language ROIs; the only appreciable drop, uncorrected and on five clips, was in A1,
+where the transcript is the VLM's cue that sound exists.
 
 \paragraph{The ceiling.} Three ceilings bound these numbers: the VLM's own sample-to-sample
 variability (self-consistency $r=\SelfConsistencyR$ Fisher, \SelfConsistencyPlain{} plain, at

@@ -144,31 +144,31 @@
 \newcommand{\CeilMax}{0.96}
 \newcommand{\CeilAud}{0.86}
 \newcommand{\CeilVis}{0.95}
-\newcommand{\HtwoLangDz}{-0.04}
+\newcommand{\HtwoLangDz}{-0.03}
 \newcommand{\HtwoLangWith}{-0.00}
-\newcommand{\HtwoLangWithout}{0.12}
+\newcommand{\HtwoLangWithout}{0.11}
 \newcommand{\HtwoN}{5}
-\newcommand{\HtwoVOne}{0.13 [0.00, 0.34]}
-\newcommand{\HtwoVTwoVThree}{0.07 [-0.19, 0.35]}
-\newcommand{\HtwoVFourVO}{0.41 [-0.15, 1.35]}
-\newcommand{\HtwoMTPlus}{0.12 [-0.22, 0.47]}
-\newcommand{\HtwoFFA}{0.23 [-0.08, 0.56]}
-\newcommand{\HtwoPPA}{-0.16 [-0.35, 0.03]}
-\newcommand{\HtwoLOC}{-0.01 [-0.24, 0.20]}
-\newcommand{\HtwoVWFA}{-0.29 [-0.68, -0.04]}
-\newcommand{\HtwoAOne}{0.52 [0.00, 1.00]}
-\newcommand{\HtwoAudBelt}{0.21 [-0.29, 0.70]}
-\newcommand{\HtwoAudAssoc}{-0.02 [-0.50, 0.44]}
-\newcommand{\HtwoPSTS}{-0.13 [-0.71, 0.55]}
-\newcommand{\HtwoASTS}{0.10 [-0.31, 0.79]}
-\newcommand{\HtwoIFGLang}{-0.27 [-1.09, 0.54]}
-\newcommand{\HtwoATLLang}{0.14 [-0.59, 0.86]}
-\newcommand{\HtwoTPJ}{0.82 [0.16, 1.48]}
-\newcommand{\HtwoPCCPrec}{-0.38 [-1.06, 0.02]}
-\newcommand{\HtwoMPFC}{-0.10 [-0.89, 0.58]}
-\newcommand{\HtwoDANIPS}{-0.32 [-1.00, 0.35]}
-\newcommand{\HtwoMotor}{-0.10 [-0.32, 0.07]}
-\newcommand{\HtwoDorsalVis}{-0.09 [-0.69, 0.32]}
+\newcommand{\HtwoVOne}{-0.02 [-0.15, 0.18]}
+\newcommand{\HtwoVTwoVThree}{-0.03 [-0.39, 0.30]}
+\newcommand{\HtwoVFourVO}{0.46 [-0.48, 1.70]}
+\newcommand{\HtwoMTPlus}{0.51 [0.36, 0.64]}
+\newcommand{\HtwoFFA}{0.15 [-0.19, 0.49]}
+\newcommand{\HtwoPPA}{-0.03 [-0.49, 0.37]}
+\newcommand{\HtwoLOC}{0.06 [-0.41, 0.53]}
+\newcommand{\HtwoVWFA}{-0.04 [-0.38, 0.26]}
+\newcommand{\HtwoAOne}{0.24 [-0.26, 0.74]}
+\newcommand{\HtwoAudBelt}{-0.14 [-0.79, 0.50]}
+\newcommand{\HtwoAudAssoc}{-0.11 [-0.45, 0.18]}
+\newcommand{\HtwoPSTS}{-0.48 [-0.63, -0.32]}
+\newcommand{\HtwoASTS}{0.17 [-0.18, 0.62]}
+\newcommand{\HtwoIFGLang}{-0.13 [-0.84, 0.50]}
+\newcommand{\HtwoATLLang}{0.32 [-0.34, 1.02]}
+\newcommand{\HtwoTPJ}{0.48 [-0.24, 1.20]}
+\newcommand{\HtwoPCCPrec}{-0.43 [-0.98, 0.18]}
+\newcommand{\HtwoMPFC}{0.07 [-0.44, 0.58]}
+\newcommand{\HtwoDANIPS}{-0.12 [-0.54, 0.33]}
+\newcommand{\HtwoMotor}{0.06 [-0.22, 0.38]}
+\newcommand{\HtwoDorsalVis}{0.09 [-0.31, 0.38]}
 \newcommand{\SelfConsistencyR}{0.51}
 \newcommand{\SelfConsistencyN}{5}
 \newcommand{\SelfConsistencyPlain}{0.38}
@@ -197,70 +197,109 @@
 \newcommand{\AcrossDANIPS}{0.31}
 \newcommand{\AcrossMotor}{0.43}
 \newcommand{\AcrossDorsalVis}{0.18}
+\newcommand{\SensMaxR}{0.13}
+\newcommand{\SensMaxNull}{0.06}
+\newcommand{\SensRawLagZero}{0.12}
+\newcommand{\SensRawLagZeroNull}{0.02}
+\newcommand{\SensBestSetting}{HRF, lag -5\,s}
+\newcommand{\SensChosenR}{0.03}
+\newcommand{\SensChosenNull}{0.05}
+\newcommand{\AcrossNFDR}{5}
+\newcommand{\AcrossFDRROIs}{V1 0.54, LOC 0.51, AudAssoc 0.62, aSTS 0.65, ATL\_lang 0.63}
+\newcommand{\AcrossPVOne}{0.031}
+\newcommand{\AcrossPVTwoVThree}{0.085}
+\newcommand{\AcrossPVFourVO}{0.085}
+\newcommand{\AcrossPMTPlus}{0.483}
+\newcommand{\AcrossPFFA}{0.939}
+\newcommand{\AcrossPPPA}{0.085}
+\newcommand{\AcrossPLOC}{0.050}
+\newcommand{\AcrossPVWFA}{0.955}
+\newcommand{\AcrossPAOne}{0.397}
+\newcommand{\AcrossPAudBelt}{0.626}
+\newcommand{\AcrossPAudAssoc}{0.009}
+\newcommand{\AcrossPPSTS}{0.397}
+\newcommand{\AcrossPASTS}{0.009}
+\newcommand{\AcrossPIFGLang}{0.397}
+\newcommand{\AcrossPATLLang}{0.009}
+\newcommand{\AcrossPTPJ}{0.968}
+\newcommand{\AcrossPPCCPrec}{0.483}
+\newcommand{\AcrossPMPFC}{0.445}
+\newcommand{\AcrossPDANIPS}{0.287}
+\newcommand{\AcrossPMotor}{0.085}
+\newcommand{\AcrossPDorsalVis}{0.483}
+\newcommand{\DrvHasSpeech}{0.34}
+\newcommand{\DrvSpeechOnly}{0.07}
+\newcommand{\DrvNonSpeech}{0.24}
+\newcommand{\DrvPartialSpeech}{0.40}
+\newcommand{\DrvPartialHas}{0.29}
+\newcommand{\DrvPartialLow}{0.35}
+\newcommand{\DrvLooMin}{0.38}
+\newcommand{\DrvLooMax}{0.45}
+\newcommand{\DrvTopSingle}{speech 0.41, language\_complexity 0.38, speaker\_visible 0.37, word\_rate 0.36}
 \newcommand{\BestClips}{beethoven, boxing\_1947, elephants\_dream, bbb\_credits, hickel}
 \newcommand{\WorstClips}{football\_u17, sintel, pancakes, sattriya\_dance, offside}
 \newcommand{\BestClipR}{0.53}
 \newcommand{\WorstClipR}{-0.38}
-\newcommand{\EtwoROIVlmAnn}{0.06}
-\newcommand{\EtwoVtxVlmAnn}{0.03}
+\newcommand{\EtwoROIVlmAnn}{0.04}
+\newcommand{\EtwoVtxVlmAnn}{0.04}
 \newcommand{\EtwoNfeatVlmAnn}{30}
 \newcommand{\EtwoROIVlmDesc}{0.06}
 \newcommand{\EtwoVtxVlmDesc}{0.05}
 \newcommand{\EtwoNfeatVlmDesc}{384}
-\newcommand{\EtwoROIVlmRoi}{0.08}
+\newcommand{\EtwoROIVlmRoi}{0.07}
 \newcommand{\EtwoVtxVlmRoi}{0.02}
 \newcommand{\EtwoNfeatVlmRoi}{21}
 \newcommand{\EtwoROILowLevel}{0.17}
 \newcommand{\EtwoVtxLowLevel}{0.11}
 \newcommand{\EtwoNfeatLowLevel}{5}
-\newcommand{\EtwoROIClipEmb}{-0.02}
+\newcommand{\EtwoROIClipEmb}{-0.03}
 \newcommand{\EtwoVtxClipEmb}{-0.01}
 \newcommand{\EtwoNfeatClipEmb}{512}
 \newcommand{\EtwoROIVlmAnnPlusDesc}{0.08}
 \newcommand{\EtwoVtxVlmAnnPlusDesc}{0.08}
 \newcommand{\EtwoNfeatVlmAnnPlusDesc}{414}
-\newcommand{\EtwoROIVlmAll}{0.10}
-\newcommand{\EtwoVtxVlmAll}{0.09}
+\newcommand{\EtwoROIVlmAll}{0.09}
+\newcommand{\EtwoVtxVlmAll}{0.08}
 \newcommand{\EtwoNfeatVlmAll}{435}
-\newcommand{\EtwoROIVlmAnnPlusLowLevel}{0.11}
+\newcommand{\EtwoROIVlmAnnPlusLowLevel}{0.08}
 \newcommand{\EtwoVtxVlmAnnPlusLowLevel}{0.06}
 \newcommand{\EtwoNfeatVlmAnnPlusLowLevel}{35}
 \newcommand{\EtwoROIClipEmbPlusVlmAnn}{-0.01}
-\newcommand{\EtwoVtxClipEmbPlusVlmAnn}{0.01}
+\newcommand{\EtwoVtxClipEmbPlusVlmAnn}{0.03}
 \newcommand{\EtwoNfeatClipEmbPlusVlmAnn}{542}
-\newcommand{\HthreeAnnMinusLowlevelCategorySelective}{-0.07 [-0.23, 0.10]}
-\newcommand{\HthreeAnnMinusLowlevelLanguageSts}{0.12 [-0.03, 0.26]}
-\newcommand{\HthreeAnnMinusLowlevelDmn}{-0.20 [-0.43, 0.01]}
-\newcommand{\HthreeAnnMinusLowlevelVOne}{-0.33 [-0.50, -0.14]}
-\newcommand{\HthreeAnnMinusLowlevelAuditory}{-0.17 [-0.39, 0.03]}
-\newcommand{\HthreeAnnMinusClipAll}{0.08 [-0.01, 0.17]}
-\newcommand{\HthreeAnnMinusLowlevelAll}{-0.11 [-0.20, -0.02]}
-\newcommand{\FIRVlmAnn}{0.07}
+\newcommand{\HthreeAnnMinusLowlevelCategorySelective}{-0.10 [-0.27, 0.07]}
+\newcommand{\HthreeAnnMinusLowlevelLanguageSts}{0.10 [-0.04, 0.24]}
+\newcommand{\HthreeAnnMinusLowlevelDmn}{-0.23 [-0.47, -0.00]}
+\newcommand{\HthreeAnnMinusLowlevelVOne}{-0.36 [-0.55, -0.16]}
+\newcommand{\HthreeAnnMinusLowlevelAuditory}{-0.19 [-0.40, 0.02]}
+\newcommand{\HthreeAnnMinusClipAll}{0.07 [-0.02, 0.16]}
+\newcommand{\HthreeAnnMinusLowlevelAll}{-0.13 [-0.22, -0.04]}
+\newcommand{\FIRVlmAnn}{0.05}
 \newcommand{\FIRLowLevel}{0.17}
 \newcommand{\FIRClipEmb}{-0.03}
-\newcommand{\AlphaVlmAnn}{$10^{9}$/$10^{3}$/$10^{3}$/$10^{9}$/$10^{9}$}
-\newcommand{\AlphaLowLevel}{$10^{2}$/$10^{2}$/$10^{2}$/$10^{9}$/$10^{9}$}
-\newcommand{\AlphaClipEmb}{$10^{9}$/$10^{0}$/$10^{0}$/$10^{9}$/$10^{9}$}
+\newcommand{\AlphaVlmAnn}{$10^{9}$/$10^{3}$/$10^{2}$/$10^{9}$/$10^{9}$}
+\newcommand{\AlphaLowLevel}{$10^{3}$/$10^{3}$/$10^{2}$/$10^{9}$/$10^{9}$}
+\newcommand{\AlphaClipEmb}{$10^{9}$/$10^{0}$/$10^{0}$/$10^{9}$/$10^{1}$}
 \newcommand{\AlphaVlmDesc}{$10^{9}$/$10^{9}$/$10^{9}$/$10^{5}$/$10^{9}$}
-\newcommand{\AlphaVlmRoi}{$10^{9}$/$10^{9}$/$10^{9}$/$10^{2}$/$10^{4}$}
-\newcommand{\EtwoVlmAnnVOne}{0.02}
-\newcommand{\EtwoVlmAnnFFA}{0.24}
-\newcommand{\EtwoVlmAnnPPA}{-0.01}
+\newcommand{\AlphaVlmRoi}{$10^{9}$/$10^{9}$/$10^{9}$/$10^{2}$/$10^{3}$}
+\newcommand{\EtwoVlmAnnVOne}{-0.02}
+\newcommand{\EtwoVlmAnnFFA}{0.19}
+\newcommand{\EtwoVlmAnnPPA}{-0.04}
 \newcommand{\EtwoVlmAnnAOne}{-0.01}
-\newcommand{\EtwoVlmAnnIFGLang}{0.26}
-\newcommand{\EtwoVlmAnnPCCPrec}{-0.07}
+\newcommand{\EtwoVlmAnnIFGLang}{0.24}
+\newcommand{\EtwoVlmAnnPCCPrec}{-0.09}
 \newcommand{\EtwoLowLevelVOne}{0.33}
 \newcommand{\EtwoLowLevelFFA}{0.23}
 \newcommand{\EtwoLowLevelPPA}{0.19}
-\newcommand{\EtwoLowLevelAOne}{0.12}
-\newcommand{\EtwoLowLevelIFGLang}{0.12}
+\newcommand{\EtwoLowLevelAOne}{0.14}
+\newcommand{\EtwoLowLevelIFGLang}{0.13}
 \newcommand{\EtwoLowLevelPCCPrec}{0.12}
-\newcommand{\EtwoClipEmbVOne}{0.01}
+\newcommand{\EtwoClipEmbVOne}{-0.01}
 \newcommand{\EtwoClipEmbFFA}{-0.13}
-\newcommand{\EtwoClipEmbPPA}{0.29}
-\newcommand{\EtwoClipEmbAOne}{0.10}
-\newcommand{\EtwoClipEmbIFGLang}{0.05}
-\newcommand{\EtwoClipEmbPCCPrec}{-0.00}
+\newcommand{\EtwoClipEmbPPA}{0.30}
+\newcommand{\EtwoClipEmbAOne}{0.07}
+\newcommand{\EtwoClipEmbIFGLang}{0.03}
+\newcommand{\EtwoClipEmbPCCPrec}{0.00}
 \newcommand{\EthreeVlmDesc}{0.18}
 \newcommand{\EthreePVlmDesc}{0.049}
 \newcommand{\EthreeNullVlmDesc}{0.18}

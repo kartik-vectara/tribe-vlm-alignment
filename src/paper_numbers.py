@@ -159,6 +159,24 @@ def main():
         mac("AcrossNAboveHalf", sum(float(r["r_across_clips"]) > 0.4 for r in ac), "{:d}")
         for r in ac:
             mac(f"Across_{r['roi']}", float(r["r_across_clips"]))
+    sens = read("e1_lag_sensitivity")
+    if sens:
+        mac("SensMaxR", max(float(r["mean_r"]) for r in sens)); mac("SensMaxNull", max(float(r["swap_null_mean"]) for r in sens))
+        raw0 = next(r for r in sens if r["hrf"] == "0" and r["lag_s"] == "0"); mac("SensRawLagZero", float(raw0["mean_r"])); mac("SensRawLagZeroNull", float(raw0["swap_null_mean"]))
+        best = max(sens, key=lambda r: float(r["mean_r"])); mac("SensBestSetting", ("HRF" if best["hrf"] == "1" else "raw") + f", lag {int(best['lag_s']):+d}\\,s")
+        ch = next(r for r in sens if r["chosen"] == "1"); mac("SensChosenR", float(ch["mean_r"])); mac("SensChosenNull", float(ch["swap_null_mean"]))
+    ac2 = read("e1_across_clip")
+    if ac2 and "sig_fdr" in ac2[0]:
+        sig = [r for r in ac2 if r["sig_fdr"] == "1"]
+        mac("AcrossNFDR", len(sig), "{:d}"); mac("AcrossFDRROIs", ", ".join(f"{tex_escape(r['roi'])} {float(r['r_across_clips']):.2f}" for r in sig))
+        for r in ac2:
+            mac(f"AcrossP_{r['roi']}", float(r["p_fdr"]), "{:.3f}")
+    drv = jload("e3_annotation_drivers")
+    if drv:
+        mac("DrvHasSpeech", drv["rho_has_speech_indicator"]); mac("DrvSpeechOnly", drv["rho_speech_annotations_only"]); mac("DrvNonSpeech", drv["rho_nonspeech_annotations_only"])
+        mac("DrvPartialSpeech", drv["partial_rho_given_speech_annotations"]); mac("DrvPartialHas", drv["partial_rho_given_has_speech"]); mac("DrvPartialLow", drv["partial_rho_given_low_level"])
+        mac("DrvLooMin", drv["loo_min"]); mac("DrvLooMax", drv["loo_max"])
+        mac("DrvTopSingle", ", ".join(f"{tex_escape(x['annotation'])} {x['spearman_rho']:.2f}" for x in drv["top_single"][:4]))
     bw = jload("e1_best_worst")
     if bw:
         mac("BestClips", ", ".join(tex_escape(c) for c, _ in bw["best_clips"])); mac("WorstClips", ", ".join(tex_escape(c) for c, _ in bw["worst_clips"]))
@@ -256,11 +274,21 @@ def main():
     ac = read("e1_across_clip"); ce = read("e1_ceiling_full_vs_noaudio")
     if ac and ce:
         ced = {r["roi"]: r for r in ce}
-        lines = ["\\begin{tabular}{lrrr}", "\\toprule", "ROI & across-clip $r$ & across-clip $\\rho$ & TRIBE full vs.\\ no-audio $r$ \\\\", "\\midrule"]
+        lines = ["\\begin{tabular}{lrrrr}", "\\toprule", "ROI & across-clip $r$ & $p_\\mathrm{FDR}$ & across-clip $\\rho$ & TRIBE full vs.\\ no-audio $r$ \\\\", "\\midrule"]
         for r in ac:
-            lines.append(f"{tex_escape(r['roi'])} & {float(r['r_across_clips']):.2f} & {float(r['rho_across_clips']):.2f} & {float(ced[r['roi']]['r_full_vs_noaudio']):.2f} \\\\")
+            star = "$^*$" if r.get("sig_fdr") == "1" else ""
+            lines.append(f"{tex_escape(r['roi'])} & {float(r['r_across_clips']):.2f}{star} & {float(r.get('p_fdr', 'nan')):.3f} & {float(r['rho_across_clips']):.2f} & {float(ced[r['roi']]['r_full_vs_noaudio']):.2f} \\\\")
         lines += ["\\bottomrule", "\\end{tabular}"]
         (T / "e1_across_clip.tex").write_text("\n".join(lines) + "\n")
+    if sens:
+        lags = sorted(set(int(r["lag_s"]) for r in sens))
+        lines = ["\\begin{tabular}{l" + "r" * len(lags) + "}", "\\toprule", "VLM transform & " + " & ".join(f"{l:+d}" for l in lags) + " \\\\", "\\midrule"]
+        for hrf, label in (("0", "raw ratings, lag (s)"), ("1", "HRF-convolved, lag (s)")):
+            vals = {int(r["lag_s"]): r for r in sens if r["hrf"] == hrf}
+            lines.append(label + " & " + " & ".join((f"\\textbf{{{float(vals[l]['mean_r']):.2f}}}" if vals[l]["chosen"] == "1" else f"{float(vals[l]['mean_r']):.2f}") for l in lags) + " \\\\")
+            lines.append("\\quad clip-swap null mean & " + " & ".join(f"{float(vals[l]['swap_null_mean']):.2f}" for l in lags) + " \\\\")
+        lines += ["\\bottomrule", "\\end{tabular}"]
+        (T / "e1_lag_sensitivity.tex").write_text("\n".join(lines) + "\n")
     # ROI definition table
     lines = ["\\begin{tabular}{llp{5.5cm}r}", "\\toprule", "ROI & hemi & HCP-MMP1 parcels & vertices \\\\", "\\midrule"]
     sizes = json.loads((T / "roi_sizes.json").read_text())

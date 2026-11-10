@@ -1,0 +1,32 @@
+{
+ "rho_has_speech_indicator": 0.3403397865791278,
+ "rho_speech_annotations_only": 0.07090532869300294,
+ "rho_nonspeech_annotations_only": 0.2422950682716839,
+ "partial_rho_given_speech_annotations": 0.40040487519844775,
+ "partial_rho_given_has_speech": 0.29129778670233397,
+ "partial_rho_given_low_level": 0.348785638404382,
+ "loo_min": 0.38053243668620207,
+ "loo_max": 0.4512895238559457,
+ "top_single": [
+  {
+   "annotation": "speech",
+   "spearman_rho": 0.40506001545474446
+  },
+  {
+   "annotation": "language_complexity",
+   "spearman_rho": 0.3763907532034927
+  },
+  {
+   "annotation": "speaker_visible",
+   "spearman_rho": 0.3709833211165269
+  },
+  {
+   "annotation": "word_rate",
+   "spearman_rho": 0.35693805888276303
+  },
+  {
+   "annotation": "scene_depth",
+   "spearman_rho": 0.27109487138338384
+  }
+ ]
+}

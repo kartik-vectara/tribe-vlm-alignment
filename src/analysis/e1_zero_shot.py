@@ -96,6 +96,7 @@ def pilot():
 def main():
     choice = json.loads((C.TABLES / "e1_pilot_choice.json").read_text())
     variant, hrf, lag = choice["variant"], choice["hrf"], choice["lag_s"]
+    lag_choice = lag
     clips = [c for c in C.clip_ids("main") if C.tribe_available(c) and C.vlm_roi(c, variant) is not None]
     C.save_json("e1_clips_used", clips)
     rng = np.random.default_rng(C.CFG["seed"])
@@ -162,12 +163,35 @@ def main():
     C.save_table("e1_h4_condition", rows)
     C.save_table("e1_ceiling_full_vs_noaudio", ceil)
 
-    # across-clip r on clip means (raw, un-z-scored TRIBE ROI means)
+    # lag x HRF sensitivity on the main set (observed mean r and the clip-swap null mean), to show that the
+    # within-clip result does not hinge on the pilot's choice
+    sens = []
+    for hrf in (False, True):
+        for lag in A["lags_s"]:
+            vl = _vlm(clips, variant, lag, hrf)
+            rr = r_matrix(vl, tribe_na, clips)
+            obs = st.fisher_mean(rr[~np.isnan(rr)])
+            def swap_all(pairs):
+                vals = []
+                for k in range(len(ROI_IDS)):
+                    vals += [st.pearson(vl[clips[i]][V, k], tribe_na[clips[j]][V, k]) for i, j in pairs]
+                return st.fisher_mean(vals)
+            null = st.clip_swap_null(swap_all, n, 100, rng)
+            sens.append({"hrf": int(hrf), "lag_s": lag, "mean_r": obs, "swap_null_mean": float(np.nanmean(null)),
+                         "swap_null_95": float(np.nanquantile(null, 0.95)), "chosen": int(hrf == bool(choice["hrf"]) and lag == lag_choice)})
+    C.save_table("e1_lag_sensitivity", sens)
+
+    # across-clip r on clip means (raw, un-z-scored TRIBE ROI means), with p-values and FDR across ROIs
+    from scipy import stats as sps
     rows = []
     for k, roi in enumerate(ROI_IDS):
         vm = np.array([vlm[c][V, k].mean() for c in clips])
         tm = np.array([C.tribe_rois(c, "noaudio", zscore=False)[V, k].mean() for c in clips])
-        rows.append({"roi": roi, "r_across_clips": st.pearson(vm, tm), "rho_across_clips": st.spearman(vm, tm), "n_clips": n})
+        pr = sps.pearsonr(vm, tm)
+        rows.append({"roi": roi, "r_across_clips": float(pr.statistic), "p": float(pr.pvalue), "rho_across_clips": st.spearman(vm, tm), "n_clips": n})
+    rej, adj = st.bh_fdr(np.array([r["p"] for r in rows]), A["fdr_q"])
+    for r, a, j in zip(rows, adj, rej):
+        r["p_fdr"] = float(a); r["sig_fdr"] = int(j)
     C.save_table("e1_across_clip", rows)
 
     # spatial-pattern r per timestep over the 21-ROI profile (both sides z-scored per ROI within clip)

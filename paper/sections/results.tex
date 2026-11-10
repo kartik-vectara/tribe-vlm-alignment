@@ -23,6 +23,14 @@ face-area response does not follow faces the way the VLM expects (E4).
   \input{../results/tables/e1_across_clip.tex}
 \end{table}
 
+\begin{table}[t]
+  \centering\scriptsize
+  \caption{Lag$\times$HRF sensitivity of the within-clip E1 statistic on the main set (mean $r$ over
+  ROIs and clips; bold = the preregistered, pilot-chosen setting) with the clip-swap null mean.}
+  \label{tab:sens}
+  \input{../results/tables/e1_lag_sensitivity.tex}
+\end{table}
+
 \subsection{E2: learned simulation}
 \label{sec:e2}
 
@@ -112,7 +120,17 @@ Per ROI, the annotation RDM was significantly related to the TRIBE~v2 RDM in
 description RDM in \EthreeROINsigVlmDesc{} (best \EthreeROIBestVlmDesc,
 $\rho=\EthreeROIBestRhoVlmDesc$). Because the windows of one clip are similar to each other in every
 representation, part of any RDM agreement is clip identity; the between-clip-only $\rho$ and the
-clip-permutation null account for that, and the annotation result survives both.
+clip-permutation null account for that, and the annotation result survives both
+(leave-one-clip-out range \DrvLooMin--\DrvLooMax).
+
+\paragraph{What drives the match.} Much of it is whether a window contains speech. Single-annotation
+RDMs give \DrvTopSingle{}, and a binary has-speech indicator alone gives $\rho=\DrvHasSpeech$; the
+non-speech annotations alone give \DrvNonSpeech{}. Partialling the has-speech RDM out of both sides
+leaves $\rho=\DrvPartialHas$, and partialling out the low-level RDM leaves \DrvPartialLow. So the
+annotation geometry matches TRIBE~v2's mostly through the speech/no-speech partition, with a
+remaining scene- and motion-related component; the same per-ROI pattern (including the ``best'' FFA)
+reflects this global partition in every ROI rather than face selectivity. Part of the speech effect is
+shared input: TRIBE~v2's text modality receives the transcript that the VLM also sees.
 
 \subsection{E4: in-silico localizer}
 \label{sec:e4}

@@ -87,7 +87,7 @@ def cv_predict(X, Y, groups, n_splits: int, alphas, tag: str = "") -> np.ndarray
         for itr, ite in GroupKFold(n_splits=n_inner).split(X[tr], Y[tr], gtr):
             preds = _ridge_grid(X[tr][itr], Y[tr][itr], X[tr][ite], alphas)
             for a in alphas:
-                score[a].append(np.nanmean(st.columnwise_pearson(preds[a], Y[tr][ite])))
+                score[a].append(np.nanmean(per_clip_r(preds[a], Y[tr][ite], gtr[ite])))
         best = max(alphas, key=lambda a: np.mean(score[a]))
         CHOSEN_ALPHAS.append({"tag": tag, "fold": int(groups[te][0]), "alpha": best, "inner_r": float(np.mean(score[best]))})
         pred[te] = _ridge_grid(X[tr], Y[tr], X[te], [best])[best]

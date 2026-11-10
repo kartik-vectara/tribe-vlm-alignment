@@ -278,3 +278,23 @@ were wrong and are superseded.
    r > 0.02 is descriptive only).
 8. Within-clip r is undefined for flat VLM ratings (n per ROI 11–24); both the defined-only and the
    flat-as-zero estimates are reported.
+
+## 15. Second-pass review (2026-11-10) and final corrections
+
+- Within-clip E1 is small under every transform, not only the pilot-chosen one: lag x HRF grid on the
+  main set (`e1_lag_sensitivity.csv`): max mean r 0.13 (HRF, lag -5), raw ratings at lag 0: 0.12 vs
+  swap-null mean 0.02; the preregistered HRF/+2 s setting gives 0.03 (null 0.05) and sits on a flat
+  pilot curve. Text now says "barely tracks (<= 0.13)" rather than "does not track anywhere".
+- E3's annotation match (rho 0.41) is driven mostly by the speech/no-speech partition: has-speech
+  indicator alone 0.34, non-speech annotations alone 0.24, partial rho given has-speech 0.29, given the
+  low-level RDM 0.35; leave-one-clip-out 0.38–0.45 (`e3_annotation_drivers.json`). Disclosed in results,
+  abstract and conclusion; shared-input caveat (TRIBE's text modality sees the same transcript) added.
+- Across-clip correlations now carry p and BH-FDR across the 21 ROIs: 5 survive (V1 0.54, LOC 0.51,
+  AudAssoc 0.62, aSTS 0.65, ATL_lang 0.63); PPA (0.44, p_FDR 0.085) does not. The DMN "wrong direction"
+  claim was dropped (uncorrelated). The regional pattern is not a global-level effect (per-clip global
+  means of the two models are unrelated; checked by the reviewer).
+- H2: no ROI difference is convincing on 5 clips without correction; the A1 sentence was softened.
+- Circular-shift null: 16 distinct shifts -> minimum p 0.06; stated as descriptive.
+- E2 inner-CV score is now the mean within-clip r (same metric as the outer loop).
+- Minor: per-ROI table caption (clip-swap null), z-scoring window stated, error-analysis narrative
+  removed.
