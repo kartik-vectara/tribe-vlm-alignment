@@ -1,0 +1,5 @@
+timestamp_utc,service,item,quantity,unit,rate_usd_per_unit,usd,note
+2026-11-09T17:14:44+00:00,tribe_l4,predict:smoke,9.30167,minute,0.0142,0.131774,"conditions=full,noaudio server_total_s=557.6"
+2026-11-10T16:50:40+00:00,tribe_l4,build+coldstarts+killed_replica:ablation-v1,12.7,minute,0.0142,0.179917,Baseten billed 22 min total for ablation-v1 through the smoke test; 9.3 already logged as predict:smoke
+2026-11-10T16:50:40+00:00,glm,input_tokens,47,token,1.5e-07,0.000007,vision probe 2026-11-09
+2026-11-10T16:50:40+00:00,glm,output_tokens,19,token,5e-07,0.000009,vision probe 2026-11-09

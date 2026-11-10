@@ -1,0 +1,107 @@
+"""Shared loaders for the analyses."""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+import yaml
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+from src import rois  # noqa: E402
+from src.stimuli import read_manifest  # noqa: E402
+
+CFG = yaml.safe_load((ROOT / "configs" / "experiment.yaml").read_text())
+TRIBE_DIR = ROOT / "results" / "tribe"
+VLM_RUNS = ROOT / "results" / "vlm" / "runs"
+FEAT_DIR = ROOT / "results" / "features"
+TABLES = ROOT / "results" / "tables"
+FIGS = ROOT / "results" / "figures"
+DURATION = int(CFG["clips"]["duration_s"])
+RNG = np.random.default_rng(CFG["seed"])
+
+_MASKS = None
+
+
+def masks():
+    global _MASKS
+    if _MASKS is None:
+        _MASKS = rois.roi_vertex_masks()
+    return _MASKS
+
+
+def clip_ids(which: str = "main") -> list[str]:
+    return [r["clip_id"] for r in read_manifest(which)]
+
+
+def manifest_by_id() -> dict[str, dict]:
+    return {r["clip_id"]: r for r in read_manifest()}
+
+
+def tribe_vertices(clip_id: str, condition: str = "noaudio", zscore: bool = True) -> np.ndarray:
+    """(T, 20484) float64, rows aligned to integer seconds 0..T-1 (TR = 1 s, segments start at 0)."""
+    z = np.load(TRIBE_DIR / f"{clip_id}.npz")
+    p = z[f"preds_{condition}"].astype(np.float64)
+    seg = z["segments"]
+    starts = np.round(seg[:, 0]).astype(int)
+    full = np.full((DURATION, p.shape[1]), np.nan)
+    ok = (starts >= 0) & (starts < DURATION)
+    full[starts[ok]] = p[ok]
+    if np.isnan(full).any():  # TRIBE drops empty segments; interpolate the rare gap, never extrapolate silently
+        for j in np.where(np.isnan(full[:, 0]))[0]:
+            lo = max(j - 1, 0); hi = min(j + 1, DURATION - 1)
+            full[j] = np.nanmean(full[[lo, hi]], axis=0)
+    return rois.zscore_vertices(full) if zscore else full
+
+
+def tribe_rois(clip_id: str, condition: str = "noaudio") -> np.ndarray:
+    """(T, 21) z-scored ROI time courses."""
+    return rois.aggregate(tribe_vertices(clip_id, condition, zscore=False), masks(), zscore=True)
+
+
+def tribe_available(clip_id: str) -> bool:
+    return (TRIBE_DIR / f"{clip_id}.npz").exists()
+
+
+def vlm_run(clip_id: str, variant: str, suffix: str = "") -> dict | None:
+    p = VLM_RUNS / f"{clip_id}__{variant}{suffix}.json"
+    return json.loads(p.read_text()) if p.exists() else None
+
+
+def vlm_roi(clip_id: str, variant: str | None = None, suffix: str = "") -> np.ndarray | None:
+    r = vlm_run(clip_id, variant or CFG["vlm"]["prompt_variant"], suffix)
+    if r is None:
+        return None
+    a = np.array(r["roi"], float)
+    assert a.shape == (DURATION, len(rois.ROI_IDS)), a.shape
+    return a
+
+
+def vlm_ann(clip_id: str, variant: str | None = None, suffix: str = "") -> np.ndarray | None:
+    r = vlm_run(clip_id, variant or CFG["vlm"]["prompt_variant"], suffix)
+    return None if r is None else np.array(r["ann"], float)
+
+
+def features(clip_id: str) -> dict[str, np.ndarray]:
+    z = np.load(FEAT_DIR / f"{clip_id}.npz")
+    return {k: z[k] for k in z.files}
+
+
+def zscore_cols(x: np.ndarray) -> np.ndarray:
+    x = np.asarray(x, float)
+    return (x - x.mean(0)) / (x.std(0) + 1e-8)
+
+
+def save_table(name: str, rows: list[dict]):
+    import csv
+    TABLES.mkdir(parents=True, exist_ok=True)
+    with (TABLES / f"{name}.csv").open("w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
+        w.writeheader(); w.writerows(rows)
+
+
+def save_json(name: str, obj):
+    TABLES.mkdir(parents=True, exist_ok=True)
+    (TABLES / f"{name}.json").write_text(json.dumps(obj, indent=1, default=float))

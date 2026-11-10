@@ -84,3 +84,29 @@ deployments are INACTIVE / 0 replicas and will be deleted once the new one is va
   pass (seconds), not a second feature extraction.
 - **VLM input.** Frames at 0.5 Hz, JPEG, long side ≤ 448 px, `detail: "low"`; one call per 15 s
   window (8 frames) returning ROI ratings + annotations + description for every 1 s timestep.
+
+## 4. Phase B — deployment (2026-11-09)
+
+- Deployment `qe7vo11` ("ablation-v1") of model `3mz1k1zw`, L4 (24 GiB), `min_replica 0`, `max_replica 1`,
+  `scale_down_delay 120 s`, `predict_concurrency 1`. Predict URL
+  `https://model-3mz1k1zw.api.baseten.co/deployment/qe7vo11/predict` (streaming heartbeat + one JSON line).
+- Build: pushed 10:48 PST, image build ~8 min (layers cached from October), model.load() 114–190 s
+  (TRIBE ckpt 5 s, LLaMA fp16 + w2v-BERT 40 s; 8.8 GiB GPU after load).
+- **Smoke test** (`results/tribe/smoke.npz`, `results/figures/smoke.png`): 10 s clip (Tears of Steel 60–70 s,
+  no speech) → `full` and `noaudio` both (10, 20484), TR 1.0 s, hemodynamic offset 5.0 s, all finite, no
+  constant rows/columns, mean 0.035 / std 0.23. Full-vs-noaudio spatial r per timestep 0.92–0.99; the
+  no-audio condition lowers A1/belt/AudAssoc/pSTS and raises MT+/LOC (sensible for a silent-ish clip).
+- **Latency** on a cold replica: WhisperX 402 s (image pages in lazily: torch-CUDA init, pyannote VAD
+  and the wav2vec2 aligner each take 1–2 min the first time), feature extraction + encoder 151 s,
+  second condition 1.2 s (features cached). Warm WhisperX was 106 s for a 52 s video in October.
+  Expected warm cost per 30 s clip ≈ 2.5–4 min of L4 ≈ $0.04–0.06, i.e. ≈ $0.08–0.11 per minute of video
+  (+ one cold start ≈ 10 min ≈ $0.14 per session).
+- **Incident**: the first smoke request was killed mid-WhisperX ("Term signal received") because
+  `update-autoscaling` on an ACTIVE deployment restarts the replica. Rule: change autoscaling only while
+  the deployment is idle/scaled to zero. Cost of the incident ≈ 7 L4-minutes.
+- Baseten billed 22 L4-minutes ($0.31) for ablation-v1 up to the smoke test (build + two replicas);
+  reconciled in `results/costs.csv`.
+- **Local parity check not done**: no local GPU; a CPU run needs ~25 GB of weights (fp32 LLaMA-3B,
+  V-JEPA2 ViT-g, w2v-BERT, Whisper large-v3) and WhisperX; the October session only validated
+  `from_pretrained` + the config overrides on CPU. The smoke test above is the validation we rely on.
+- Old deployments `wn4x60d`, `wldo0y2`, `qzr2o0x`, `qvxdokr` (October) are inactive and will be deleted.

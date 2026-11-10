@@ -26,8 +26,8 @@ CLIPS = ROOT / "data" / "clips"
 MANIFEST = CLIPS / "manifest.csv"
 CFG = yaml.safe_load((ROOT / "configs" / "experiment.yaml").read_text())
 
-MANIFEST_FIELDS = ["clip_id", "set", "category", "source_title", "source_url", "license", "attribution",
-                   "start_s", "duration_s", "file", "has_speech", "notes"]
+MANIFEST_FIELDS = ["clip_id", "set", "category", "source_title", "source_url", "download_url", "source_file",
+                   "license", "attribution", "start_s", "duration_s", "file", "has_speech", "notes"]
 
 
 def sh(cmd: list[str], **kw) -> subprocess.CompletedProcess:
@@ -94,16 +94,17 @@ def extract_frames(clip: Path, out_dir: Path, hz: float, long_side: int, quality
 
 def read_manifest(only: str | None = None) -> list[dict]:
     rows = list(csv.DictReader(MANIFEST.open()))
-    return [r for r in rows if only is None or r["set"] == only]
+    if only is None:
+        return [r for r in rows if r["set"] in ("pilot", "main")]
+    return [r for r in rows if r["set"] == only]
 
 
 def build(only: str | None):
     rows = read_manifest(only)
     vlm = CFG["vlm"]
     for r in rows:
-        src = RAW / r["source_url"].split("?")[0].rsplit("/", 1)[-1]
-        src = RAW / (r.get("source_file") or src.name)
-        download(r["source_url"], src)
+        src = ROOT / r["source_file"]
+        download(r["download_url"], src)
         dest = ROOT / r["file"]
         if not dest.exists():
             cut(src, float(r["start_s"]), float(r["duration_s"]), dest)

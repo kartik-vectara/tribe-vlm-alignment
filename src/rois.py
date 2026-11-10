@@ -72,7 +72,12 @@ ROI_IDS = [r[0] for r in ROI_DEFS]
 
 
 def load_parcel_labels() -> np.ndarray:
-    return np.loadtxt(LABEL_FILE, dtype=int)
+    """Parcel id per vertex. The ENIGMA file has 17 right-hemisphere vertices carrying the left id 180
+    (L_p24, at the medial-wall boundary); those are set to 0 (medial wall) here."""
+    lab = np.loadtxt(LABEL_FILE, dtype=int)
+    lab[10242:][(lab[10242:] > 0) & (lab[10242:] <= 180)] = 0
+    lab[:10242][lab[:10242] > 180] = 0
+    return lab
 
 
 def load_parcel_names() -> list[str]:

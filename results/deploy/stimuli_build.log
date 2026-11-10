@@ -1,0 +1,63 @@
+tears_of_steel  30.0s  15 frames  2.7 MB
+high_falls    30.0s  15 frames  5.3 MB
+pasta         30.0s  15 frames  1.5 MB
+alinejad      30.0s  15 frames  0.9 MB
+hickel        30.0s  15 frames  1.7 MB
+elephants_dream  30.0s  15 frames  1.5 MB
+sintel        30.0s  15 frames  0.9 MB
+molly_dance   30.0s  15 frames  3.7 MB
+sattriya_dance  30.0s  15 frames  2.6 MB
+boxing_1947   30.0s  15 frames  1.8 MB
+football_u17  30.0s  15 frames  3.2 MB
+nature_norway  30.0s  15 frames  3.6 MB
+antarctica    30.0s  15 frames  1.7 MB
+france_1895   30.0s  15 frames  2.0 MB
+pancakes      30.0s  15 frames  2.8 MB
+mayonnaise    30.0s  15 frames  3.1 MB
+bbb_credits   30.0s  15 frames  2.1 MB
+offside       30.0s  15 frames  0.8 MB
+kittens       30.0s  15 frames  0.9 MB
+capercaillie  30.0s  15 frames  3.2 MB
+big_buck_bunny  30.0s  15 frames  2.1 MB
+schumann      30.0s  15 frames  1.2 MB
+beethoven     30.0s  15 frames  1.7 MB
+green_spaces  30.0s  15 frames  1.0 MB
+dutch_cities  30.0s  15 frames  3.3 MB
+monorail      30.0s  15 frames  3.5 MB
+earth_timelapse  30.0s  15 frames  3.0 MB
+BUILD_DONE
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+/Users/kartik/workspace/tribe-vlm-alignment/.venv/lib/python3.11/site-packages/faster_whisper/feature_extractor.py:224: RuntimeWarning: divide by zero encountered in matmul
+  mel_spec = self.mel_filters @ magnitudes
+/Users/kartik/workspace/tribe-vlm-alignment/.venv/lib/python3.11/site-packages/faster_whisper/feature_extractor.py:224: RuntimeWarning: overflow encountered in matmul
+  mel_spec = self.mel_filters @ magnitudes
+/Users/kartik/workspace/tribe-vlm-alignment/.venv/lib/python3.11/site-packages/faster_whisper/feature_extractor.py:224: RuntimeWarning: invalid value encountered in matmul
+  mel_spec = self.mel_filters @ magnitudes
+tears_of_steel   en (0.91)  34 words: "Are you ready? Of course you're ready. You're a rock star. How's it looking, Bar"
+high_falls       en (0.50)   0 words: ''
+pasta            en (1.00)  99 words: 'And you just put that into a bowl and reserve that for later. Garlic does not ne'
+alinejad         en (0.99)  73 words: 'outhouse was in the backyard garden. So during the night you had to go as a litt'
+hickel           en (0.98)  54 words: 'Input-output data shows that consumption in rich countries, about half of all th'
+elephants_dream  en (0.85)  28 words: "Well, don't you ever get tired of it? Tired? You know, the machine is like... li"
+sintel           en (0.92)  32 words: "You're lucky your blood's still flowing. Thank you. So, what brings you to the l"
+molly_dance      en (0.50)   0 words: ''
+sattriya_dance   en (0.50)   0 words: ''
+boxing_1947      en (0.50)   0 words: ''
+football_u17     en (0.50)   0 words: ''
+nature_norway    en (0.50)   0 words: ''
+antarctica       en (0.50)   0 words: ''
+france_1895      en (0.50)   0 words: ''
+pancakes         zh (0.91)   6 words: '双风伤害都到了'
+mayonnaise       en (0.50)   0 words: ''
+bbb_credits      en (0.50)   0 words: ''
+offside          en (0.99)  72 words: "the offside rule. It's way too complicated. What is it anyway? Philip draws a fo"
+kittens          en (0.50)   0 words: ''
+capercaillie     es (0.92)   7 words: 'Perfecto. Va a ir junto de Oscar.'
+big_buck_bunny   en (0.50)   0 words: ''
+schumann         en (0.56)   1 words: 'You'
+beethoven        en (0.47)   0 words: ''
+green_spaces     en (0.99)  59 words: 'How do urban green spaces benefit people? Access to nature has a positive impact'
+dutch_cities     en (1.00) 100 words: 'The more people you have in a small area, the more interesting stuff can happen,'
+monorail         en (0.50)   0 words: ''
+earth_timelapse  en (0.50)   0 words: ''
+TRANSCRIBE_DONE

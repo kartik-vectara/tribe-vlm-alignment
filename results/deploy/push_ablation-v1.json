@@ -1,0 +1,36 @@
+{
+  "model": {
+    "created_at": "2026-10-29T18:58:42.051Z",
+    "deployments_count": 5,
+    "development_deployment_id": null,
+    "id": "3mz1k1zw",
+    "instance_type_name": "L4:4x16 - 1 L4 GPU, 24 GiB video memory, 4 vCPU, 16 GiB",
+    "name": "tribev2",
+    "production_deployment_id": "wn4x60d",
+    "team_name": "Vectara"
+  },
+  "deployment": {
+    "active_replica_count": 1,
+    "autoscaling_settings": {
+      "autoscaling_window": 60,
+      "concurrency_target": 1,
+      "max_replica": 1,
+      "min_replica": 0,
+      "scale_down_delay": 900,
+      "target_utilization_percentage": 70
+    },
+    "created_at": "2026-11-09T16:48:16.461Z",
+    "environment": null,
+    "id": "qe7vo11",
+    "instance_type_name": "L4:4x16 - 1 L4 GPU, 24 GiB video memory, 4 vCPU, 16 GiB",
+    "is_development": false,
+    "is_production": false,
+    "labels": {},
+    "model_id": "3mz1k1zw",
+    "name": "ablation-v1",
+    "request_backpressure_settings": {},
+    "status": "ACTIVE"
+  },
+  "predict_url": "https://model-3mz1k1zw.api.baseten.co/deployment/qe7vo11/predict",
+  "logs_url": "https://app.baseten.co/models/3mz1k1zw/logs/qe7vo11"
+}

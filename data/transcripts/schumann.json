@@ -1,0 +1,14 @@
+{
+"model": "faster-whisper/medium",
+"language": "en",
+"language_prob": 0.564,
+"words": [
+{
+"w": "You",
+"s": 0.0,
+"e": 0.22,
+"p": 0.067
+}
+],
+"text": "You"
+}

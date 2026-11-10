@@ -25,7 +25,7 @@ vlm:
   frame_jpeg_quality: 80
   image_detail: low
   window_s: 15                    # one call per 15 s window = 8 frames (7-8 at 0.5 Hz)
-  max_tokens: 1400
+  max_tokens: 2600                # ~127 output tokens per second x 15 s + margin
   temperature: 0.0
   rpm_limit: 12                   # account limit is 15 RPM / 100k TPM
   prompt_variant: direct          # chosen on the pilot: direct | describe_then_rate (see NOTES.md)

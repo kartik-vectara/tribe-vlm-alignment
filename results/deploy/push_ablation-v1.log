@@ -1558,3 +1558,7 @@ Uploaded model (20.5 KiB) in 0s
 [2026-11-09 10:58:46]: (22zj9) TRIBE checkpoint loaded in 5.2s
 [2026-11-09 10:58:47]: (22zj9) `torch_dtype` is deprecated! Use `dtype` instead!
 [2026-11-09 10:58:48]: (22zj9) We will use 90% of the memory on device 0 for storing the model, and 10% for the buffer to avoid OOM. You can set `max_memory` in to a higher value to use more memory (at your own risk).
+[2026-11-09 10:59:17]: (22zj9) Loading checkpoint shards: 100%|██████████| 2/2 [00:29<00:00, 14.76s/it]
+[2026-11-09 10:59:27]: (22zj9) Llama + w2v-bert loaded in 40.8s
+[2026-11-09 10:59:27]: (22zj9) GPU memory allocated after load: 8.8 GiB
+[2026-11-09 10:59:27]: (22zj9) Completed model.load() execution in 190194 ms
