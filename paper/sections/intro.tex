@@ -1,0 +1,43 @@
+\section{Introduction}
+
+Brain encoding models map features of a stimulus to the measured brain response it evokes
+\citep{naselaris2011encoding,huth2016natural}. The most recent generation of such models are
+large multimodal networks trained on many hours of movie-watching fMRI: TRIBE \citep{dascoli2025tribe}
+won the Algonauts~2025 challenge \citep{gifford2025algonauts}, and its successor TRIBE~v2
+\citep{dascoli2026tribev2} is released as a foundation model that predicts the fMRI response of an
+``average'' subject to arbitrary video, audio or text, on the fsaverage5 cortical mesh at one sample
+per second. Such a model can be queried like an experimental subject (an \emph{in-silico brain}), which
+makes it a convenient reference against which to ask questions about other models.
+
+The question we ask is whether a general-purpose vision--language model (VLM), which has never seen
+fMRI data, already contains the information that TRIBE~v2 uses. We take GLM-5.3-Flash
+\citep{zai2026glm53flash,glm5team2026glm5}, served through Baseten's per-token Model APIs, show it
+frames and transcript of short clips, and ask it (i) to rate the activity of 21 cortical regions directly
+from one-line functional descriptions (\emph{zero-shot simulation}), (ii) to annotate the content with
+30 interpretable features and a one-sentence description, which we then map onto TRIBE~v2 outputs with
+ridge regression (\emph{learned simulation}), and (iii) we compare the representational geometry of the
+two models with representational similarity analysis. We ask where on the cortex each kind of
+simulation works: early visual cortex, category-selective visual areas, auditory cortex, the language
+network, or the default-mode network.
+
+\paragraph{Framing caveat.}
+TRIBE~v2's outputs are model predictions, not measured brain activity. Agreement between the VLM and
+TRIBE~v2 therefore says that the two models agree, not that either agrees with a real brain. We use
+TRIBE~v2 as a proxy in-silico brain because it is the strongest publicly available encoding model and
+because, unlike real fMRI, it can be queried on any clip at negligible cost. All conclusions are about
+model-to-model alignment.
+
+\paragraph{Cost as a design constraint.}
+Both models run on Baseten: TRIBE~v2 on a dedicated single-L4 deployment billed per minute, and
+GLM-5.3-Flash per token. The whole study, including a pilot, ablations and all retries, cost
+\$\TribeUSD{} of GPU time and \$\GlmUSD{} of tokens (\cref{sec:repro}); the design choices that bought
+this (short clips, 0.5\,Hz frames, one API call per 10\,s window, cached prompt prefixes, computing both
+TRIBE conditions from one feature extraction) are described in \cref{sec:methods}.
+
+\paragraph{Contributions.}
+(1)~A preregistered, fully scripted protocol for comparing a VLM with an fMRI encoding model, with every
+number in this paper generated from result files. (2)~Zero-shot results: a VLM rating cortical regions
+from functional descriptions correlates with TRIBE~v2 within clips at $r=\EoneMeanR$ on average over
+21 ROIs, with a clear regional pattern. (3)~Learned results: VLM annotations and descriptions predict
+TRIBE~v2 better than low-level features in high-level cortex but fall short of a CLIP image embedding
+overall. (4)~A quantification of how much of TRIBE~v2's signal depends on audio the VLM cannot access.

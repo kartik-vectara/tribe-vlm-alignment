@@ -1,0 +1,240 @@
+"""Generate paper/numbers.tex (\\newcommand macros) and results/tables/*.tex from the result files.
+Every number in the paper comes from here. Run after the analyses."""
+from __future__ import annotations
+
+import csv
+import json
+import re
+import sys
+from pathlib import Path
+
+import numpy as np
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from src.analysis.e1_zero_shot import GROUPS  # noqa: E402
+from src.rois import ROI_DEFS, ROI_IDS  # noqa: E402
+
+T = ROOT / "results" / "tables"
+CFG = yaml.safe_load((ROOT / "configs" / "experiment.yaml").read_text())
+macros: dict[str, str] = {}
+
+
+def mac(name: str, value, fmt="{:.2f}"):
+    name = re.sub(r"[^A-Za-z]", "", name)
+    macros[name] = fmt.format(value) if not isinstance(value, str) else value
+
+
+def read(name):
+    p = T / f"{name}.csv"
+    return list(csv.DictReader(p.open())) if p.exists() else []
+
+
+def jload(name):
+    p = T / f"{name}.json"
+    return json.loads(p.read_text()) if p.exists() else {}
+
+
+def tex_escape(s: str) -> str:
+    return s.replace("_", "\\_").replace("&", "\\&").replace("%", "\\%")
+
+
+def fmt_ci(v, lo, hi, d=2):
+    return f"{float(v):.{d}f} [{float(lo):.{d}f}, {float(hi):.{d}f}]"
+
+
+def main():
+    # ---------------- costs
+    costs = list(csv.DictReader((ROOT / "results" / "costs.csv").open()))
+    tribe_usd = sum(float(r["usd"]) for r in costs if r["service"] == "tribe_l4")
+    tribe_min = sum(float(r["quantity"]) for r in costs if r["service"] == "tribe_l4")
+    glm_usd = sum(float(r["usd"]) for r in costs if r["service"] == "glm")
+    usage = list(csv.DictReader((ROOT / "results" / "vlm" / "usage.csv").open()))
+    n_calls = len(usage); n_ok_first = sum(1 for u in usage if u["ok"] == "1" and u["attempt"] == "1")
+    tok_in = sum(int(u["prompt_tokens"]) - int(u["cached_tokens"]) for u in usage)
+    tok_cached = sum(int(u["cached_tokens"]) for u in usage); tok_out = sum(int(u["completion_tokens"]) for u in usage)
+    tok_reason = sum(int(u["reasoning_tokens"] or 0) for u in usage)
+    n_clips_main = len(jload("e1_clips_used")) if jload("e1_clips_used") else 24
+    video_min = (n_clips_main + 3) * CFG["clips"]["duration_s"] / 60
+    mac("TribeUSD", tribe_usd); mac("TribeMinutes", tribe_min, "{:.0f}"); mac("GlmUSD", glm_usd, "{:.3f}")
+    mac("GlmCalls", n_calls, "{:d}"); mac("GlmFirstTryOK", n_ok_first, "{:d}")
+    mac("GlmTokIn", tok_in / 1e3, "{:.0f}"); mac("GlmTokCached", tok_cached / 1e3, "{:.0f}"); mac("GlmTokOut", tok_out / 1e3, "{:.0f}")
+    mac("GlmTokReason", tok_reason, "{:d}")
+    mac("VideoMinutes", video_min, "{:.1f}")
+    tribe_predict = [r for r in costs if r["item"].startswith("predict:") and not r["item"].endswith("smoke")]
+    if tribe_predict:
+        per_clip = np.mean([float(r["quantity"]) for r in tribe_predict])
+        mac("TribeMinPerClip", per_clip); mac("TribeUSDPerVideoMin", per_clip * 0.85 / 60 / (CFG["clips"]["duration_s"] / 60))
+    mac("GlmUSDPerVideoMin", glm_usd / max(video_min, 1e-9), "{:.4f}")
+    mac("NClipsMain", n_clips_main, "{:d}")
+
+    # ---------------- E1
+    ch = jload("e1_pilot_choice")
+    if ch:
+        mac("PilotVariant", ch["variant"].replace("_", "-")); mac("PilotLag", ch["lag_s"], "{:d}"); mac("PilotHRF", "HRF-convolved" if ch["hrf"] else "unconvolved"); mac("PilotMeanR", ch["mean_r"])
+    pv = read("e1_pilot_variant")
+    for r in pv:
+        mac(f"PilotR{r['variant']}", float(r["mean_r"]))
+    e1 = read("e1_roi")
+    if e1:
+        rs = {r["roi"]: r for r in e1}
+        for roi, r in rs.items():
+            mac(f"EoneR{roi}", float(r["r_pearson"])); mac(f"EoneCI{roi}", fmt_ci(r["r_pearson"], r["ci_lo"], r["ci_hi"]))
+        mac("EoneMeanR", np.tanh(np.mean([np.arctanh(float(r["r_pearson"])) for r in e1])))
+        mac("EoneNSig", sum(int(r["sig_fdr"]) for r in e1), "{:d}")
+        best = max(e1, key=lambda r: float(r["r_pearson"])); worst = min(e1, key=lambda r: float(r["r_pearson"]))
+        mac("EoneBestROI", tex_escape(best["roi"])); mac("EoneBestR", float(best["r_pearson"]))
+        mac("EoneWorstROI", tex_escape(worst["roi"])); mac("EoneWorstR", float(worst["r_pearson"]))
+        mac("EoneNullNinetyFive", np.mean([float(r["null_95"]) for r in e1]))
+    gc = jload("e1_group_contrasts")
+    for k, v in gc.items():
+        if "diff" in v:
+            mac(f"Eone{k}", fmt_ci(v["diff"], v["ci_lo"], v["ci_hi"]))
+        else:
+            mac(f"Eone{k}", fmt_ci(v["r"], v["ci_lo"], v["ci_hi"]))
+    sp = jload("e1_spatial")
+    if sp:
+        mac("EoneSpatial", fmt_ci(sp["r"], sp["ci_lo"], sp["ci_hi"]))
+    h4 = read("e1_h4_condition")
+    if h4:
+        aud = [r for r in h4 if r["roi"] in GROUPS["auditory"]]
+        mac("HfourAudDz", np.mean([float(r["dz_noaudio_minus_full"]) for r in aud]))
+        mac("HfourAllDz", np.mean([float(r["dz_noaudio_minus_full"]) for r in h4]))
+        mac("HfourNPos", sum(float(r["ci_lo"]) > 0 for r in h4), "{:d}")
+        for r in aud:
+            mac(f"Hfour{r['roi']}", fmt_ci(r["dz_noaudio_minus_full"], r["ci_lo"], r["ci_hi"]))
+        mac("HfourMeanRFullAll", np.tanh(np.mean([np.arctanh(float(r["r_full"])) for r in h4])))
+    h2 = read("e1_h2_transcript")
+    if h2:
+        lang = [r for r in h2 if r["roi"] in GROUPS["language_sts"]]
+        mac("HtwoLangDz", np.mean([float(r["dz_with_minus_without"]) for r in lang]))
+        mac("HtwoLangWith", np.tanh(np.mean([np.arctanh(float(r["r_with_transcript"])) for r in lang])))
+        mac("HtwoLangWithout", np.tanh(np.mean([np.arctanh(float(r["r_without"])) for r in lang])))
+        mac("HtwoN", lang[0]["n_clips"], "{}")
+        for r in lang:
+            mac(f"Htwo{r['roi']}", fmt_ci(r["dz_with_minus_without"], r["ci_lo"], r["ci_hi"]))
+    sc = read("e1_selfconsistency")
+    if sc:
+        mac("SelfConsistencyR", np.mean([float(r["mean_r_between_samples"]) for r in sc])); mac("SelfConsistencyN", len(sc), "{:d}")
+    ac = read("e1_across_clip")
+    if ac:
+        mac("AcrossClipMeanR", np.mean([float(r["r_across_clips"]) for r in ac]))
+        for r in ac:
+            mac(f"Across{r['roi']}", float(r["r_across_clips"]))
+    bw = jload("e1_best_worst")
+    if bw:
+        mac("BestClips", ", ".join(tex_escape(c) for c, _ in bw["best_clips"])); mac("WorstClips", ", ".join(tex_escape(c) for c, _ in bw["worst_clips"]))
+        mac("BestClipR", bw["best_clips"][0][1]); mac("WorstClipR", bw["worst_clips"][0][1])
+
+    # ---------------- E2
+    e2 = read("e2_summary")
+    for r in e2:
+        key = r["feature_set"].replace("+", "plus").replace("_", "")
+        mac(f"EtwoROI{key}", float(r["mean_roi_r"])); mac(f"EtwoVtx{key}", float(r["mean_vertex_r"])); mac(f"EtwoNfeat{key}", int(r["n_features"]), "{:d}")
+    h3 = jload("e2_h3_contrasts")
+    for k, v in h3.items():
+        mac(f"Hthree{k}", fmt_ci(v["dz"], v["ci_lo"], v["ci_hi"]))
+    fir = read("e2_fir")
+    for r in fir:
+        mac(f"FIR{r['feature_set']}", float(r["mean_roi_r"]))
+    e2roi = read("e2_roi")
+    if e2roi:
+        for s in ("vlm_ann", "low_level", "clip_emb"):
+            sub = {r["roi"]: float(r["cv_r"]) for r in e2roi if r["feature_set"] == s}
+            key = s.replace("_", "")
+            for roi in ("V1", "FFA", "PPA", "A1", "IFG_lang", "PCC_Prec"):
+                mac(f"Etwo{key}{roi}", sub[roi])
+
+    # ---------------- E3
+    e3 = read("e3_rsa")
+    for r in e3:
+        mac(f"Ethree{r['model_rdm']}", float(r["spearman_rho"])); mac(f"EthreeP{r['model_rdm']}", float(r["p_perm"]), "{:.3f}")
+        mac(f"EthreeNull{r['model_rdm']}", float(r["null_95"]))
+    if e3:
+        mac("EthreeNWindows", e3[0]["n_windows"], "{}")
+    e3r = read("e3_roi_rsa")
+    if e3r:
+        for name in ("vlm_desc", "vlm_ann"):
+            sub = [r for r in e3r if r["model_rdm"] == name]
+            mac(f"EthreeROINsig{name}", sum(int(r.get("sig_fdr", 0)) for r in sub), "{:d}")
+            b = max(sub, key=lambda r: float(r["spearman_rho"])); mac(f"EthreeROIBest{name}", tex_escape(b["roi"])); mac(f"EthreeROIBestRho{name}", float(b["spearman_rho"]))
+
+    # ---------------- E4
+    e4 = read("e4_localizer")
+    if e4:
+        for c, target in (("faces", "FFA"), ("scenes", "PPA"), ("bodies", "LOC"), ("text", "VWFA")):
+            for src in ("tribe", "vlm"):
+                r = next(x for x in e4 if x["contrast"] == c and x["source"] == src and x["roi"] == target)
+                mac(f"Efour{c}{src}", fmt_ci(r["diff_z"], r["ci_lo"], r["ci_hi"])); mac(f"Efour{c}{src}Rank", r["target_rank"], "{}")
+
+    # ---------------- prompts for the appendix
+    from src import prompts
+    (T / "prompt_direct.txt").write_text(prompts.SYSTEM_DIRECT + "\n\n[user turn example]\n" + prompts.window_user_text(0, 10, [1, 3, 5, 7, 9], [{"w": "hello", "s": 1.2}], [1, 3, 5, 7, 9]))
+    (T / "prompt_dtr_diff.txt").write_text(prompts.SYSTEM_DESCRIBE_THEN_RATE[prompts.SYSTEM_DESCRIBE_THEN_RATE.index("Work describe"):])
+    (T / "schema.json").write_text(json.dumps(prompts.schema(5), indent=1))
+
+    # ---------------- write macros
+    out = ["% auto-generated by src/numbers.py -- do not edit"]
+    for k, v in macros.items():
+        out.append(f"\\newcommand{{\\{k}}}{{{v}}}")
+    (ROOT / "paper" / "numbers.tex").write_text("\n".join(out) + "\n")
+    print(f"{len(macros)} macros written")
+
+    # ---------------- LaTeX tables
+    if e1:
+        lines = ["\\begin{tabular}{llrrrrr}", "\\toprule", "ROI & group & $r$ (no-audio) & 95\\% CI & $\\rho$ & $r$ (trimodal) & $p_\\mathrm{FDR}$ \\\\", "\\midrule"]
+        full = {r["roi"]: r for r in read("e1_roi_full")}
+        for r in e1:
+            g = next((g for g, m in GROUPS.items() if r["roi"] in m), "other").replace("_", " ")
+            star = "$^*$" if int(r["sig_fdr"]) else ""
+            lines.append(f"{tex_escape(r['roi'])} & {g} & {float(r['r_pearson']):.2f}{star} & [{float(r['ci_lo']):.2f}, {float(r['ci_hi']):.2f}] & {float(r['r_spearman']):.2f} & {float(full[r['roi']]['r_pearson']):.2f} & {float(r['p_fdr']):.3f} \\\\")
+        lines += ["\\bottomrule", "\\end{tabular}"]
+        (T / "e1_roi.tex").write_text("\n".join(lines) + "\n")
+    if e2:
+        lines = ["\\begin{tabular}{lrrrr}", "\\toprule", "feature set & $d$ & mean ROI $r$ & mean vertex $r$ & frac.\\ vertices $r>0.1$ \\\\", "\\midrule"]
+        for r in e2:
+            lines.append(f"{tex_escape(r['feature_set'])} & {r['n_features']} & {float(r['mean_roi_r']):.3f} & {float(r['mean_vertex_r']):.3f} & {float(r['frac_vertices_r_gt_0.1']):.2f} \\\\")
+        lines += ["\\bottomrule", "\\end{tabular}"]
+        (T / "e2_summary.tex").write_text("\n".join(lines) + "\n")
+    if e3:
+        lines = ["\\begin{tabular}{lrrr}", "\\toprule", "model RDM & Spearman $\\rho$ & null 95th pct & $p$ \\\\", "\\midrule"]
+        for r in e3:
+            lines.append(f"{tex_escape(r['model_rdm'])} & {float(r['spearman_rho']):.3f} & {float(r['null_95']):.3f} & {float(r['p_perm']):.3f} \\\\")
+        lines += ["\\bottomrule", "\\end{tabular}"]
+        (T / "e3_rsa.tex").write_text("\n".join(lines) + "\n")
+    if e4:
+        lines = ["\\begin{tabular}{llrrr}", "\\toprule", "contrast & target ROI & TRIBE v2 $\\Delta z$ [CI] (rank) & VLM ratings $\\Delta z$ [CI] (rank) \\\\", "\\midrule"]
+        for c, target in (("faces", "FFA"), ("scenes", "PPA"), ("bodies", "LOC"), ("text", "VWFA")):
+            rt = next(x for x in e4 if x["contrast"] == c and x["source"] == "tribe" and x["roi"] == target)
+            rv = next(x for x in e4 if x["contrast"] == c and x["source"] == "vlm" and x["roi"] == target)
+            lines.append(f"{c} & {tex_escape(target)} & {fmt_ci(rt['diff_z'], rt['ci_lo'], rt['ci_hi'])} ({rt['target_rank']}) & {fmt_ci(rv['diff_z'], rv['ci_lo'], rv['ci_hi'])} ({rv['target_rank']}) \\\\")
+        lines += ["\\bottomrule", "\\end{tabular}"]
+        (T / "e4_localizer.tex").write_text("\n".join(lines) + "\n")
+    # ROI definition table
+    lines = ["\\begin{tabular}{llp{5.5cm}r}", "\\toprule", "ROI & hemi & HCP-MMP1 parcels & vertices \\\\", "\\midrule"]
+    sizes = json.loads((T / "roi_sizes.json").read_text())
+    for roi, hemi, parcels, _ in ROI_DEFS:
+        lines.append(f"{tex_escape(roi)} & {hemi} & {tex_escape(', '.join(parcels))} & {sizes[roi]} \\\\")
+    lines += ["\\bottomrule", "\\end{tabular}"]
+    (T / "roi_definitions.tex").write_text("\n".join(lines) + "\n")
+    # clip table
+    man = list(csv.DictReader((ROOT / "data" / "clips" / "manifest.csv").open()))
+    lines = ["\\begin{tabular}{llllp{4.2cm}}", "\\toprule", "clip & set & category & licence & source / attribution \\\\", "\\midrule"]
+    for r in man:
+        if r["set"] in ("pilot", "main"):
+            lines.append(f"{tex_escape(r['clip_id'])} & {r['set']} & {tex_escape(r['category'])} & {tex_escape(r['license'])} & {tex_escape(r['source_title'])}; {tex_escape(r['attribution'])} \\\\")
+    lines += ["\\bottomrule", "\\end{tabular}"]
+    (T / "clips.tex").write_text("\n".join(lines) + "\n")
+    # cost table
+    lines = ["\\begin{tabular}{lrrr}", "\\toprule", "item & quantity & rate & USD \\\\", "\\midrule",
+             f"TRIBE v2, Baseten L4 (build, cold starts, inference) & {tribe_min:.0f} min & \\$0.85/h & {tribe_usd:.2f} \\\\",
+             f"GLM-5.3-Flash input tokens (uncached) & {tok_in/1e3:.0f}k & \\$0.15/M & {tok_in*0.15e-6:.3f} \\\\",
+             f"GLM-5.3-Flash cached input tokens & {tok_cached/1e3:.0f}k & \\$0.03/M & {tok_cached*0.03e-6:.3f} \\\\",
+             f"GLM-5.3-Flash output tokens (incl.\\ {tok_reason} reasoning) & {tok_out/1e3:.0f}k & \\$0.50/M & {tok_out*0.5e-6:.3f} \\\\",
+             "\\midrule", f"total & & & {tribe_usd + glm_usd:.2f} \\\\", "\\bottomrule", "\\end{tabular}"]
+    (T / "costs.tex").write_text("\n".join(lines) + "\n")
+
+
+if __name__ == "__main__":
+    main()

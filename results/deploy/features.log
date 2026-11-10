@@ -1,0 +1,31 @@
+W1110 09:18:02.856000 91613 .venv/lib/python3.11/site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 48399.43it/s]
+tears_of_steel {'low_level': (30, 5), 'clip_emb': (30, 512), 'vlm_roi': (30, 21), 'vlm_ann': (30, 30), 'vlm_desc': (30, 384)}
+high_falls {'low_level': (30, 5), 'clip_emb': (30, 512), 'vlm_roi': (30, 21), 'vlm_ann': (30, 30), 'vlm_desc': (30, 384)}
+pasta {'low_level': (30, 5), 'clip_emb': (30, 512), 'vlm_roi': (30, 21), 'vlm_ann': (30, 30), 'vlm_desc': (30, 384)}
+alinejad {'low_level': (30, 5), 'clip_emb': (30, 512)}
+hickel {'low_level': (30, 5), 'clip_emb': (30, 512)}
+elephants_dream {'low_level': (30, 5), 'clip_emb': (30, 512)}
+sintel {'low_level': (30, 5), 'clip_emb': (30, 512)}
+molly_dance {'low_level': (30, 5), 'clip_emb': (30, 512)}
+sattriya_dance {'low_level': (30, 5), 'clip_emb': (30, 512)}
+boxing_1947 {'low_level': (30, 5), 'clip_emb': (30, 512)}
+football_u17 {'low_level': (30, 5), 'clip_emb': (30, 512)}
+nature_norway {'low_level': (30, 5), 'clip_emb': (30, 512)}
+antarctica {'low_level': (30, 5), 'clip_emb': (30, 512)}
+france_1895 {'low_level': (30, 5), 'clip_emb': (30, 512)}
+pancakes {'low_level': (30, 5), 'clip_emb': (30, 512)}
+mayonnaise {'low_level': (30, 5), 'clip_emb': (30, 512)}
+bbb_credits {'low_level': (30, 5), 'clip_emb': (30, 512)}
+offside {'low_level': (30, 5), 'clip_emb': (30, 512)}
+kittens {'low_level': (30, 5), 'clip_emb': (30, 512)}
+capercaillie {'low_level': (30, 5), 'clip_emb': (30, 512)}
+big_buck_bunny {'low_level': (30, 5), 'clip_emb': (30, 512)}
+schumann {'low_level': (30, 5), 'clip_emb': (30, 512)}
+beethoven {'low_level': (30, 5), 'clip_emb': (30, 512)}
+green_spaces {'low_level': (30, 5), 'clip_emb': (30, 512)}
+dutch_cities {'low_level': (30, 5), 'clip_emb': (30, 512)}
+monorail {'low_level': (30, 5), 'clip_emb': (30, 512)}
+earth_timelapse {'low_level': (30, 5), 'clip_emb': (30, 512)}
+exit 0

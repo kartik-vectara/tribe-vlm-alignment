@@ -1,0 +1,45 @@
+\section{Limitations}
+\label{sec:limitations}
+
+\paragraph{A proxy, not a brain.} Everything here is model-to-model. TRIBE~v2 is itself an
+approximation of a group-average response (reported prediction accuracies in the original work are far
+from the noise ceiling in many regions), so VLM--TRIBE agreement bounds neither the VLM's nor TRIBE's
+agreement with a real brain. In particular, regions that TRIBE~v2 predicts poorly from the stimulus
+(e.g.\ default-mode cortex) may show low agreement for reasons that have nothing to do with the VLM.
+
+\paragraph{Average-subject predictions.} TRIBE~v2's \texttt{average\_subjects} output averages subject
+layers; individual variability, which dominates many high-level regions, is absent from the target by
+construction.
+
+\paragraph{Small stimulus set.} \NClipsMain{} clips of 30\,s is enough for leave-clip-out
+cross-validation but gives wide confidence intervals, and the stratification over ten content
+categories means each category is represented by 1--4 clips. Clip-level effects (which clips drive an
+ROI) rest on \NClipsMain{} points per ROI.
+
+\paragraph{The VLM cannot hear.} The VLM receives frames and a transcript; it never receives music,
+voices, prosody or sound effects. The no-audio TRIBE condition is the fairest comparison, but it is
+also a counterfactual stimulus the brain never experiences, and the trimodal condition shows how much
+of the target the VLM is structurally unable to recover (H4).
+
+\paragraph{Temporal resolution.} Frames at 0.5\,Hz and ratings at frame times, interpolated to 1\,Hz,
+cannot capture sub-second events (cuts, flashes); the low-level baseline, computed at 1\,Hz from the
+video, has an advantage there.
+
+\paragraph{Prompt sensitivity.} Only two prompt variants were compared, on three pilot clips. ROI
+descriptions are one line each and encode textbook functional assignments; a different wording would
+give different ratings. The self-consistency estimate (five clips, two samples at $T=0.7$) is a
+reliability bound for one prompt, not a measure of prompt sensitivity.
+
+\paragraph{Anatomical ROIs.} ``FFA'', ``PPA'', ``VWFA'' etc.\ are unions of HCP-MMP1 parcels, not
+subject-specific functional localizers; they are approximations of the classic regions and are listed
+exactly in \cref{tab:rois}.
+
+\paragraph{Licensing and scope.} TRIBE~v2 is CC~BY-NC~4.0; this work is non-commercial research.
+Stimuli are limited to openly licensed footage, which over-represents amateur video, open-source
+animation and early film relative to the commercial movies that fMRI movie datasets typically use.
+
+\paragraph{Engineering caveats.} GLM-5.3-Flash could not reliably emit fixed-length arrays, so the
+keyed-object format and 0.5\,Hz rating cadence were adopted after the pilot (documented in
+\texttt{NOTES.md}); a small number of reasoning tokens leak despite reasoning being disabled; and one
+WhisperX run on a cold GPU replica takes several minutes, which dominates TRIBE~v2's cost for short
+clips.

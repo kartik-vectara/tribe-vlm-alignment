@@ -26,8 +26,9 @@ analyze:
 	$(PY) src/analysis/e2_mapping.py
 	$(PY) src/analysis/e3_rsa.py
 	$(PY) src/analysis/e4_localizer.py
+	$(PY) src/analysis/transcript_compare.py
 	$(PY) src/figures.py
-	$(PY) src/numbers.py
+	$(PY) src/paper_numbers.py
 
 paper:
 	cd paper && tectonic -X compile main.tex
