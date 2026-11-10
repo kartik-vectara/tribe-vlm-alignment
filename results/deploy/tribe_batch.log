@@ -1,1 +1,5 @@
 Tue Nov 10 09:02:49 PST 2026
+tears_of_steel: {'full': (30, 20484), 'noaudio': (30, 20484)} words=45 server={'events_s': 625.8, 'predict_s': {'full': 201.7, 'noaudio': 1.7}, 'total_s': 829.2} client=1149.4s
+high_falls: {'full': (30, 20484), 'noaudio': (30, 20484)} words=11 server={'events_s': 73.0, 'predict_s': {'full': 182.6, 'noaudio': 1.8}, 'total_s': 257.4} client=260.3s
+pasta: {'full': (30, 20484), 'noaudio': (30, 20484)} words=93 server={'events_s': 72.8, 'predict_s': {'full': 178.9, 'noaudio': 1.9}, 'total_s': 253.7} client=255.1s
+PILOT_DONE

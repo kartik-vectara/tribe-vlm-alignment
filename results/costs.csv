@@ -84,3 +84,6 @@ timestamp_utc,service,item,quantity,unit,rate_usd_per_unit,usd,note
 2026-11-10T17:10:51+00:00,glm,input_tokens,1052,token,1.5e-07,0.000158,pasta__describe_then_rate:20-30
 2026-11-10T17:10:51+00:00,glm,cached_input_tokens,1280,token,3e-08,0.000038,pasta__describe_then_rate:20-30
 2026-11-10T17:10:51+00:00,glm,output_tokens,1973,token,5e-07,0.000986,pasta__describe_then_rate:20-30
+2026-11-10T17:21:59+00:00,tribe_l4,predict:tears_of_steel,19.1567,minute,0.0142,0.271386,"conditions=full,noaudio server_total_s=829.2"
+2026-11-10T17:26:19+00:00,tribe_l4,predict:high_falls,4.33833,minute,0.0142,0.061460,"conditions=full,noaudio server_total_s=257.4"
+2026-11-10T17:30:34+00:00,tribe_l4,predict:pasta,4.25167,minute,0.0142,0.060232,"conditions=full,noaudio server_total_s=253.7"

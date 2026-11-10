@@ -132,3 +132,21 @@ deployments are INACTIVE / 0 replicas and will be deleted once the new one is va
 - **Cost.** ≈ 2,100 prompt (of which 1,280 cached) + ≈ 1,980 output tokens ≈ $0.0012 per call;
   main run (24 clips × 3 + 5 no-transcript × 3 + 5 × 2 self-consistency × 3 = 117 calls) ≈ $0.13.
   Pilot incl. the failed-format attempts ≈ $0.03.
+
+## 6. Pilot-based choices (E1, 3 pilot clips, 2026-11-10) — made before any main-set analysis
+
+- Compared on the no-audio TRIBE condition, mean within-clip Pearson r over 21 ROIs x 3 clips:
+  describe-then-rate 0.405 (HRF-convolved, lag 0) vs direct 0.349 (HRF-convolved, lag +1 s).
+  **Main run uses describe-then-rate, HRF-convolved ratings, lag 0.** (Table `results/tables/e1_pilot_lag.csv`.)
+- HRF convolution helps a lot for both variants (direct: 0.14 -> 0.35) even though TRIBE already removes
+  the hemodynamic lag: TRIBE's output is temporally smooth, and the convolution smooths the step-like
+  ratings; the lag curve peaks at 0 to +1 s, consistent with TRIBE's 5 s offset having been applied.
+  Without HRF the describe-then-rate curve keeps rising to +6 s (the smoothing/lag confound), another
+  reason to fix the HRF variant.
+- Category-selective-ROI mean r on the pilot was low for both variants (~0.10); this is the quantity
+  H1 is about and it is left to the main set.
+- TRIBE warm timing per 30 s clip: ~73 s events (WhisperX + audio extraction), ~180 s feature
+  extraction + encoder, ~2 s for the second (no-audio) condition; ~255 s client wall-clock -> 24 main
+  clips ≈ 100 L4-minutes ≈ $1.45. First clip on the cold replica: 1,149 s.
+- TRIBE's WhisperX produced 11 "words" for the waterfall clip (high_falls) where local Whisper found none
+  (hallucination on noise); see the transcript comparison in the appendix.

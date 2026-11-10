@@ -28,7 +28,7 @@ vlm:
   max_tokens: 2600                # keyed JSON: ~340 output tokens per rated second x 5 per window + margin
   temperature: 0.0
   rpm_limit: 12                   # account limit is 15 RPM / 100k TPM
-  prompt_variant: direct          # chosen on the pilot: direct | describe_then_rate (see NOTES.md)
+  prompt_variant: describe_then_rate   # chosen on the pilot (mean r 0.41 vs 0.35 for direct; see NOTES.md)
   self_consistency: {k: 2, temperature: 0.7, clips: 5}
   transcript_ablation_clips: 5
   rating_scale_max: 9             # integer 0-9
