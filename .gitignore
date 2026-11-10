@@ -3,13 +3,9 @@
 __pycache__/
 *.pyc
 data/raw/
-data/clips/*.mp4
 data/clips/*.wav
 data/clips/frames/
 .cache/
-results/vlm/cache/
-results/tribe/*.npz
-!results/tribe/smoke.npz
 paper/main.pdf
 paper/*.aux
 paper/*.log
@@ -21,3 +17,6 @@ paper/*.fdb_latexmk
 paper/*.synctex.gz
 *.egg-info/
 .pytest_cache/
+data/clips/frames_1hz/
+results/figures/pages/
+results/features/

@@ -104,14 +104,15 @@ def build(only: str | None):
     vlm = CFG["vlm"]
     for r in rows:
         src = ROOT / r["source_file"]
-        download(r["download_url"], src)
         dest = ROOT / r["file"]
-        if not dest.exists():
+        if not dest.exists():                       # the cut clips are committed; sources are only needed to re-cut
+            download(r["download_url"], src)
             cut(src, float(r["start_s"]), float(r["duration_s"]), dest)
         info = ffprobe(dest)
         d = float(info["format"]["duration"])
         assert abs(d - float(r["duration_s"])) < 0.6, f"{r['clip_id']}: duration {d}"
-        extract_wav(dest)
+        if not dest.with_suffix(".wav").exists():
+            extract_wav(dest)
         frames = extract_frames(dest, CLIPS / "frames" / r["clip_id"], vlm["frame_hz"], vlm["frame_long_side"])
         print(f"{r['clip_id']:<12} {d:5.1f}s  {len(frames)} frames  {dest.stat().st_size/1e6:.1f} MB")
 
