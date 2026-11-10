@@ -46,8 +46,8 @@ WhisperX~3.8.6 in an isolated \texttt{uv} tool environment at build time (its to
 TRIBE's), and mounts five weight sets through Baseten's weight cache: \texttt{facebook/tribev2},
 \texttt{unsloth/Llama-3.2-3B} (an ungated byte-identical mirror of the gated Meta repository),
 \texttt{facebook/vjepa2-vitg-fpc64-256}, \texttt{facebook/w2v-bert-2.0} and
-\texttt{Systran/faster-whisper-large-v3}. Resources: one L4, \texttt{predict\_concurrency 1},
-scale-to-zero with a 120\,s delay. The \texttt{noaudio} condition wraps the encoder's \texttt{forward}
+\texttt{Systran/faster-whisper-large-v3}. Resources: one L4, one request at a time
+(\texttt{predict\_concurrency} = 1), scale-to-zero with a 120\,s delay. The \texttt{noaudio} condition wraps the encoder's \texttt{forward}
 to pop the audio features from the batch, which \texttt{FmriEncoderModel.aggregate\_features} replaces
 with zeros. Cold start: image pull and model load 2--4 minutes, then the first WhisperX call pages the
 image in lazily (about 7 minutes); warm clips take \TribeMinPerClip{} minutes each. The smoke test
