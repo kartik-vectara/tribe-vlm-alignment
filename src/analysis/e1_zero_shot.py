@@ -198,6 +198,10 @@ def main():
         "per_clip_mean_r": dict(zip(clips, map(float, clip_means))),
     })
     np.save(C.TABLES / "e1_r_per_clip_noaudio.npy", rp_na); np.save(C.TABLES / "e1_r_per_clip_full.npy", rp_full)
+    # constant (flat) VLM rating time courses give undefined r; report how many clip x ROI pairs that is
+    n_flat = sum(int((C.vlm_roi(c, variant).std(0) == 0).sum()) for c in clips)
+    C.save_json("e1_flat_ratings", {"n_pairs": len(clips) * len(ROI_IDS), "n_flat": n_flat, "frac_flat": n_flat / (len(clips) * len(ROI_IDS)),
+                                     "per_clip": {c: int((C.vlm_roi(c, variant).std(0) == 0).sum()) for c in clips}})
     print("E1 done:", {ROI_IDS[k]: round(roi_means[k], 3) for k in order_r[::-1][:6]})
 
 

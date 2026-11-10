@@ -87,6 +87,9 @@ def main():
         mac("EoneBestROI", tex_escape(best["roi"])); mac("EoneBestR", float(best["r_pearson"]))
         mac("EoneWorstROI", tex_escape(worst["roi"])); mac("EoneWorstR", float(worst["r_pearson"]))
         mac("EoneNullNinetyFive", np.mean([float(r["null_95"]) for r in e1]))
+    fl = jload("e1_flat_ratings")
+    if fl:
+        mac("EoneFlatFrac", 100 * fl["frac_flat"], "{:.0f}"); mac("EoneFlatN", fl["n_flat"], "{:d}"); mac("EoneFlatPairs", fl["n_pairs"], "{:d}")
     gc = jload("e1_group_contrasts")
     for k, v in gc.items():
         if "diff" in v:

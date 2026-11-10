@@ -150,3 +150,21 @@ deployments are INACTIVE / 0 replicas and will be deleted once the new one is va
   clips ≈ 100 L4-minutes ≈ $1.45. First clip on the cold replica: 1,149 s.
 - TRIBE's WhisperX produced 11 "words" for the waterfall clip (high_falls) where local Whisper found none
   (hallucination on noise); see the transcript comparison in the appendix.
+
+## 7. VLM main run (2026-11-10, describe-then-rate, HRF, lag 0)
+
+- 24 main clips x 3 windows + 5 no-transcript clips (offside, dutch_cities, alinejad, green_spaces,
+  hickel = most local-transcript words) x 3 + 5 self-consistency clips (seeded random: antarctica,
+  beethoven, hickel, kittens, sattriya_dance) x 2 samples x 3 = 117 calls, all valid on the first
+  attempt, 0 missing keys, 0 timestamp mismatches. Whole GLM spend to date $0.17 (142 calls incl. pilot
+  and the failed-format attempts; 5 failed attempts in total; 3,575 reasoning tokens leaked, 1,800 of
+  them in one retry of the abandoned digit-string format).
+- The VLM gives flat (constant) ratings for many ROI x clip pairs on static content (e.g. 15/21 ROIs
+  constant for the string trio, 11/21 for the monorail ride). Within-clip r is undefined there; those
+  pairs are excluded from the Fisher mean and their number is reported (`e1_flat_ratings.json`).
+- Self-consistency (T = 0.7, two samples): mean between-sample r over non-flat ROIs 0.32 (antarctica),
+  -0.12 (beethoven), 0.76 (hickel), 0.42 (kittens), 0.51 (sattriya) -> the VLM's own reliability is
+  modest on static clips; this bounds what E1 can reach.
+- Transcript ablation: withholding the transcript collapses the IFG rating when the speaker is not on
+  screen (offside 5.1 -> 0.7, dutch_cities 4.3 -> 1.4) but not when a talking person is visible
+  (alinejad 4.6 -> 4.8, hickel 3.7 -> 3.8): the VLM infers speech from lip/scene cues.

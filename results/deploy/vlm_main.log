@@ -5,3 +5,134 @@ Tue Nov 10 09:31:09 PST 2026
 [vlm] WARNING reasoning_tokens=12 on elephants_dream__describe_then_rate:0-10
 [vlm] WARNING reasoning_tokens=12 on elephants_dream__describe_then_rate:10-20
 [vlm] WARNING reasoning_tokens=22 on elephants_dream__describe_then_rate:20-30
+[vlm] WARNING reasoning_tokens=13 on sintel__describe_then_rate:0-10
+[vlm] WARNING reasoning_tokens=28 on sintel__describe_then_rate:10-20
+[vlm] WARNING reasoning_tokens=33 on sintel__describe_then_rate:20-30
+[vlm] WARNING reasoning_tokens=12 on molly_dance__describe_then_rate:0-10
+[vlm] WARNING reasoning_tokens=19 on molly_dance__describe_then_rate:10-20
+[vlm] WARNING reasoning_tokens=21 on molly_dance__describe_then_rate:20-30
+[vlm] WARNING reasoning_tokens=13 on sattriya_dance__describe_then_rate:0-10
+[vlm] WARNING reasoning_tokens=15 on sattriya_dance__describe_then_rate:10-20
+[vlm] WARNING reasoning_tokens=15 on sattriya_dance__describe_then_rate:20-30
+[vlm] WARNING reasoning_tokens=11 on boxing_1947__describe_then_rate:0-10
+[vlm] WARNING reasoning_tokens=21 on boxing_1947__describe_then_rate:10-20
+[vlm] WARNING reasoning_tokens=22 on boxing_1947__describe_then_rate:20-30
+[vlm] WARNING reasoning_tokens=16 on football_u17__describe_then_rate:0-10
+[vlm] WARNING reasoning_tokens=12 on football_u17__describe_then_rate:10-20
+[vlm] WARNING reasoning_tokens=13 on football_u17__describe_then_rate:20-30
+[vlm] WARNING reasoning_tokens=15 on nature_norway__describe_then_rate:0-10
+[vlm] WARNING reasoning_tokens=17 on nature_norway__describe_then_rate:10-20
+[vlm] WARNING reasoning_tokens=16 on nature_norway__describe_then_rate:20-30
+[vlm] WARNING reasoning_tokens=17 on antarctica__describe_then_rate:10-20
+[vlm] WARNING reasoning_tokens=16 on france_1895__describe_then_rate:0-10
+[vlm] WARNING reasoning_tokens=17 on france_1895__describe_then_rate:20-30
+[vlm] WARNING reasoning_tokens=19 on pancakes__describe_then_rate:0-10
+[vlm] WARNING reasoning_tokens=15 on pancakes__describe_then_rate:10-20
+[vlm] WARNING reasoning_tokens=20 on pancakes__describe_then_rate:20-30
+[vlm] WARNING reasoning_tokens=23 on mayonnaise__describe_then_rate:0-10
+[vlm] WARNING reasoning_tokens=18 on mayonnaise__describe_then_rate:10-20
+[vlm] WARNING reasoning_tokens=17 on mayonnaise__describe_then_rate:20-30
+[vlm] WARNING reasoning_tokens=16 on bbb_credits__describe_then_rate:0-10
+[vlm] WARNING reasoning_tokens=26 on bbb_credits__describe_then_rate:10-20
+[vlm] WARNING reasoning_tokens=15 on bbb_credits__describe_then_rate:20-30
+[vlm] WARNING reasoning_tokens=13 on offside__describe_then_rate:0-10
+[vlm] WARNING reasoning_tokens=11 on offside__describe_then_rate:10-20
+[vlm] WARNING reasoning_tokens=18 on offside__describe_then_rate:20-30
+[vlm] WARNING reasoning_tokens=10 on kittens__describe_then_rate:0-10
+[vlm] WARNING reasoning_tokens=17 on kittens__describe_then_rate:10-20
+[vlm] WARNING reasoning_tokens=23 on capercaillie__describe_then_rate:0-10
+[vlm] WARNING reasoning_tokens=24 on capercaillie__describe_then_rate:10-20
+[vlm] WARNING reasoning_tokens=15 on capercaillie__describe_then_rate:20-30
+[vlm] WARNING reasoning_tokens=20 on big_buck_bunny__describe_then_rate:0-10
+[vlm] WARNING reasoning_tokens=16 on big_buck_bunny__describe_then_rate:10-20
+[vlm] WARNING reasoning_tokens=7 on big_buck_bunny__describe_then_rate:20-30
+[vlm] WARNING reasoning_tokens=22 on schumann__describe_then_rate:0-10
+[vlm] WARNING reasoning_tokens=20 on schumann__describe_then_rate:10-20
+[vlm] WARNING reasoning_tokens=13 on schumann__describe_then_rate:20-30
+[vlm] WARNING reasoning_tokens=11 on beethoven__describe_then_rate:0-10
+[vlm] WARNING reasoning_tokens=11 on beethoven__describe_then_rate:10-20
+[vlm] WARNING reasoning_tokens=11 on beethoven__describe_then_rate:20-30
+[vlm] WARNING reasoning_tokens=15 on green_spaces__describe_then_rate:0-10
+[vlm] WARNING reasoning_tokens=20 on green_spaces__describe_then_rate:10-20
+[vlm] WARNING reasoning_tokens=10 on green_spaces__describe_then_rate:20-30
+[vlm] WARNING reasoning_tokens=20 on dutch_cities__describe_then_rate:10-20
+[vlm] WARNING reasoning_tokens=11 on monorail__describe_then_rate:0-10
+[vlm] WARNING reasoning_tokens=17 on monorail__describe_then_rate:20-30
+[vlm] WARNING reasoning_tokens=17 on earth_timelapse__describe_then_rate:0-10
+[vlm] WARNING reasoning_tokens=22 on earth_timelapse__describe_then_rate:10-20
+[vlm] WARNING reasoning_tokens=19 on earth_timelapse__describe_then_rate:20-30
+alinejad__describe_then_rate                     prompt= 6921 cached= 1280 out= 5916
+hickel__describe_then_rate                       prompt= 6825 cached= 3840 out= 5944
+elephants_dream__describe_then_rate              prompt= 6700 cached= 3840 out= 5969
+sintel__describe_then_rate                       prompt= 6239 cached= 3840 out= 6029
+molly_dance__describe_then_rate                  prompt= 6555 cached= 3840 out= 5433
+sattriya_dance__describe_then_rate               prompt= 6555 cached= 3840 out= 5966
+boxing_1947__describe_then_rate                  prompt= 6555 cached= 3840 out= 5988
+football_u17__describe_then_rate                 prompt= 6555 cached= 3840 out= 5978
+nature_norway__describe_then_rate                prompt= 6555 cached= 3840 out= 5960
+antarctica__describe_then_rate                   prompt= 6555 cached= 3840 out= 5973
+france_1895__describe_then_rate                  prompt= 6555 cached= 3840 out= 5959
+pancakes__describe_then_rate                     prompt= 6587 cached= 3840 out= 5991
+mayonnaise__describe_then_rate                   prompt= 7275 cached= 3840 out= 5972
+bbb_credits__describe_then_rate                  prompt= 6555 cached= 3840 out= 5956
+offside__describe_then_rate                      prompt= 6921 cached= 3840 out= 5439
+kittens__describe_then_rate                      prompt= 6555 cached= 3840 out= 5948
+capercaillie__describe_then_rate                 prompt= 6590 cached= 3840 out= 5984
+big_buck_bunny__describe_then_rate               prompt= 6555 cached= 1280 out= 5426
+schumann__describe_then_rate                     prompt= 6559 cached= 3840 out= 5981
+beethoven__describe_then_rate                    prompt= 6555 cached= 3840 out= 5962
+green_spaces__describe_then_rate                 prompt= 6849 cached= 3840 out= 6016
+dutch_cities__describe_then_rate                 prompt= 7057 cached= 3840 out= 5953
+monorail__describe_then_rate                     prompt= 6555 cached= 3840 out= 5972
+earth_timelapse__describe_then_rate              prompt= 6555 cached= 3840 out= 5977
+MAIN_DONE
+[vlm] WARNING reasoning_tokens=18 on dutch_cities__describe_then_rate__notranscript:10-20
+[vlm] WARNING reasoning_tokens=17 on dutch_cities__describe_then_rate__notranscript:20-30
+[vlm] WARNING reasoning_tokens=23 on alinejad__describe_then_rate__notranscript:10-20
+[vlm] WARNING reasoning_tokens=10 on offside__describe_then_rate__notranscript:0-10
+[vlm] WARNING reasoning_tokens=16 on offside__describe_then_rate__notranscript:10-20
+[vlm] WARNING reasoning_tokens=16 on offside__describe_then_rate__notranscript:20-30
+[vlm] WARNING reasoning_tokens=12 on green_spaces__describe_then_rate__notranscript:0-10
+[vlm] WARNING reasoning_tokens=13 on green_spaces__describe_then_rate__notranscript:10-20
+[vlm] WARNING reasoning_tokens=10 on green_spaces__describe_then_rate__notranscript:20-30
+[vlm] WARNING reasoning_tokens=16 on hickel__describe_then_rate__notranscript:20-30
+dutch_cities__describe_then_rate__notranscript   prompt= 6552 cached= 3840 out= 5981
+alinejad__describe_then_rate__notranscript       prompt= 6552 cached= 3840 out= 5958
+offside__describe_then_rate__notranscript        prompt= 6552 cached= 3840 out= 5962
+green_spaces__describe_then_rate__notranscript   prompt= 6552 cached= 3840 out= 6002
+hickel__describe_then_rate__notranscript         prompt= 6552 cached= 3840 out= 5921
+NOTRANSCRIPT_DONE
+[vlm] WARNING reasoning_tokens=21 on antarctica__describe_then_rate__sc0:10-20
+[vlm] WARNING reasoning_tokens=21 on antarctica__describe_then_rate__sc0:20-30
+[vlm] WARNING reasoning_tokens=19 on antarctica__describe_then_rate__sc1:10-20
+[vlm] WARNING reasoning_tokens=15 on antarctica__describe_then_rate__sc1:20-30
+[vlm] WARNING reasoning_tokens=11 on beethoven__describe_then_rate__sc0:10-20
+[vlm] WARNING reasoning_tokens=7 on beethoven__describe_then_rate__sc1:0-10
+[vlm] WARNING reasoning_tokens=16 on beethoven__describe_then_rate__sc1:20-30
+[vlm] WARNING reasoning_tokens=6 on hickel__describe_then_rate__sc1:0-10
+[vlm] WARNING reasoning_tokens=16 on kittens__describe_then_rate__sc0:10-20
+[vlm] WARNING reasoning_tokens=18 on kittens__describe_then_rate__sc0:20-30
+[vlm] WARNING reasoning_tokens=19 on kittens__describe_then_rate__sc1:0-10
+[vlm] WARNING reasoning_tokens=17 on kittens__describe_then_rate__sc1:10-20
+[vlm] WARNING reasoning_tokens=15 on kittens__describe_then_rate__sc1:20-30
+[vlm] WARNING reasoning_tokens=21 on sattriya_dance__describe_then_rate__sc0:0-10
+[vlm] WARNING reasoning_tokens=14 on sattriya_dance__describe_then_rate__sc0:10-20
+[vlm] WARNING reasoning_tokens=15 on sattriya_dance__describe_then_rate__sc0:20-30
+[vlm] WARNING reasoning_tokens=14 on sattriya_dance__describe_then_rate__sc1:0-10
+[vlm] WARNING reasoning_tokens=14 on sattriya_dance__describe_then_rate__sc1:10-20
+[vlm] WARNING reasoning_tokens=13 on sattriya_dance__describe_then_rate__sc1:20-30
+self-consistency clips: ['antarctica', 'beethoven', 'hickel', 'kittens', 'sattriya_dance']
+antarctica__describe_then_rate__sc0              prompt= 6555 cached= 3840 out= 5450
+antarctica__describe_then_rate__sc1              prompt= 6555 cached= 1280 out= 5453
+beethoven__describe_then_rate__sc0               prompt= 6555 cached= 3840 out= 4857
+beethoven__describe_then_rate__sc1               prompt= 6555 cached= 6144 out= 5952
+hickel__describe_then_rate__sc0                  prompt= 6825 cached= 3840 out= 5373
+hickel__describe_then_rate__sc1                  prompt= 6825 cached= 6400 out= 5385
+kittens__describe_then_rate__sc0                 prompt= 6555 cached= 3840 out= 5961
+kittens__describe_then_rate__sc1                 prompt= 6555 cached= 6144 out= 5954
+sattriya_dance__describe_then_rate__sc0          prompt= 6555 cached= 3840 out= 5988
+sattriya_dance__describe_then_rate__sc1          prompt= 6555 cached= 1280 out= 5969
+SC_DONE
+calls so far 137: mean uncached-in 1025, cached 1183, out 1922 tokens
+main run estimate: 117 calls -> $0.135  (cap $3)
+Tue Nov 10 09:59:57 PST 2026
