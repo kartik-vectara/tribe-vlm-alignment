@@ -1,0 +1,15 @@
+\begin{tabular}{lrrrr}
+\toprule
+feature set & $d$ & mean ROI $r$ & mean vertex $r$ & frac.\ vertices $r>0.1$ \\
+\midrule
+vlm\_ann & 30 & 0.232 & 0.183 & 0.65 \\
+vlm\_desc & 384 & 0.110 & -0.018 & 0.34 \\
+vlm\_roi & 21 & -0.122 & -0.065 & 0.28 \\
+low\_level & 5 & 0.268 & 0.174 & 0.64 \\
+clip\_emb & 512 & 0.054 & 0.019 & 0.36 \\
+vlm\_ann+desc & 414 & 0.215 & 0.059 & 0.41 \\
+vlm\_all & 435 & 0.230 & 0.081 & 0.43 \\
+vlm\_ann+low\_level & 35 & 0.288 & 0.203 & 0.67 \\
+clip\_emb+vlm\_ann & 542 & 0.134 & 0.042 & 0.42 \\
+\bottomrule
+\end{tabular}

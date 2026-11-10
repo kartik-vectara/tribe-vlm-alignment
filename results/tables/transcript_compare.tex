@@ -1,0 +1,17 @@
+Local faster-whisper (medium) vs.\ TRIBE~v2's WhisperX (large-v3) transcripts. Word agreement = matched words / max(words). 
+Over the 6 clips where either model found $\geq 5$ words, mean agreement was 0.56 and the median timing offset of matched words 0.07\,s; clips with no speech in either transcript are omitted.
+
+\begin{center}\scriptsize
+\begin{tabular}{lrrrrr}
+\toprule
+clip & local words & TRIBE words & matched & agreement & median $|\Delta t|$ (s) \\
+\midrule
+tears\_of\_steel & 34 & 45 & 33 & 0.73 & 0.08 \\
+high\_falls & 0 & 11 & 0 & 0.00 & nan \\
+pasta & 99 & 93 & 93 & 0.94 & 0.05 \\
+tears\_of\_steel & 34 & 45 & 33 & 0.73 & 0.08 \\
+high\_falls & 0 & 11 & 0 & 0.00 & nan \\
+pasta & 99 & 93 & 93 & 0.94 & 0.05 \\
+\bottomrule
+\end{tabular}
+\end{center}

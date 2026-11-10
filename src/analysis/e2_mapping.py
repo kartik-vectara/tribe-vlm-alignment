@@ -75,7 +75,8 @@ def run(condition: str = "noaudio"):
     roi_rows, summary, per_set_clip_roi = [], [], {}
     for name, keys in SETS.items():
         X, Y, G = build(clips, keys, None, condition, vertices=False)
-        pred = cv_predict(X, Y, G, A["cv"]["n_splits"], alphas)
+        n_splits = min(A["cv"]["n_splits"], len(clips))
+        pred = cv_predict(X, Y, G, n_splits, alphas)
         rc = per_clip_r(pred, Y, G)                       # (clips, 21)
         per_set_clip_roi[name] = rc
         for k, roi in enumerate(ROI_IDS):
@@ -83,7 +84,7 @@ def run(condition: str = "noaudio"):
             roi_rows.append({"feature_set": name, "condition": condition, "roi": roi, "cv_r": point, "ci_lo": lo, "ci_hi": hi})
         # vertices
         Xv, Yv, Gv = build(clips, keys, None, condition, vertices=True)
-        predv = cv_predict(Xv, Yv, Gv, A["cv"]["n_splits"], alphas)
+        predv = cv_predict(Xv, Yv, Gv, n_splits, alphas)
         rv = per_clip_r(predv, Yv, Gv)                    # (clips, 20484)
         rv_mean = np.array([st.fisher_mean(rv[:, j]) for j in range(rv.shape[1])])
         np.save(C.TABLES / f"e2_vertex_r_{name}_{condition}.npy", rv_mean.astype(np.float32))
@@ -118,7 +119,7 @@ def run(condition: str = "noaudio"):
         rows = []
         for name in ("vlm_ann", "low_level", "clip_emb"):
             X, Y, G = build(clips, SETS[name], A["fir_delays_tr"], condition, vertices=False)
-            rc = per_clip_r(cv_predict(X, Y, G, A["cv"]["n_splits"], alphas), Y, G)
+            rc = per_clip_r(cv_predict(X, Y, G, n_splits, alphas), Y, G)
             rows.append({"feature_set": name, "fir_delays": str(A["fir_delays_tr"]), "mean_roi_r": st.fisher_mean(rc.ravel()),
                          "mean_roi_r_no_fir": next(s["mean_roi_r"] for s in summary if s["feature_set"] == name)})
         C.save_table("e2_fir", rows)

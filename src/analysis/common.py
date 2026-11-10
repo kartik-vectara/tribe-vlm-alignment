@@ -33,6 +33,9 @@ def masks():
 
 
 def clip_ids(which: str = "main") -> list[str]:
+    import os
+    if which == "main" and os.environ.get("ANALYSIS_DRYRUN_PILOT"):   # debug the pipeline on the 3 pilot clips
+        which = "pilot"
     return [r["clip_id"] for r in read_manifest(which)]
 
 

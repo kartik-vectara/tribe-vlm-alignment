@@ -121,7 +121,10 @@ def fig_e2_surface():
         axes[i, 0].text2D(-0.15, 0.5, s, transform=axes[i, 0].transAxes, rotation=90, va="center", fontsize=7)
     sm = plt.cm.ScalarMappable(cmap="viridis", norm=plt.Normalize(0, vmax)); sm.set_array([])
     fig.colorbar(sm, ax=axes.ravel().tolist(), shrink=0.4, label="cross-validated r")
-    save(fig, "fig_e2_surface")
+    # 3-D surface meshes make a huge vector PDF; the paper uses a 200-dpi raster for this figure only
+    PAPER_FIGS.mkdir(parents=True, exist_ok=True); C.FIGS.mkdir(parents=True, exist_ok=True)
+    fig.savefig(PAPER_FIGS / "fig_e2_surface.png", dpi=200, bbox_inches="tight")
+    fig.savefig(C.FIGS / "fig_e2_surface.png", dpi=120, bbox_inches="tight"); plt.close(fig)
 
 
 def fig_e2_bars():

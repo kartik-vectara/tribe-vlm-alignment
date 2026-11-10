@@ -87,3 +87,28 @@ timestamp_utc,service,item,quantity,unit,rate_usd_per_unit,usd,note
 2026-11-10T17:21:59+00:00,tribe_l4,predict:tears_of_steel,19.1567,minute,0.0142,0.271386,"conditions=full,noaudio server_total_s=829.2"
 2026-11-10T17:26:19+00:00,tribe_l4,predict:high_falls,4.33833,minute,0.0142,0.061460,"conditions=full,noaudio server_total_s=257.4"
 2026-11-10T17:30:34+00:00,tribe_l4,predict:pasta,4.25167,minute,0.0142,0.060232,"conditions=full,noaudio server_total_s=253.7"
+2026-11-10T17:31:24+00:00,glm,input_tokens,2323,token,1.5e-07,0.000348,alinejad__describe_then_rate:0-10
+2026-11-10T17:31:24+00:00,glm,output_tokens,1974,token,5e-07,0.000987,alinejad__describe_then_rate:0-10
+2026-11-10T17:31:36+00:00,glm,input_tokens,2289,token,1.5e-07,0.000343,alinejad__describe_then_rate:10-20
+2026-11-10T17:31:36+00:00,glm,output_tokens,1973,token,5e-07,0.000986,alinejad__describe_then_rate:10-20
+2026-11-10T17:31:47+00:00,glm,input_tokens,1029,token,1.5e-07,0.000154,alinejad__describe_then_rate:20-30
+2026-11-10T17:31:47+00:00,glm,cached_input_tokens,1280,token,3e-08,0.000038,alinejad__describe_then_rate:20-30
+2026-11-10T17:31:47+00:00,glm,output_tokens,1969,token,5e-07,0.000984,alinejad__describe_then_rate:20-30
+2026-11-10T17:32:03+00:00,glm,input_tokens,925,token,1.5e-07,0.000139,hickel__describe_then_rate:0-10
+2026-11-10T17:32:03+00:00,glm,cached_input_tokens,1280,token,3e-08,0.000038,hickel__describe_then_rate:0-10
+2026-11-10T17:32:03+00:00,glm,output_tokens,1999,token,5e-07,0.000999,hickel__describe_then_rate:0-10
+2026-11-10T17:32:19+00:00,glm,input_tokens,1039,token,1.5e-07,0.000156,hickel__describe_then_rate:10-20
+2026-11-10T17:32:19+00:00,glm,cached_input_tokens,1280,token,3e-08,0.000038,hickel__describe_then_rate:10-20
+2026-11-10T17:32:19+00:00,glm,output_tokens,1977,token,5e-07,0.000989,hickel__describe_then_rate:10-20
+2026-11-10T17:32:33+00:00,glm,input_tokens,1021,token,1.5e-07,0.000153,hickel__describe_then_rate:20-30
+2026-11-10T17:32:33+00:00,glm,cached_input_tokens,1280,token,3e-08,0.000038,hickel__describe_then_rate:20-30
+2026-11-10T17:32:33+00:00,glm,output_tokens,1968,token,5e-07,0.000984,hickel__describe_then_rate:20-30
+2026-11-10T17:32:52+00:00,glm,input_tokens,905,token,1.5e-07,0.000136,elephants_dream__describe_then_rate:0-10
+2026-11-10T17:32:52+00:00,glm,cached_input_tokens,1280,token,3e-08,0.000038,elephants_dream__describe_then_rate:0-10
+2026-11-10T17:32:52+00:00,glm,output_tokens,1983,token,5e-07,0.000991,elephants_dream__describe_then_rate:0-10
+2026-11-10T17:33:14+00:00,glm,input_tokens,953,token,1.5e-07,0.000143,elephants_dream__describe_then_rate:10-20
+2026-11-10T17:33:14+00:00,glm,cached_input_tokens,1280,token,3e-08,0.000038,elephants_dream__describe_then_rate:10-20
+2026-11-10T17:33:14+00:00,glm,output_tokens,1990,token,5e-07,0.000995,elephants_dream__describe_then_rate:10-20
+2026-11-10T17:33:27+00:00,glm,input_tokens,1002,token,1.5e-07,0.000150,elephants_dream__describe_then_rate:20-30
+2026-11-10T17:33:27+00:00,glm,cached_input_tokens,1280,token,3e-08,0.000038,elephants_dream__describe_then_rate:20-30
+2026-11-10T17:33:27+00:00,glm,output_tokens,1996,token,5e-07,0.000998,elephants_dream__describe_then_rate:20-30

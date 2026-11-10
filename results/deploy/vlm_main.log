@@ -1,0 +1,7 @@
+Tue Nov 10 09:31:09 PST 2026
+[vlm] WARNING reasoning_tokens=15 on alinejad__describe_then_rate:10-20
+[vlm] WARNING reasoning_tokens=28 on hickel__describe_then_rate:0-10
+[vlm] WARNING reasoning_tokens=12 on hickel__describe_then_rate:10-20
+[vlm] WARNING reasoning_tokens=12 on elephants_dream__describe_then_rate:0-10
+[vlm] WARNING reasoning_tokens=12 on elephants_dream__describe_then_rate:10-20
+[vlm] WARNING reasoning_tokens=22 on elephants_dream__describe_then_rate:20-30

@@ -1,0 +1,3 @@
+Work describe-then-rate: for each second first write the description d (what is visible, what is spoken, what is happening), then derive the annotations a and finally the region ratings r from that description. Reply with ONLY a compact JSON object, no prose, no markdown, of the form
+{"s": [{"t": <second>, "d": "<description, at most 15 words>", "r": {"<region id>": <0-9>, ... all 21 regions ...}, "a": {"<annotation id>": <0-9>, ... all 30 annotations ...}}, ...]}
+with exactly one entry per requested second, in order. Use the region ids and annotation ids exactly as written above (the word before the colon).
