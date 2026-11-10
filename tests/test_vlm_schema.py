@@ -7,26 +7,32 @@ from src import prompts, vlm_client
 from src.rois import ROI_IDS
 
 
-def good(n=15):
-    return {"t": list(range(n)), "roi": [[5] * len(ROI_IDS)] * n, "ann": [[0] * len(prompts.ANN_IDS)] * n,
-            "desc": ["a face talking"] * n}
+def good(n=10):
+    return {"s": [{"t": i, "r": {k: 5 for k in ROI_IDS}, "a": {k: 0 for k in prompts.ANN_IDS}, "d": "a face talking"} for i in range(n)]}
 
 
 def test_schema_accepts_valid_and_rejects_invalid():
-    s = prompts.schema(15)
+    s = prompts.schema(10)
     jsonschema.validate(good(), s)
-    bad = good(); bad["roi"][0] = [5] * (len(ROI_IDS) - 1)
+    bad = good(); bad["s"][0]["r"]["V1"] = 12            # out of range
     with pytest.raises(jsonschema.ValidationError):
         jsonschema.validate(bad, s)
-    bad = good(); bad["ann"][3][0] = 12          # out of range
+    bad = good(); bad["s"][0]["r"]["V1"] = 4.5           # non-integer
     with pytest.raises(jsonschema.ValidationError):
         jsonschema.validate(bad, s)
-    bad = good(14)                                # wrong length
+    bad = good(9)                                        # wrong number of seconds
     with pytest.raises(jsonschema.ValidationError):
         jsonschema.validate(bad, s)
-    bad = good(); bad["roi"][2][1] = 4.5          # non-integer
+    bad = good(); del bad["s"][3]["d"]
     with pytest.raises(jsonschema.ValidationError):
         jsonschema.validate(bad, s)
+
+
+def test_to_arrays_fills_missing_keys_from_previous_second():
+    g = good(3); g["s"][1]["r"]["V1"] = 9; del g["s"][2]["r"]["V1"]; del g["s"][0]["a"]["food"]
+    roi, ann, desc, missing = prompts.to_arrays(g["s"])
+    assert missing == 2 and len(roi) == 3 and len(roi[0]) == len(ROI_IDS) and len(ann[0]) == len(prompts.ANN_IDS)
+    assert roi[2][ROI_IDS.index("V1")] == 9 and ann[0][prompts.ANN_IDS.index("food")] == 0
 
 
 def test_prompt_lists_every_roi_and_annotation_in_order():

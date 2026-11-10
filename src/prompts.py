@@ -2,8 +2,9 @@
 
 One call per window. The reply is one compact JSON object:
   {"t": [t0, t1, ...],                 # integer seconds (window-relative absolute clip seconds)
-   "roi": [[r_1..r_21], ...],          # per timestep: 21 integer ratings 0-9, ROI order fixed (ROI_IDS)
-   "ann": [[a_1..a_30], ...],          # per timestep: 30 integer annotations 0-9 (ANN_KEYS order)
+   "roi": ["652...", ...],            # per timestep: a string of exactly 21 digits 0-9, ROI order fixed (ROI_IDS)
+   "ann": ["03...", ...],             # per timestep: a string of exactly 30 digits 0-9 (ANN_KEYS order)
+   (digit strings instead of integer arrays: fewer tokens and no length slips)
    "desc": ["...", ...]}               # per timestep: <= 15 words
 """
 from __future__ import annotations
@@ -56,7 +57,7 @@ ANN_IDS = [k for k, _ in ANN_KEYS]
 
 
 def roi_block() -> str:
-    lines = [f"{i + 1}. {roi}: {desc}" for i, (roi, _, _, desc) in enumerate(ROI_DEFS)]
+    lines = [f"{i + 1}. {roi}: {desc}" for i, (roi, _, _, desc) in enumerate(ROI_DEFS)]  # id = word before the colon
     return "\n".join(lines)
 
 
@@ -66,38 +67,33 @@ def ann_block() -> str:
 
 SYSTEM_DIRECT = f"""You are an expert in human cognitive neuroscience and fMRI. You will see frames from a video clip (one frame every 2 seconds, each labelled with its time in seconds) and a time-aligned transcript of any speech. You cannot hear the audio; infer sound from the transcript and the visuals.
 
-For EVERY integer second in the requested time range, estimate how strongly each of the following {len(ROI_DEFS)} cortical regions of a typical human viewer would be activated at that second, on an integer scale 0 (at or below baseline) to {SCALE_MAX} (maximal activation for this kind of stimulus). Rate each region independently from the stimulus content at that second (use the nearest frames and the words spoken around that second). Keep ratings varying over time when the content changes; do not give the same vector for every second unless the content is truly constant.
+For EACH requested second (the frame times), estimate how strongly each of the following {len(ROI_DEFS)} cortical regions of a typical human viewer would be activated at that second, on an integer scale 0 (at or below baseline) to {SCALE_MAX} (maximal activation for this kind of stimulus). Rate each region independently from the stimulus content at that second (use the nearest frames and the words spoken around that second). Keep ratings varying over time when the content changes; do not give the same vector for every second unless the content is truly constant.
 
-Regions (fixed order; answer with arrays in exactly this order):
+Regions (fixed order; answer with one digit per region, in exactly this order):
 {roi_block()}
 
-Also give, for every second, {len(ANN_KEYS)} content annotations as integers 0-{SCALE_MAX} in this fixed order:
+Also give, for every second, {len(ANN_KEYS)} content annotations as digits 0-{SCALE_MAX} in this fixed order:
 {ann_block()}
 
 And a description of the visual and spoken content at that second in at most 15 words.
 
-Reply with ONLY a compact JSON object, no prose, no markdown:
-{{"t": [list of the integer seconds requested, in order],
- "roi": [one array of {len(ROI_DEFS)} integers per second],
- "ann": [one array of {len(ANN_KEYS)} integers per second],
- "desc": [one string per second]}}
-All four lists must have the same length as the number of requested seconds."""
+Reply with ONLY a compact JSON object, no prose, no markdown, of the form
+{{"s": [{{"t": <second>, "r": {{"<region id>": <0-{SCALE_MAX}>, ... all {len(ROI_DEFS)} regions ...}}, "a": {{"<annotation id>": <0-{SCALE_MAX}>, ... all {len(ANN_KEYS)} annotations ...}}, "d": "<description, at most 15 words>"}}, ...]}}
+with exactly one entry per requested second, in order. Use the region ids and annotation ids exactly as written above (the word before the colon)."""
 
 SYSTEM_DESCRIBE_THEN_RATE = SYSTEM_DIRECT.replace(
-    "Reply with ONLY a compact JSON object, no prose, no markdown:\n{",
-    "First, for each second, write the description (what is visible, what is heard/spoken, what is happening). "
-    "Then derive the annotations and the region ratings from your descriptions. "
-    "Reply with ONLY a compact JSON object, no prose, no markdown, with the keys in this order (desc first):\n{"
-).replace(
-    '{"t": [list of the integer seconds requested, in order],\n "roi":',
-    '{"t": [list of the integer seconds requested, in order],\n "desc": [one string per second],\n "roi":'
-).replace(',\n "desc": [one string per second]}', '}')
+    "Reply with ONLY a compact JSON object, no prose, no markdown, of the form",
+    "Work describe-then-rate: for each second first write the description d (what is visible, what is spoken, what is "
+    "happening), then derive the annotations a and finally the region ratings r from that description. "
+    "Reply with ONLY a compact JSON object, no prose, no markdown, of the form"
+).replace('"r": {', '"d": "<description, at most 15 words>", "r": {', 1).replace(', "d": "<description, at most 15 words>"}, ...]}', '}, ...]}')
 
 # the transcript-withheld ablation uses the same system prompt; the user turn simply says no transcript is available
 
 
-def window_user_text(t_start: int, t_end: int, frame_times: list[float], words: list[dict] | None) -> str:
-    secs = list(range(t_start, t_end))
+def window_user_text(t_start: int, t_end: int, frame_times: list[float], words: list[dict] | None,
+                     secs: list[int] | None = None) -> str:
+    secs = list(range(t_start, t_end)) if secs is None else secs
     if words is None:
         tr = "Transcript: not available for this clip."
     elif len(words) == 0:
@@ -110,22 +106,38 @@ def window_user_text(t_start: int, t_end: int, frame_times: list[float], words: 
 
 
 def schema(n_seconds: int) -> dict:
-    int_item = {"type": "integer", "minimum": 0, "maximum": SCALE_MAX}
+    rating = {"type": "integer", "minimum": 0, "maximum": SCALE_MAX}
     return {
-        "type": "object",
-        "required": ["t", "roi", "ann", "desc"],
-        "properties": {
-            "t": {"type": "array", "minItems": n_seconds, "maxItems": n_seconds, "items": {"type": "integer"}},
-            "roi": {"type": "array", "minItems": n_seconds, "maxItems": n_seconds,
-                    "items": {"type": "array", "minItems": len(ROI_IDS), "maxItems": len(ROI_IDS), "items": int_item}},
-            "ann": {"type": "array", "minItems": n_seconds, "maxItems": n_seconds,
-                    "items": {"type": "array", "minItems": len(ANN_IDS), "maxItems": len(ANN_IDS), "items": int_item}},
-            "desc": {"type": "array", "minItems": n_seconds, "maxItems": n_seconds, "items": {"type": "string"}},
-        },
+        "type": "object", "required": ["s"],
+        "properties": {"s": {"type": "array", "minItems": n_seconds, "maxItems": n_seconds, "items": {
+            "type": "object", "required": ["t", "r", "a", "d"],
+            "properties": {"t": {"type": "integer"},
+                           "r": {"type": "object", "additionalProperties": rating},
+                           "a": {"type": "object", "additionalProperties": rating},
+                           "d": {"type": "string"}}}}},
     }
+
+
+def to_arrays(entries: list[dict]) -> tuple[list[list[int]], list[list[int]], list[str], int]:
+    """Keyed per-second objects -> (roi rows, ann rows, descs, n_missing_keys). A missing key is filled
+    from the previous second (or 0 for the first second) and counted."""
+    roi, ann, desc, missing = [], [], [], 0
+    for e in entries:
+        rr, aa = [], []
+        for ids, src, dst in ((ROI_IDS, e["r"], rr), (ANN_IDS, e["a"], aa)):
+            for k in ids:
+                if k in src:
+                    dst.append(int(src[k]))
+                else:
+                    missing += 1
+                    prev = (roi if ids is ROI_IDS else ann)
+                    dst.append(prev[-1][ids.index(k)] if prev else 0)
+        roi.append(rr); ann.append(aa); desc.append(str(e["d"]))
+    return roi, ann, desc, missing
 
 
 if __name__ == "__main__":
     print(SYSTEM_DIRECT)
     print("\n--- chars:", len(SYSTEM_DIRECT))
     print(json.dumps(schema(15))[:300])
+

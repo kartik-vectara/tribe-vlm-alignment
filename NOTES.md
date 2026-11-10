@@ -110,3 +110,25 @@ deployments are INACTIVE / 0 replicas and will be deleted once the new one is va
   V-JEPA2 ViT-g, w2v-BERT, Whisper large-v3) and WhisperX; the October session only validated
   `from_pretrained` + the config overrides on CPU. The smoke test above is the validation we rely on.
 - Old deployments `wn4x60d`, `wldo0y2`, `qzr2o0x`, `qvxdokr` (October) are inactive and will be deleted.
+
+## 5. Phase E — VLM protocol decisions (pilot, 2026-11-10)
+
+- **Output format.** Two cheaper formats failed on the pilot: fixed-length integer arrays (the model
+  dropped/added elements in ~1 of 15 seconds) and fixed-length digit strings (19–30 digits instead of
+  21; retries pushed the model into 1800-token reasoning and empty content). Final format: one keyed
+  object per rated second (`{"t", "r": {roi_id: 0-9}, "a": {annotation_id: 0-9}, "d": "<=15 words"}`),
+  validated by JSON schema; a missing key is filled from the previous rated second and counted
+  (`n_missing_keys`, reported). Deviation from §2a ("arrays rather than objects"): keyed objects cost
+  ~2x the output tokens but removed all validation failures (18/18 first-attempt successes on the pilot).
+- **Temporal resolution.** The VLM rates at the frame times (0.5 Hz: t = 1, 3, 5, ... s); ratings are
+  linearly interpolated to 1 Hz (TR) locally, descriptions are assigned to the nearest rated second.
+  Rationale: with one frame every 2 s, per-second ratings would be the model's own interpolation
+  anyway, and halving the output halves the cost and the max_tokens risk.
+- **Windows.** 10 s (3 calls per 30 s clip, 5 frames per call, 720 image tokens = 144 per 448-px frame
+  at `detail: low`). Prompt prefix ≈ 1,280 tokens is served from cache on most calls
+  (`cached_tokens` = 1280 or 3840 when the previous call's images were also reused).
+- **Reasoning.** `reasoning_effort: none` + `chat_template_args.enable_thinking: false` leaves a small
+  leak (0–60 reasoning tokens per call, billed as output); logged per call in `results/vlm/usage.csv`.
+- **Cost.** ≈ 2,100 prompt (of which 1,280 cached) + ≈ 1,980 output tokens ≈ $0.0012 per call;
+  main run (24 clips × 3 + 5 no-transcript × 3 + 5 × 2 self-consistency × 3 = 117 calls) ≈ $0.13.
+  Pilot incl. the failed-format attempts ≈ $0.03.

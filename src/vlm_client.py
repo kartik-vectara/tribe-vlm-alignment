@@ -23,11 +23,12 @@ from src.costs import GLM_RATES, baseten_api_key, log_glm_usage  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT / "results" / "vlm" / "cache"
 USAGE_CSV = ROOT / "results" / "vlm" / "usage.csv"
+FAIL_DIR = ROOT / "results" / "vlm" / "failures"
 URL = "https://inference.baseten.co/v1/chat/completions"
 MODEL = "zai-org/GLM-5.3-Flash"
 
 USAGE_FIELDS = ["timestamp_utc", "tag", "cache_key", "prompt_tokens", "cached_tokens", "image_tokens",
-                "completion_tokens", "reasoning_tokens", "usd", "latency_s", "attempt", "ok"]
+                "completion_tokens", "reasoning_tokens", "finish_reason", "usd", "latency_s", "attempt", "ok"]
 
 
 class RateLimiter:
@@ -118,8 +119,14 @@ def chat(messages: list[dict], *, max_tokens: int, temperature: float = 0.0, sch
         latency = time.time() - t0
         res = r.json()
         usage = res["usage"]
-        text = res["choices"][0]["message"]["content"]
+        msg = res["choices"][0]["message"]
+        text = msg.get("content") or ""
+        finish = res["choices"][0].get("finish_reason")
         reasoning = (usage.get("completion_tokens_details") or {}).get("reasoning_tokens", 0) or 0
+        if not text:
+            FAIL_DIR.mkdir(parents=True, exist_ok=True)
+            (FAIL_DIR / f"{key}_{attempt}.json").write_text(json.dumps(res)[:20000])
+            print(f"[vlm] empty content (finish_reason={finish}, reasoning_tokens={reasoning}) for {tag}", file=sys.stderr)
         usd = _usd(usage)
         log_glm_usage(usage, note=tag)
         ok, parsed = True, text
@@ -130,12 +137,14 @@ def chat(messages: list[dict], *, max_tokens: int, temperature: float = 0.0, sch
                     jsonschema.validate(parsed, schema)
             except (json.JSONDecodeError, jsonschema.ValidationError) as e:
                 ok, last_err = False, e
+                FAIL_DIR.mkdir(parents=True, exist_ok=True)
+                (FAIL_DIR / f"{key}_{attempt}.txt").write_text(text)
         _log_usage({
             "timestamp_utc": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "tag": tag,
             "cache_key": key, "prompt_tokens": usage["prompt_tokens"],
             "cached_tokens": (usage.get("prompt_tokens_details") or {}).get("cached_tokens", 0),
             "image_tokens": (usage.get("prompt_tokens_details") or {}).get("image_tokens", 0),
-            "completion_tokens": usage["completion_tokens"], "reasoning_tokens": reasoning,
+            "completion_tokens": usage["completion_tokens"], "reasoning_tokens": reasoning, "finish_reason": finish,
             "usd": f"{usd:.7f}", "latency_s": f"{latency:.2f}", "attempt": attempt, "ok": int(ok),
         })
         if reasoning:

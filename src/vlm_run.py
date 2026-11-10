@@ -68,19 +68,30 @@ def run_clip(clip_id: str, variant: str, *, transcript: bool = True, temperature
         t1 = min(t0 + WINDOW, DURATION)
         wf = [(t, p) for t, p in frames if t0 <= t < t1]
         ww = None if words is None else [w for w in words if t0 <= w["s"] < t1]
-        content = [{"type": "text", "text": prompts.window_user_text(t0, t1, [t for t, _ in wf], ww)}]
+        secs = [int(round(t)) for t, _ in wf]              # rate at the frame times (0.5 Hz), interpolate to 1 Hz later
+        content = [{"type": "text", "text": prompts.window_user_text(t0, t1, [t for t, _ in wf], ww, secs)}]
         content += [img_part(p) for _, p in wf]
         messages = [{"role": "system", "content": VARIANTS[variant]}, {"role": "user", "content": content}]
-        n = t1 - t0
+        n = len(secs)
         res = chat(messages, max_tokens=V["max_tokens"], temperature=temperature, schema=prompts.schema(n),
                    tag=f"{name}:{t0}-{t1}", session=f"tribe-vlm-{variant}",
                    seed=None if sample_idx is None else CFG["seed"] + sample_idx)
         c = res["content"]
-        # tolerate off-by-one second labels: trust position, record what the model said
-        result["seconds"] += list(range(t0, t1))
-        result["roi"] += c["roi"]; result["ann"] += c["ann"]; result["desc"] += c["desc"]
+        roi, ann, desc, missing = prompts.to_arrays(c["s"])
+        result["seconds"] += secs                          # trust position; the model's own t is recorded below
+        result["roi"] += roi; result["ann"] += ann; result["desc"] += desc
+        result["n_missing_keys"] = result.get("n_missing_keys", 0) + missing
         result["windows"].append({"t0": t0, "t1": t1, "usage": res["usage"], "cached": res["cached"], "key": res["key"],
-                                  "t_reported": c["t"]})
+                                  "t_reported": [e["t"] for e in c["s"]]})
+    # interpolate the 0.5 Hz ratings to 1 Hz (linear, edge-held); descriptions are repeated to the nearest rated second
+    import numpy as np
+    rated = np.array(result["seconds"], float); full = np.arange(DURATION, dtype=float)
+    result["rated_seconds"] = result["seconds"]; result["roi_rated"] = result["roi"]; result["ann_rated"] = result["ann"]; result["desc_rated"] = result["desc"]
+    result["roi"] = np.stack([np.interp(full, rated, np.array(result["roi"], float)[:, k]) for k in range(len(prompts.ROI_IDS))], 1).round(3).tolist()
+    result["ann"] = np.stack([np.interp(full, rated, np.array(result["ann"], float)[:, k]) for k in range(len(prompts.ANN_IDS))], 1).round(3).tolist()
+    nearest = np.abs(full[:, None] - rated[None, :]).argmin(1)
+    result["desc"] = [result["desc_rated"][j] for j in nearest]
+    result["seconds"] = full.astype(int).tolist()
     RUNS.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(result, ensure_ascii=False))
     u = [w["usage"] for w in result["windows"]]
