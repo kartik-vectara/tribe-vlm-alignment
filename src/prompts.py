@@ -141,3 +141,32 @@ if __name__ == "__main__":
     print("\n--- chars:", len(SYSTEM_DIRECT))
     print(json.dumps(schema(15))[:300])
 
+
+
+# ---------------------------------------------------------------------------------------------
+# Protocol variants added after the adversarial reviews (the main-run prompts above are unchanged).
+# ALT_DESCRIPTIONS: the four descriptions the neuroscience review flagged as inappropriate for
+# naturalistic viewing ("low during demanding external stimulation", "rest", biological-motion pSTS over
+# the speech-STS parcels, "speech articulation" in motor cortex), replaced by neutral ones.
+ALT_DESCRIPTIONS = {
+    "pSTS": "posterior superior temporal sulcus: speech and voice processing, audiovisual speech, social communication",
+    "PCC_Prec": "posterior cingulate / precuneus / retrosplenial cortex: scene layout and spatial context, episodic and narrative processing during rich naturalistic scenes",
+    "mPFC": "medial prefrontal cortex: social and emotional evaluation, thinking about other people's mental states",
+    "Motor": "sensorimotor / premotor cortex: observed hand and body actions, tool use, movement of the people on screen",
+}
+
+
+def roi_block_with(descriptions: dict[str, str] | None) -> str:
+    descriptions = descriptions or {}
+    return "\n".join(f"{i + 1}. {roi}: {descriptions.get(roi, desc)}" for i, (roi, _, _, desc) in enumerate(ROI_DEFS))
+
+
+def build_system(describe_then_rate: bool = True, descriptions: dict[str, str] | None = None, frame_step_s: int = 2) -> str:
+    """Same wording as the main prompts, with optional alternative ROI descriptions and frame cadence."""
+    base = SYSTEM_DESCRIBE_THEN_RATE if describe_then_rate else SYSTEM_DIRECT
+    out = base.replace(roi_block(), roi_block_with(descriptions))
+    if frame_step_s != 2:
+        out = out.replace("(one frame every 2 seconds, each labelled with its time in seconds)",
+                          f"(one frame every {frame_step_s} second{'s' if frame_step_s != 1 else ''}, each labelled with its time in seconds)")
+    assert out != base or (descriptions is None and frame_step_s == 2)
+    return out

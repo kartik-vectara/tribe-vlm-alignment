@@ -34,11 +34,19 @@ DURATION = int(CFG["clips"]["duration_s"])
 WINDOW = int(V["window_s"])
 
 VARIANTS = {"direct": prompts.SYSTEM_DIRECT, "describe_then_rate": prompts.SYSTEM_DESCRIBE_THEN_RATE}
+# Post-review protocol variants (describe-then-rate wording unless stated): {system, window_s, frames dir, model, max_tokens}
+VARIANT_CFG = {
+    "dtr_altdesc":       dict(system=prompts.build_system(True, prompts.ALT_DESCRIPTIONS), window=WINDOW, frames="frames", model=None, max_tokens=V["max_tokens"]),
+    "dtr_wholeclip":     dict(system=prompts.SYSTEM_DESCRIBE_THEN_RATE, window=DURATION, frames="frames", model=None, max_tokens=7000),
+    "dtr_wholeclip_1hz": dict(system=prompts.build_system(True, None, 1), window=DURATION, frames="frames_1hz_vlm", model=None, max_tokens=13000),
+    "dtr_deepseek":      dict(system=prompts.SYSTEM_DESCRIBE_THEN_RATE, window=WINDOW, frames="frames", model="deepseek-ai/DeepSeek-V4.1-Flash", max_tokens=V["max_tokens"]),
+}
+SECOND_MODEL = "deepseek-ai/DeepSeek-V4.1-Flash"
 
 
-def frame_paths(clip_id: str) -> list[tuple[float, Path]]:
+def frame_paths(clip_id: str, frames_dir: str = "frames") -> list[tuple[float, Path]]:
     out = []
-    for p in sorted((FRAMES / clip_id).glob("*.jpg")):
+    for p in sorted((ROOT / "data" / "clips" / frames_dir / clip_id).glob("*.jpg")):
         t = float(p.stem.split("_t")[-1])
         out.append((t, p))
     return out
@@ -60,21 +68,26 @@ def run_clip(clip_id: str, variant: str, *, transcript: bool = True, temperature
     out_path = RUNS / f"{name}.json"
     if out_path.exists():
         return json.loads(out_path.read_text())
-    frames = frame_paths(clip_id)
+    vc = VARIANT_CFG[variant] if variant in VARIANT_CFG else dict(system=VARIANTS[variant], window=WINDOW, frames="frames", model=None, max_tokens=V["max_tokens"])
+    frames = frame_paths(clip_id, vc["frames"])
+    one_hz = vc["frames"] != "frames"
     words = load_words(clip_id) if transcript else None
     result = {"clip_id": clip_id, "variant": variant, "transcript": transcript, "temperature": temperature,
+              "model": vc["model"] or "zai-org/GLM-5.3-Flash", "window_s": vc["window"], "frames": vc["frames"],
               "seconds": [], "roi": [], "ann": [], "desc": [], "windows": []}
-    for t0 in range(0, DURATION, WINDOW):
-        t1 = min(t0 + WINDOW, DURATION)
+    for t0 in range(0, DURATION, vc["window"]):
+        t1 = min(t0 + vc["window"], DURATION)
         wf = [(t, p) for t, p in frames if t0 <= t < t1]
         ww = None if words is None else [w for w in words if t0 <= w["s"] < t1]
-        secs = [int(round(t)) for t, _ in wf]              # rate at the frame times (0.5 Hz), interpolate to 1 Hz later
-        content = [{"type": "text", "text": prompts.window_user_text(t0, t1, [t for t, _ in wf], ww, secs)}]
+        # rate at the frame times; 0.5 Hz frames sit at odd seconds (1, 3, ...); 1 Hz frames at k + 0.5 label second k
+        secs = [int(t) for t, _ in wf] if one_hz else [int(round(t)) for t, _ in wf]
+        labels = [float(s_) for s_ in secs] if one_hz else [t for t, _ in wf]
+        content = [{"type": "text", "text": prompts.window_user_text(t0, t1, labels, ww, secs)}]
         content += [img_part(p) for _, p in wf]
-        messages = [{"role": "system", "content": VARIANTS[variant]}, {"role": "user", "content": content}]
+        messages = [{"role": "system", "content": vc["system"]}, {"role": "user", "content": content}]
         n = len(secs)
-        res = chat(messages, max_tokens=V["max_tokens"], temperature=temperature, schema=prompts.schema(n),
-                   tag=f"{name}:{t0}-{t1}", session=f"tribe-vlm-{variant}",
+        res = chat(messages, max_tokens=vc["max_tokens"], temperature=temperature, schema=prompts.schema(n),
+                   tag=f"{name}:{t0}-{t1}", session=f"tribe-vlm-{variant}", model=vc["model"],
                    seed=None if sample_idx is None else CFG["seed"] + sample_idx)
         c = res["content"]
         roi, ann, desc, missing = prompts.to_arrays(c["s"])
@@ -146,6 +159,25 @@ if __name__ == "__main__":
         print("self-consistency clips:", chosen)
         for cid in chosen:
             for i in range(sc["k"]):
+                run_clip(cid, V["prompt_variant"], temperature=sc["temperature"], sample_idx=i)
+    elif mode == "variants":          # post-review protocol variants on the 24 main clips
+        for v in ("direct", "dtr_altdesc", "dtr_wholeclip", "dtr_wholeclip_1hz", "dtr_deepseek"):
+            for r in read_manifest("main"):
+                try:
+                    run_clip(r["clip_id"], v)
+                except Exception as e:  # a variant that fails on a clip is logged and skipped (window-level retries already happened)
+                    print(f"[variants] {v} {r['clip_id']} FAILED: {str(e)[:200]}", file=sys.stderr)
+    elif mode == "selfconsistency2":  # k = 5 samples on 10 clips (the original 5 + 5 more), T = 0.7
+        sc = V["self_consistency"]
+        rows = read_manifest("main")
+        import random
+        rng = random.Random(CFG["seed"])
+        first = sorted(rng.sample([r["clip_id"] for r in rows], sc["clips"]))
+        rng2 = random.Random(CFG["seed"] + 1)
+        extra = sorted(rng2.sample([r["clip_id"] for r in rows if r["clip_id"] not in first], 5))
+        print("self-consistency clips:", first, "+", extra)
+        for cid in first + extra:
+            for i in range(5):
                 run_clip(cid, V["prompt_variant"], temperature=sc["temperature"], sample_idx=i)
     elif mode == "estimate":
         estimate()

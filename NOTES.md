@@ -436,3 +436,31 @@ is untouched. All analyses re-run with `make analyze` (now: rois -> features -> 
   figures after the tables in one target, and all figures were regenerated for this version.
 - **Journal-style verbatim prompt appendix** (writing C): the prompt and schema stay in the appendix (the
   reproducibility of the protocol depends on them).
+
+## 17. Post-review follow-ups that needed new API calls (2026-11-10, user-approved)
+
+Budget check before starting: TRIBE $2.13 / GLM $0.17 spent; estimated new spend TRIBE ≈ $4–5, GLM ≈ $0.6.
+
+### 17.1 VLM-side (GLM-5.3-Flash unless stated; all 24 main clips; `src/vlm_run.py variants|selfconsistency2`)
+- direct prompt on the main set; alternative descriptions for pSTS / PCC-precuneus / mPFC / motor
+  (`prompts.ALT_DESCRIPTIONS`); whole-clip context in one call at 0.5 Hz (15 frames) and at 1 Hz (30 frames,
+  `data/clips/frames_1hz_vlm/`); DeepSeek-V4.1-Flash (`deepseek-ai/DeepSeek-V4.1-Flash`, same protocol,
+  `reasoning_effort none`); k = 5 samples at T = 0.7 on 10 clips. 384 calls, all valid; GLM total now $0.29.
+- Results (`e5_vlm_variants.csv`, primary transform, pooled within-clip r / clip-swap p):
+  main 0.13 (p 0.027); direct 0.10 (0.12); alt descriptions 0.08 (0.28); whole-clip 0.5 Hz 0.24 (0.011;
+  language/STS 0.67, auditory 0.59, but 47 % flat pairs, flat-as-zero 0.13); whole-clip 1 Hz 0.19 (0.016);
+  DeepSeek 0.09 (0.18). Across-clip: 5–9 ROIs survive FDR in every variant, 0 after partialling speech.
+- Alternative descriptions: pSTS across-clip r 0.22 -> 0.65 (it becomes a speech rating), PCC/precuneus
+  -0.17 -> +0.23, mPFC -0.24 -> -0.32; within-clip nothing improves (`e5_altdesc_rois.csv`).
+- k = 5 reliability: median pairwise r 0.25–0.87 per clip, two static clips <= 0; the mean of 5 samples is a
+  *worse* predictor (pooled r -0.05) than the T = 0 run (0.11) on the same 10 clips (`e5_sample_mean.csv`).
+
+### 17.2 TRIBE-side (deployments ablation-v2 -> ablation-v3)
+- ablation-v2 added `transcript_words` injection. Its first 60 s request (4 conditions) computed fine but
+  the ~13 MB base64 response never reached the client (sync gateway); 24 L4-min wasted (logged), replica
+  deactivated. ablation-v3 adds server-side ROI means from a bit-packed mask (`roi_masks_b64`) and
+  `return_vertices` (vertices only for the audio-masked condition). Client: `--vertices-for`, `--transcript-dir`,
+  `--out-dir`.
+- Runs: 60 s clips [start-15, start+45] (`data/clips60/`, main clip at +15 s; football_u17 only 45 s, +5 s)
+  with full / audio-masked / video-only / text-only -> `results/tribe60/`; 30 s main clips with the local
+  (VLM) transcript injected, full + audio-masked -> `results/tribe_lt/`. Analysis: `e5_followup.py c d`.

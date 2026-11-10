@@ -1,0 +1,78 @@
+\subsection{E5: follow-up experiments}
+\label{sec:e5}
+
+The reviews of a first version of this paper asked whether the small within-clip agreement is a property
+of the VLM or of our protocol, whether the four ROI descriptions we flagged as problematic drive the
+negative results, how reliable the ratings are with more samples, whether a second VLM behaves the same,
+and whether TRIBE~v2's onset transient and its own transcription step shape the target. We ran these
+follow-ups after the main analyses and treat all of them as exploratory. The VLM-side variants reuse the
+E1 machinery at the primary transform (\cref{tab:e5variants}).
+
+\begin{table}[tbp]
+  \centering\small
+  \caption{VLM protocol variants on the \NClipsMain{} main clips (audio-masked target, primary transform).
+  Flat: share of clip$\times$ROI pairs with a constant rating (no defined $r$); pairs: defined pairs;
+  pooled $r$ with the clip-swap null mean and two-sided $p$; flat$=0$: the same mean with flat pairs counted
+  as zero; raw $r$: raw ratings at lag 0; across-clip $\bar r$: mean over ROIs of the across-clip
+  correlation, with the number of ROIs surviving FDR (and after partialling out the speech indicator).}
+  \label{tab:e5variants}
+  \input{../results/tables/e5_variants.tex}
+\end{table}
+
+\paragraph{Prompt wording.} The direct-rating prompt, run on the main set, gave pooled
+$r=\EfiveRDirect$ ($p=\EfivePDirect$) against \EfiveRDescribeThenRate{} for describe-then-rate, with
+the same across-clip pattern (\EfiveAcrossfdrDirect{} vs.\ \EfiveAcrossfdrDescribeThenRate{} ROIs after
+FDR, none after partialling out speech). Replacing the four descriptions the neuroscience review
+objected to (posterior STS as a biological-motion region, PCC/precuneus as ``low during external
+stimulation'', mPFC as ``rest'', motor cortex with ``speech articulation'') by neutral ones did not
+help within clips (pooled $r=\EfiveRDtrAltdesc$, $p=\EfivePDtrAltdesc$; \cref{tab:e5altdesc}): the
+posterior-STS rating lost its within-clip agreement and gained across-clip agreement
+(\AltAcrossDescribeThenRatePSTS{} $\rightarrow$ \AltAcrossDtrAltdescPSTS), because the new description
+makes it a speech rating; PCC/precuneus moved from \AltAcrossDescribeThenRatePCCPrec{} to
+\AltAcrossDtrAltdescPCCPrec{} across clips; mPFC did not improve. The descriptions therefore matter,
+but not in a direction that rescues the default-mode result.
+
+\begin{table}[tbp]
+  \centering\small
+  \caption{The four ROIs whose descriptions were changed: within-clip $r$ (primary transform, clip-swap
+  null) and across-clip $r$ with the original and the alternative description.}
+  \label{tab:e5altdesc}
+  \input{../results/tables/e5_altdesc.tex}
+\end{table}
+
+\paragraph{Context and frame rate.} Giving the VLM the whole clip in one call (15 frames at 0.5\,Hz,
+rated at every frame) raised the pooled within-clip agreement to $r=\EfiveRDtrWholeclip$
+($p=\EfivePDtrWholeclip$; raw ratings \EfiveRrawDtrWholeclip), with the gain concentrated in the
+language/STS (\EfiveDtrWholeclipLanguageSts) and auditory (\EfiveDtrWholeclipAuditory) groups, i.e.\ in
+the regions whose time courses follow the transcript. The price is that the model then rates
+\EfiveFlatDtrWholeclip\% of clip$\times$ROI pairs as constant (vs.\ \EfiveFlatDescribeThenRate\% with
+10\,s windows), so the defined pairs are a smaller and more content-driven subset (flat$=0$ mean
+\EfiveRflatDtrWholeclip{} vs.\ \EfiveRflatDescribeThenRate). One frame per second with whole-clip context
+gave $r=\EfiveRDtrWholeclipOnehz$ ($p=\EfivePDtrWholeclipOnehz$), no better than 0.5\,Hz. Within-clip
+tracking is therefore partly a property of the windowed protocol: with memory across the clip the VLM
+tracks the speech-driven regions, and still not the visual ones.
+
+\paragraph{A second VLM.} DeepSeek-V4.1-Flash under the identical protocol gave pooled
+$r=\EfiveRDtrDeepseek$ ($p=\EfivePDtrDeepseek$) within clips and the same across-clip profile
+(\EfiveAcrossDtrDeepseek{} mean, \EfiveAcrossfdrDtrDeepseek{} ROIs after FDR, none after partialling out
+speech). The conclusions do not depend on the particular VLM.
+
+\paragraph{Reliability with more samples.} Five samples at temperature 0.7 on \SCfiveN{} clips agreed
+with each other at a median pairwise $r$ of \SCfiveMedian{} within the analysed window (plain mean
+\SCfivePlain, range \SCfiveMin{} to \SCfiveMax{} over clips; two clips with mostly static content are at
+or below zero). Averaging the five samples does not denoise the predictor: the sample mean reached
+pooled $r=\SampleMeanRMeanFive$ against TRIBE~v2 on the same clips ($p=\SampleMeanPMeanFive$) where the
+temperature-0 run gave \SampleMeanRTzero{} (\cref{tab:e5samplemean}), and the single samples averaged
+\SampleMeanSinglesMean. The within-clip signal in the temperature-0 run is therefore not a sampling
+artefact, and the sampling variability is a property of the ratings, not a noise floor one can average away.
+
+\begin{table}[tbp]
+  \centering\small
+  \caption{Does averaging samples help? Pooled within-clip $r$ (primary transform) of the temperature-0
+  run, the mean of five temperature-0.7 samples and each single sample, on the \SCfiveN{} self-consistency
+  clips.}
+  \label{tab:e5samplemean}
+  \input{../results/tables/e5_sample_mean.tex}
+\end{table}
+
+\input{sections/results_e5_tribe}

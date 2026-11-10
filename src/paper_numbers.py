@@ -419,6 +419,9 @@ def main():
             mac(f"EfourFFCVentralRank_{c}", rank, kind="int"); mac(f"EfourVentralN", len(vo), kind="int")
             mac(f"EfourVentralTop_{c}", ", ".join(f"{tex_escape(k)} {num(v)}" for k, v in vo[:3]), kind="str")
 
+    # ---------------- E5 follow-up experiments (post-review API runs); every block is optional
+    e5_macros_and_tables()
+
     # ---------------- prompts for the appendix
     from src import prompts
     (T / "prompt_direct.txt").write_text(prompts.SYSTEM_DIRECT + "\n\n[user turn example]\n" + prompts.window_user_text(0, 10, [1, 3, 5, 7, 9], [{"w": "hello", "s": 1.2}], [1, 3, 5, 7, 9]))
@@ -673,6 +676,139 @@ def write_tables(e1, e2, e3, e4, sens, ac, ce, tribe_min, tribe_usd, tok_in, tok
             lines.append(f"{tex_escape(r['revised_id'])} & {disp(r['rated_roi'])} & {tex_escape(r['parcels'].replace(' ', ', '))} & {r['n_vertices']} & {tex_escape(r['reason'])} \\\\")
         lines += ["\\bottomrule", "\\end{tabular}"]
         tab("roi_definitions_revised", lines)
+
+
+
+
+VARIANT_SHORT = {"describe_then_rate": "main protocol", "direct": "direct rating", "dtr_altdesc": "alternative descriptions",
+                 "dtr_wholeclip": "whole-clip context, 0.5\\,Hz", "dtr_wholeclip_1hz": "whole-clip context, 1\\,Hz",
+                 "dtr_deepseek": "DeepSeek-V4.1-Flash"}
+TARGET_SHORT = {"60s:noaudio": "60\\,s run, audio-masked", "60s:full": "60\\,s run, trimodal", "60s:video_only": "60\\,s run, video-only",
+                "60s:text_only": "60\\,s run, text-only", "60s:noaudio:all 30 s": "60\\,s run, audio-masked, all 30\\,s",
+                "60s:full:all 30 s": "60\\,s run, trimodal, all 30\\,s", "injected transcript: audio-masked": "injected transcript, audio-masked",
+                "injected transcript: trimodal": "injected transcript, trimodal"}
+
+
+def hdr(label: str) -> str:
+    """Column header for a long condition label: break at ' (' and ', ' inside a shortstack."""
+    parts = label.replace(" (", "\n(").replace(", ", ",\n").replace(": ", ":\n").split("\n")
+    return "\\shortstack[r]{" + " \\\\ ".join(parts) + "}"
+
+
+def e5_macros_and_tables():
+    def tab(name, lines):
+        (T / f"{name}.tex").write_text("\n".join(lines) + "\n")
+
+    v5 = read("e5_vlm_variants")
+    if v5:
+        prim = [r for r in v5 if r["setting"] == "primary"]; raw0 = {r["variant"]: r for r in v5 if r["setting"] == "raw0"}
+        for r in prim:
+            v = r["variant"]
+            mac(f"Efive_r_{v}", float(r["mean_r"])); mac(f"Efive_p_{v}", float(r["p_swap"]), kind="p"); mac(f"Efive_null_{v}", float(r["swap_null_mean"]))
+            mac(f"Efive_rraw_{v}", float(raw0[v]["mean_r"])); mac(f"Efive_praw_{v}", float(raw0[v]["p_swap"]), kind="p")
+            mac(f"Efive_flat_{v}", 100 * float(r["frac_flat"]), 0); mac(f"Efive_n_{v}", int(r["n_clips"]), kind="int")
+            if r.get("across_mean_r", "") != "":
+                mac(f"Efive_across_{v}", float(r["across_mean_r"])); mac(f"Efive_acrossfdr_{v}", int(r["across_n_fdr"]), kind="int")
+                mac(f"Efive_acrosspartial_{v}", int(r["across_n_fdr_partial"]), kind="int")
+            for g in GROUPS:
+                mac(f"Efive_{v}_{g}", float(r[f"r_{g}"]))
+        lines = ["\\begin{tabular}{lrrrrrrrrr}", "\\toprule",
+                 "protocol variant & flat & pairs & pooled $r$ & null & $p$ & flat$=0$ & raw $r$ & across-clip $\\bar r$ & FDR (partial) \\\\", "\\midrule"]
+        for r in prim:
+            v = r["variant"]
+            mac(f"Efive_rflat_{v}", float(r["r_flat_as_zero"])); mac(f"Efive_pairs_{v}", int(r["n_pairs"]), kind="int")
+            ac_ = f"{num(float(r['across_mean_r']))} & {r['across_n_fdr']} ({r['across_n_fdr_partial']})" if r.get("across_mean_r", "") != "" else "-- & --"
+            lines.append(f"{VARIANT_SHORT.get(v, v)} & {100 * float(r['frac_flat']):.0f}\\% & {r['n_pairs']} & {num(float(r['mean_r']))} & {num(float(r['swap_null_mean']))} & {pstr(r['p_swap'])} & {num(float(r['r_flat_as_zero']))} & {num(float(raw0[v]['mean_r']))} & {ac_} \\\\")
+        lines += ["\\bottomrule", "\\end{tabular}"]
+        tab("e5_variants", lines)
+    alt = read("e5_altdesc_rois")
+    if alt:
+        lines = ["\\begin{tabular}{llrrrrr}", "\\toprule", "ROI & descriptions & $n$ & within-clip $r$ & null & $p$ & across-clip $r$ \\\\", "\\midrule"]
+        for r in alt:
+            if r["variant"] in ("describe_then_rate", "dtr_altdesc"):
+                lab = "original" if r["variant"] == "describe_then_rate" else "alternative"
+                lines.append(f"{disp(r['roi'])} & {lab} & {r['n_clips']} & {num(float(r['r_within']))} & {num(float(r['swap_null_mean']))} & {pstr(r['p_swap'])} & {num(float(r.get('r_across', 'nan')))} \\\\")
+                mac(f"Alt_{r['variant']}_{r['roi']}", float(r["r_within"])); mac(f"AltAcross_{r['variant']}_{r['roi']}", float(r.get("r_across", "nan")))
+        lines += ["\\bottomrule", "\\end{tabular}"]
+        tab("e5_altdesc", lines)
+    sc5 = read("e5_selfconsistency5")
+    if sc5:
+        mac("SCfiveN", len(sc5), kind="int"); mac("SCfiveMedian", float(np.median([float(r["median_r_pairs"]) for r in sc5])))
+        mac("SCfivePlain", float(np.mean([float(r["plain_mean_r_pairs"]) for r in sc5]))); mac("SCfiveMin", min(float(r["plain_mean_r_pairs"]) for r in sc5)); mac("SCfiveMax", max(float(r["plain_mean_r_pairs"]) for r in sc5))
+        mac("SCfiveFlatTzero", float(np.mean([float(r["n_flat_rois_T0"]) for r in sc5]))); mac("SCfiveFlatMean", float(np.mean([float(r["n_flat_rois_sample_mean"]) for r in sc5])))
+    sm = read("e5_sample_mean")
+    if sm:
+        lines = ["\\begin{tabular}{lrrrrr}", "\\toprule", "predictor & $n$ & flat & pooled $r$ & null & $p$ \\\\", "\\midrule"]
+        for r in sm:
+            lines.append(f"{r['predictor']} & {r['n_clips']} & {100 * float(r['frac_flat']):.0f}\\% & {num(float(r['mean_r']))} & {num(float(r['swap_null_mean']))} & {pstr(r['p_swap'])} \\\\")
+            key = "Tzero" if r["predictor"].startswith("temperature") else ("MeanFive" if r["predictor"].startswith("mean") else None)
+            if key:
+                mac(f"SampleMean_r_{key}", float(r["mean_r"])); mac(f"SampleMean_p_{key}", float(r["p_swap"]), kind="p"); mac(f"SampleMean_flat_{key}", 100 * float(r["frac_flat"]), 0)
+        singles = [float(r["mean_r"]) for r in sm if r["predictor"].startswith("single")]
+        if singles:
+            mac("SampleMeanSinglesMean", float(np.mean(singles)))
+        lines += ["\\bottomrule", "\\end{tabular}"]
+        tab("e5_sample_mean", lines)
+    t60 = read("e5_tribe60_rois")
+    if t60:
+        labels = sorted(set(r["label"] for r in t60), key=lambda l: [r["label"] for r in t60].index(l))
+        lines = ["\\begin{tabular}{l" + "r" * len(labels) + "}", "\\toprule", "ROI & " + " & ".join(hdr(l) for l in labels) + " \\\\", "\\midrule"]
+        by = {l: {r["roi"]: r for r in t60 if r["label"] == l} for l in labels}
+        for roi in ROI_IDS:
+            lines.append(f"{disp(roi)} & " + " & ".join(num(float(by[l][roi]["r_analysed_window"])) for l in labels) + " \\\\")
+        lines.append("\\midrule"); lines.append("mean & " + " & ".join(num(float(np.mean([float(by[l][roi]["r_analysed_window"]) for roi in ROI_IDS]))) for l in labels) + " \\\\")
+        lines += ["\\bottomrule", "\\end{tabular}"]
+        tab("e5_tribe60_rois", lines)
+        for i, l in enumerate(labels):
+            vals = [float(by[l][roi]["r_analysed_window"]) for roi in ROI_IDS]
+            mac(f"TsixtyAgree_{i}", float(np.mean(vals))); mac(f"TsixtyAgreeMin_{i}", min(vals))
+            aud = [float(by[l][roi]["r_analysed_window"]) for roi in GROUPS["auditory"]]; mac(f"TsixtyAgreeAud_{i}", float(np.mean(aud)))
+            lang = [float(by[l][roi]["r_analysed_window"]) for roi in GROUPS["language_sts"]]; mac(f"TsixtyAgreeLang_{i}", float(np.mean(lang)))
+    on = read("e5_tribe60_onset")
+    if on:
+        mac("TsixtyOnsetFirstFive", float(np.mean([float(r["z_central_of_60s"]) for r in on[:5]])))
+        mac("TthirtyOnsetFirstFive", float(np.mean([float(r["z_30s_run"]) for r in on[:5]])))
+        mac("TsixtyEndTwo", float(np.mean([float(r["z_central_of_60s"]) for r in on[-2:]]))); mac("TthirtyEndTwo", float(np.mean([float(r["z_30s_run"]) for r in on[-2:]])))
+    for name, prefix in (("e5_tribe60_e1", "Tsixty"), ("e5_tribe_lt_e1", "Tlt")):
+        rows = read(name)
+        if rows:
+            lines = ["\\begin{tabular}{llrrrrr}", "\\toprule", "TRIBE~v2 target & VLM transform & $n$ & pooled $r$ & null & $p$ & language/STS $r$ \\\\", "\\midrule"]
+            for r in rows:
+                lines.append(f"{TARGET_SHORT.get(r['target'], r['target'])} & {r['setting']} & {r['n_clips']} & {num(float(r['mean_r']))} & {num(float(r['swap_null_mean']))} & {pstr(r['p_swap'])} & {num(float(r['r_language_sts']))} \\\\")
+                key = r["target"].replace("60s:", "").replace(": ", "_").replace(" ", "").replace("all30s", "all")
+                mac(f"{prefix}_r_{key}_{r['setting']}", float(r["mean_r"])); mac(f"{prefix}_p_{key}_{r['setting']}", float(r["p_swap"]), kind="p")
+                for g in GROUPS:
+                    mac(f"{prefix}_{g}_{key}_{r['setting']}", float(r[f"r_{g}"]))
+            lines += ["\\bottomrule", "\\end{tabular}"]
+            tab(name, lines)
+    for name, prefix in (("e5_tribe60_across", "TsixtyAcross"), ("e5_tribe_lt_across", "TltAcross"), ("e5_vlm_variants_across", "VarAcross")):
+        rows = read(name)
+        if rows:
+            for lab in sorted(set(r["label"] for r in rows)):
+                sub = [r for r in rows if r["label"] == lab]
+                key = lab.replace("60s:", "").replace(": ", "_").replace(" ", "")
+                mac(f"{prefix}_mean_{key}", float(np.mean([float(r["r_across"]) for r in sub])))
+                mac(f"{prefix}_nfdr_{key}", int(sum(int(r["sig_p_fdr"]) for r in sub)), kind="int")
+                mac(f"{prefix}_nfdrpartial_{key}", int(sum(int(r["sig_p_fdr_partial"]) for r in sub)), kind="int")
+                for r in sub:
+                    mac(f"{prefix}_{key}_{r['roi']}", float(r["r_across"]))
+    lt = read("e5_tribe_lt_rois")
+    if lt:
+        labels = sorted(set(r["label"] for r in lt), key=lambda l: [r["label"] for r in lt].index(l))
+        for i, l in enumerate(labels):
+            vals = [float(r["r_analysed_window"]) for r in lt if r["label"] == l]
+            mac(f"TltAgree_{i}", float(np.mean(vals))); mac(f"TltAgreeMin_{i}", min(vals))
+            lang = [float(r["r_analysed_window"]) for r in lt if r["label"] == l and r["roi"] in GROUPS["language_sts"]]; mac(f"TltAgreeLang_{i}", float(np.mean(lang)))
+            aud = [float(r["r_analysed_window"]) for r in lt if r["label"] == l and r["roi"] in GROUPS["auditory"]]; mac(f"TltAgreeAud_{i}", float(np.mean(aud)))
+        lines = ["\\begin{tabular}{l" + "r" * len(labels) + "}", "\\toprule", "ROI & " + " & ".join(hdr(l) for l in labels) + " \\\\", "\\midrule"]
+        by = {l: {r["roi"]: r for r in lt if r["label"] == l} for l in labels}
+        for roi in ROI_IDS:
+            lines.append(f"{disp(roi)} & " + " & ".join(num(float(by[l][roi]["r_analysed_window"])) for l in labels) + " \\\\")
+        lines += ["\\bottomrule", "\\end{tabular}"]
+        tab("e5_tribe_lt_rois", lines)
+    summ = jload("e5_tribe_lt_summary")
+    if summ:
+        mac("TltNHalluc", int(summ["n_hallucinated_nonspeech"]), kind="int"); mac("TltN", int(summ["n_clips"]), kind="int")
 
 
 if __name__ == "__main__":

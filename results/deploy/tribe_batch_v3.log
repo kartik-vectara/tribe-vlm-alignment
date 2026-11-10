@@ -1,0 +1,4 @@
+deployment 322p962
+Tue Nov 10 13:46:02 PST 2026
+=== 60 s clips, 4 conditions (ROI means), vertices for audio-masked
+elephants_dream: attempt 1 failed: HTTPSConnectionPool(host='model-3mz1k1zw.api.baseten.co', port=443): Read timed out.

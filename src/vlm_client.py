@@ -69,7 +69,7 @@ def _log_usage(row: dict):
         w.writerow(row)
 
 
-def chat(messages: list[dict], *, max_tokens: int, temperature: float = 0.0, schema: dict | None = None,
+def chat(messages: list[dict], *, max_tokens: int, temperature: float = 0.0, schema: dict | None = None, model: str | None = None,
          json_mode: bool = True, tag: str = "", session: str | None = None, seed: int | None = None,
          max_attempts: int = 2, use_cache: bool = True) -> dict:
     """Return {"content": parsed_json_or_text, "usage": ..., "cached": bool, "key": ...}.
@@ -79,13 +79,14 @@ def chat(messages: list[dict], *, max_tokens: int, temperature: float = 0.0, sch
     Raises RuntimeError after `max_attempts` schema failures.
     """
     body = {
-        "model": MODEL,
+        "model": model or MODEL,
         "messages": messages,
         "max_tokens": max_tokens,
         "temperature": temperature,
         "reasoning_effort": "none",
-        "chat_template_args": {"enable_thinking": False},
     }
+    if (model or MODEL).startswith("zai-org/"):
+        body["chat_template_args"] = {"enable_thinking": False}   # GLM-specific; other models reject unknown template args
     if json_mode:
         body["response_format"] = {"type": "json_object"}
     if seed is not None:

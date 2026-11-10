@@ -12,6 +12,13 @@ Optional:
         video_only, audio_only, text_only
         A masked modality is replaced by zeros in the encoder input, which is exactly what TRIBE's
         training-time modality dropout (p = 0.3 in the released config) does.
+  "transcript_words": [{"w": str, "s": float, "e": float}, ...]
+        Use these word timings instead of running WhisperX (e.g. to give TRIBE exactly the transcript
+        another model saw). Words are grouped into pseudo-sentences at pauses > 0.8 s or every 15 words.
+        An empty list = no speech.
+  "roi_masks_b64": base64 of np.packbits(bool array (n_rois, 20484))   -> "roi_means": {cond: (T, n_rois) lists}
+  "return_vertices": true | false | [conditions]   which conditions include the full (T, 20484) array
+        (a 60 s clip x 4 conditions is ~13 MB of base64 and does not get through the sync gateway)
   "format": "json"                    nested lists instead of base64 float16 .npy
   "stream": false                     plain JSON response (only for inputs you know finish quickly)
 
@@ -65,13 +72,41 @@ CONDITIONS = {
 }
 
 
+_INJECTED_WORDS = None   # set per request when the caller supplies transcript_words
+
+
+def _words_to_tribe_df(words):
+    """[{w, s, e}] -> TRIBE word-event DataFrame with sentence / sequence_id fields."""
+    import pandas as pd
+
+    rows, sent, sid, last_end = [], [], 0, None
+    groups = []
+    for w in sorted(words, key=lambda x: float(x["s"])):
+        if sent and (float(w["s"]) - last_end > 0.8 or len(sent) >= 15):
+            groups.append(sent); sent = []
+        sent.append(w); last_end = float(w["e"])
+    if sent:
+        groups.append(sent)
+    for sid, g in enumerate(groups):
+        sentence = " ".join(str(x["w"]).replace('"', "") for x in g)
+        for x in g:
+            rows.append({"text": str(x["w"]).replace('"', ""), "start": float(x["s"]),
+                         "duration": max(float(x["e"]) - float(x["s"]), 0.05), "sequence_id": sid, "sentence": sentence})
+    return pd.DataFrame(rows, columns=["text", "start", "duration", "sequence_id", "sentence"])
+
+
 def _transcript_from_audio(wav_filename: Path, language: str):
     """Drop-in for tribev2.eventstransforms.ExtractWordsFromAudio._get_transcript_from_audio.
 
     Same CLI call as upstream, but uses the WhisperX binary baked into the image instead of
     `uvx whisperx` (no network / env build on a cold start) and the BDN-mounted large-v3 weights.
+    If the request supplied transcript_words, those are used instead (no WhisperX run).
     """
     import pandas as pd
+
+    if _INJECTED_WORDS is not None:
+        logger.info("using %d injected transcript words instead of WhisperX", len(_INJECTED_WORDS))
+        return _words_to_tribe_df(_INJECTED_WORDS)
 
     language_codes = dict(english="en", french="fr", spanish="es", dutch="nl", chinese="zh")
     if language not in language_codes:
@@ -316,6 +351,14 @@ class Model:
             raise ValueError(f"Unknown conditions {bad}; choose from {list(CONDITIONS)}")
 
         workdir = Path(tempfile.mkdtemp(prefix="tribe_req_"))
+        roi_masks = None
+        if model_input.get("roi_masks_b64"):
+            packed = np.frombuffer(base64.b64decode(model_input["roi_masks_b64"]), dtype=np.uint8)
+            n_rois = int(model_input.get("n_rois", 0))
+            roi_masks = np.unpackbits(packed)[: n_rois * 20484].reshape(n_rois, 20484).astype(bool)
+        rv = model_input.get("return_vertices", True)
+        global _INJECTED_WORDS
+        _INJECTED_WORDS = model_input.get("transcript_words")
         try:
             t0 = time.time()
             kwargs = self._materialize_input(model_input, workdir)
@@ -354,12 +397,16 @@ class Model:
                     ]
                 elif list(preds.shape) != out["shape"]:
                     raise RuntimeError(f"{cond}: shape {preds.shape} != {out['shape']}")
-                out[key][cond] = self._encode(preds, model_input.get("format"))
+                if roi_masks is not None:
+                    out.setdefault("roi_means", {})[cond] = np.stack([preds[:, m].mean(1) for m in roi_masks], 1).astype(np.float32).tolist()
+                if rv is True or (isinstance(rv, list) and cond in rv):
+                    out[key][cond] = self._encode(preds, model_input.get("format"))
                 logger.info("condition %s done: shape %s in %.1fs", cond, preds.shape,
                             out["timing"]["predict_s"][cond])
             out["timing"]["total_s"] = round(time.time() - t0, 1)
             return out
         finally:
+            _INJECTED_WORDS = None
             shutil.rmtree(workdir, ignore_errors=True)
             if torch.cuda.is_available():
                 torch.cuda.empty_cache()
