@@ -1,2 +1,10 @@
 \section{Conclusion}
-PLACEHOLDER CONCLUSION (written after the main run).
+A general-purpose VLM asked to rate cortical regions from one-line functional descriptions partly
+simulates a state-of-the-art fMRI encoding model: well for auditory, anterior temporal and
+default-mode time courses that follow slow content changes, poorly for early visual dynamics, and not
+at all for the fusiform face area, whose TRIBE~v2 predictions do not follow the presence of faces as the
+VLM (and the textbook) expect. A learned mapping from VLM annotations recovers language-related and
+face-area signal but is beaten by five low-level image and sound features on average, and CLIP
+embeddings do not generalise across \NClipsMain{} clips. None of the four preregistered hypotheses was supported in
+full (H1 reversed, H2 and H3 only in part, H4 in direction but not in size); the regional pattern, the modality analysis and the cost accounting
+are the contribution. The protocol is fully scripted and re-runs for \$0 from cached responses.

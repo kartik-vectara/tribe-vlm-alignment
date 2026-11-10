@@ -10,7 +10,6 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from sklearn.linear_model import RidgeCV
 from sklearn.model_selection import GroupKFold
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
@@ -49,12 +48,38 @@ def build(clips: list[str], keys: list[str], delays: list[int] | None, condition
     return np.vstack(Xs), np.vstack(Ys), np.array(G)
 
 
+def _ridge_grid(Xtr, Ytr, Xte, alphas):
+    """Ridge predictions for every alpha at once (SVD of the standardised training design).
+    Returns {alpha: (n_te, n_targets)}; intercept handled by centring on the training set."""
+    mu, sd = Xtr.mean(0), Xtr.std(0) + 1e-8
+    Xtr = (Xtr - mu) / sd; Xte = (Xte - mu) / sd
+    ymu = Ytr.mean(0); Ytr = Ytr - ymu
+    U, s_, Vt = np.linalg.svd(Xtr, full_matrices=False)
+    UtY = U.T @ Ytr
+    out = {}
+    for a in alphas:
+        W = Vt.T @ ((s_ / (s_ ** 2 + a))[:, None] * UtY)
+        out[a] = Xte @ W + ymu
+    return out
+
+
 def cv_predict(X, Y, groups, n_splits: int, alphas) -> np.ndarray:
-    pred = np.zeros_like(Y)
+    """Leave-clip-out predictions. The ridge penalty is chosen per outer fold by an inner
+    leave-clip-out CV on the training clips (mean validation r over targets), so that the within-clip
+    autocorrelation can never make a small alpha look good (sklearn's RidgeCV uses efficient LOO over
+    *samples*, which is not group-aware and overfits badly here)."""
+    pred = np.zeros_like(Y, dtype=float)
+    alphas = [float(a) for a in alphas]
     for tr, te in GroupKFold(n_splits=n_splits).split(X, Y, groups):
-        mu, sd = X[tr].mean(0), X[tr].std(0) + 1e-8
-        model = RidgeCV(alphas=alphas, alpha_per_target=False).fit((X[tr] - mu) / sd, Y[tr])
-        pred[te] = model.predict((X[te] - mu) / sd)
+        gtr = groups[tr]
+        n_inner = min(3, len(np.unique(gtr)))
+        score = {a: [] for a in alphas}
+        for itr, ite in GroupKFold(n_splits=n_inner).split(X[tr], Y[tr], gtr):
+            preds = _ridge_grid(X[tr][itr], Y[tr][itr], X[tr][ite], alphas)
+            for a in alphas:
+                score[a].append(np.nanmean(st.columnwise_pearson(preds[a], Y[tr][ite])))
+        best = max(alphas, key=lambda a: np.mean(score[a]))
+        pred[te] = _ridge_grid(X[tr], Y[tr], X[te], [best])[best]
     return pred
 
 

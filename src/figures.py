@@ -161,7 +161,7 @@ def fig_rdm():
 def fig_e4():
     rows = read("e4_localizer")
     contrasts = ["faces", "scenes", "bodies", "text"]; targets = {"faces": "FFA", "scenes": "PPA", "bodies": "LOC", "text": "VWFA"}
-    fig, axes = plt.subplots(2, 4, figsize=(7.0, 3.2), sharey="row")
+    fig, axes = plt.subplots(2, 4, figsize=(7.0, 4.2), sharey="row")
     for j, c in enumerate(contrasts):
         for i, src in enumerate(["tribe", "vlm"]):
             sub = [r for r in rows if r["contrast"] == c and r["source"] == src]
@@ -170,7 +170,7 @@ def fig_e4():
             ax.bar(range(len(sub)), vals, color=[OI["red"] if r["roi"] == targets[c] else ("0.6" if src == "tribe" else OI["orange"]) for r in sub])
             for k, r in enumerate(sub):
                 ax.plot([k, k], [float(r["ci_lo"]), float(r["ci_hi"])], color="k", lw=0.4)
-            ax.axhline(0, color="k", lw=0.5); ax.set_xticks(range(len(sub))); ax.set_xticklabels([r["roi"] for r in sub], rotation=90, fontsize=4.5)
+            ax.axhline(0, color="k", lw=0.5); ax.set_xticks(range(len(sub))); ax.set_xticklabels([r["roi"] for r in sub], rotation=90, fontsize=6)
             if i == 0:
                 ax.set_title(f"{c} (target {targets[c]})", fontsize=7)
             if j == 0:

@@ -40,7 +40,7 @@ rois:
 analysis:
   lags_s: [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6]   # chosen on the pilot only
   cv: {kind: group_kfold_by_clip, n_splits: 5}
-  ridge_alphas: [0.1, 1, 10, 100, 1000, 10000, 100000]
+  ridge_alphas: [1, 10, 100, 1000, 10000, 100000, 1000000, 10000000]   # chosen per outer fold by inner leave-clip-out CV
   fir_delays_tr: [0, 1, 2, 3, 4]
   n_permutations: 1000
   n_bootstrap: 2000

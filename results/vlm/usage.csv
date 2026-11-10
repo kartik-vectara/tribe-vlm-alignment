@@ -141,3 +141,6 @@ timestamp_utc,tag,cache_key,prompt_tokens,cached_tokens,image_tokens,completion_
 2026-11-10T17:59:26+00:00,sattriya_dance__describe_then_rate__sc1:0-10,e20826802919b58f80beb5b1001caaef,2185,0,720,1986,14,stop,0.0013207,28.41,1,1
 2026-11-10T17:59:42+00:00,sattriya_dance__describe_then_rate__sc1:10-20,a930bf48ed655106452f6d19432cce38,2185,0,720,1987,14,stop,0.0013212,16.28,1,1
 2026-11-10T17:59:56+00:00,sattriya_dance__describe_then_rate__sc1:20-30,ec129fbdbd1ad2cd98d1cb68108ca710,2185,1280,720,1996,13,stop,0.0011721,13.82,1,1
+2026-11-10T19:10:46+00:00,schumann__describe_then_rate:0-10,e485086316ccae4adcdcb0d841fd88af,2185,0,720,1967,0,stop,0.0013112,16.89,1,1
+2026-11-10T19:11:04+00:00,schumann__describe_then_rate:10-20,5eb199edeedb45a51ee5016cc846f44d,2185,0,720,1991,16,stop,0.0013232,17.65,1,1
+2026-11-10T19:11:17+00:00,schumann__describe_then_rate:20-30,4aea63beffaf7a291f2ec3deff951bf1,2185,1280,720,1977,0,stop,0.0011626,13.09,1,1

@@ -1,1 +1,17 @@
-PLACEHOLDER ABSTRACT (written after the main results). Headline numbers will cite \EoneMeanR{} and the E2 summary.
+TRIBE~v2 is a trimodal brain-encoding model that predicts average-subject fMRI responses to video on
+the cortical surface. We ask whether a general-purpose vision--language model (GLM-5.3-Flash) that has
+never seen fMRI can simulate it. On \NClipsMain{} openly licensed 30\,s clips, the VLM saw 0.5\,Hz frames
+and a transcript and returned, per second, ratings of 21 cortical regions from one-line functional
+descriptions, 30 content annotations and a description; TRIBE~v2 ran on a dedicated single-L4
+deployment in trimodal and no-audio conditions. Zero-shot, the VLM's ratings correlated with TRIBE~v2's
+no-audio ROI time courses at $r=\EoneMeanR$ within clips on average (\EoneNSig/21 ROIs significant),
+best in auditory (\EoneGroupAuditory) and language/STS cortex (\EoneGroupLanguageSts) and worst in
+category-selective visual areas (\EoneGroupCategorySelective; FFA \EoneRFFA), the opposite of our
+preregistered H1. Leave-clip-out ridge regression from VLM annotations reached $r=\EtwoROIVlmAnn$ over
+ROIs, below five low-level features (\EtwoROILowLevel) but above CLIP embeddings (\EtwoROIClipEmb),
+with the VLM's advantage confined to language-related cortex and FFA. Representational similarity
+between the models was negligible ($\rho\le\EthreeVlmAnn$). An in-silico localizer shows TRIBE~v2
+responding to VLM-annotated scenes, bodies and text in the expected regions but not to faces in the
+fusiform. Removing audio from TRIBE~v2 changed agreement little; withholding the transcript from the
+VLM mainly hurt auditory-cortex agreement. All results are model-to-model. Total cost: \$\TribeUSD{}
+GPU time, \$\GlmUSD{} tokens.

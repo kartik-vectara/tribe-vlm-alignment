@@ -38,6 +38,6 @@ TRIBE conditions from one feature extraction) are described in \cref{sec:methods
 (1)~A preregistered, fully scripted protocol for comparing a VLM with an fMRI encoding model, with every
 number in this paper generated from result files. (2)~Zero-shot results: a VLM rating cortical regions
 from functional descriptions correlates with TRIBE~v2 within clips at $r=\EoneMeanR$ on average over
-21 ROIs, with a clear regional pattern. (3)~Learned results: VLM annotations and descriptions predict
-TRIBE~v2 better than low-level features in high-level cortex but fall short of a CLIP image embedding
-overall. (4)~A quantification of how much of TRIBE~v2's signal depends on audio the VLM cannot access.
+21 ROIs, with a clear regional pattern. (3)~Learned results: a leave-clip-out mapping from VLM annotations recovers language-related and
+face-area signal but is beaten on average by five low-level image and sound features, while CLIP image
+embeddings do not generalise across \NClipsMain{} clips. (4)~A quantification of how much of TRIBE~v2's signal depends on audio the VLM cannot access.

@@ -1,3 +1,54 @@
 \section{Discussion}
 \label{sec:discussion}
-PLACEHOLDER DISCUSSION (written after the main run).
+
+\paragraph{What ``simulable'' means here.} A region is simulable in our sense if a model that has
+never seen fMRI can reproduce the time course that the encoding model predicts for it, either by
+being asked directly (E1) or through a light-weight mapping (E2). On that definition the answer is
+regional and depends on the route. Asked directly, GLM-5.3-Flash is a fair simulator of TRIBE~v2's
+auditory and anterior-temporal/STS responses ($r\approx0.5$ within clips), a modest one of V1,
+precuneus, TPJ and motor cortex ($r\approx0.3$--$0.4$), and not a simulator of the category-selective
+ventral areas at all. Through a learned mapping, its annotations carry the most information about
+language-related cortex and FFA, while five low-level features remain the best predictor of early
+visual cortex and of the average vertex.
+
+\paragraph{Why auditory cortex, when the VLM cannot hear?} The best zero-shot ROIs are the ones for
+which the stimulus category is readable from the transcript and the scene: whether anyone is speaking,
+whether musicians are playing, whether a shot is silent. TRIBE~v2's auditory predictions on 30\,s
+clips are dominated by exactly these slow on/off changes, so a model that knows \emph{that} there is
+sound tracks them even without knowing \emph{what} it sounds like. Removing the transcript lowered the
+A1 agreement more than the language-ROI agreement (H2), which fits this reading. It also fits H4: the
+no-audio TRIBE~v2 condition differs little from the trimodal one at the ROI level, so audio-free input
+is not what limits the VLM.
+
+\paragraph{Why not the face area?} The category-selective result is the clearest negative. The VLM's
+face rating is a textbook localizer: it jumps when a face appears and is flat otherwise, and it drives
+its own FFA rating almost perfectly (E4). TRIBE~v2's fusiform prediction does not follow the VLM's
+face annotation (E4, rank \EfourFacesTribeRank{} of 21), and its FFC time courses are better explained
+by low-level features than by any VLM output (E2). Two readings are possible and we cannot separate
+them: TRIBE~v2's average-subject FFC prediction may carry little face-specific information on these
+clips (many are animated, black-and-white or low-resolution faces), or its fusiform response may be
+driven by image statistics the VLM's symbolic output does not encode. Either way, a symbolic
+description of ``what is in the picture'' is not what an encoding model's ventral stream responds to,
+at this temporal resolution.
+
+\paragraph{Zero-shot vs.\ learned.} The two routes rank the ROIs similarly (auditory and language
+cortex high, ventral category areas low), but the zero-shot route achieves higher correlations in its
+best regions than any learned mapping, because the VLM's prior about what a region does acts as a
+strong, well-regularised model that \NClipsMain{} training clips cannot match. Conversely, the learned
+route is the only one that recovers anything in FFA. The VLM's own ROI ratings used as regression
+features (\EtwoROIVlmRoi{} mean $r$) are the best VLM-derived predictor of early visual cortex,
+suggesting that the ratings encode a usable ``visual intensity'' signal even where the direct
+correlation is low.
+
+\paragraph{The modality gap and the ceiling.} Three ceilings bound these numbers: the VLM's own
+sampling noise (self-consistency $r=\SelfConsistencyR$ at $T=0.7$), the flat ratings it gives on
+static clips (\EoneFlatFrac\% of clip$\times$ROI pairs), and the 0.5\,Hz frame sampling. The
+agreement in the best ROIs is close to the first ceiling, so better prompting or more samples per
+window would be the first thing to try. More clips would mostly help E2, whose high-dimensional
+feature sets are starved at $n=\NClipsMain$.
+
+\paragraph{Cost.} The study cost \$\TribeUSD{} of GPU time and \$\GlmUSD{} of tokens for
+\VideoMinutes{} minutes of video. The VLM side is nearly free (\$\GlmUSDPerVideoMin{} per minute of
+video for all variants and ablations); the encoding-model side is dominated by cold starts and
+transcription rather than by the encoder itself. A larger replication would therefore be limited by
+the GPU-minutes of the reference model, not by the VLM.

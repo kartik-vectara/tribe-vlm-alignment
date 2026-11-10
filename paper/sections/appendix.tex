@@ -12,7 +12,7 @@ JSON schema used for validation (for a 5-frame window):
 
 \section{ROI definitions}
 \label{app:rois}
-\begin{table}[h]
+\begin{table}[H]
   \centering\scriptsize
   \caption{Functional ROIs as unions of HCP-MMP1 parcels on fsaverage5 (both hemispheres unless noted).}
   \label{tab:rois}
@@ -21,18 +21,11 @@ JSON schema used for validation (for a 5-frame window):
 
 \section{Stimuli}
 \label{app:clips}
-\begin{table}[h]
-  \centering\scriptsize
-  \caption{Clips, licences and attributions. Each source is a Wikimedia Commons file; the manifest
-  (\texttt{data/clips/manifest.csv}) has the file-page URL, the download URL and the start time of the
-  30\,s excerpt.}
-  \label{tab:clips}
-  \input{../results/tables/clips.tex}
-\end{table}
+{\scriptsize\input{../results/tables/clips.tex}}
 
 \section{Per-ROI results}
 \label{app:perroi}
-\begin{table}[h]
+\begin{table}[H]
   \centering\scriptsize
   \caption{E1 per ROI (main clips). $r$: Fisher-z mean of within-clip Pearson correlations with
   bootstrap 95\% CI; $\rho$: Spearman; trimodal: against the full TRIBE~v2 condition; $^*$: significant

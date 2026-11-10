@@ -82,6 +82,12 @@ def vlm_roi(clip_id: str, variant: str | None = None, suffix: str = "") -> np.nd
     return a
 
 
+def vlm_roi_rated(clip_id: str, variant: str | None = None, suffix: str = "") -> np.ndarray | None:
+    """Ratings at the rated (0.5 Hz) times only, before interpolation."""
+    r = vlm_run(clip_id, variant or CFG["vlm"]["prompt_variant"], suffix)
+    return None if r is None else np.array(r["roi_rated"], float)
+
+
 def vlm_ann(clip_id: str, variant: str | None = None, suffix: str = "") -> np.ndarray | None:
     r = vlm_run(clip_id, variant or CFG["vlm"]["prompt_variant"], suffix)
     return None if r is None else np.array(r["ann"], float)

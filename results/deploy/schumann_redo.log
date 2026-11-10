@@ -1,0 +1,6 @@
+Tue Nov 10 11:10:21 PST 2026
+schumann      30.0s  15 frames  2.1 MB
+schumann         en (0.50)   0 words: ''
+schumann__describe_then_rate                     prompt= 6555 cached= 1280 out= 5935
+schumann: {'full': (30, 20484), 'noaudio': (30, 20484)} words=2 server={'events_s': 86.7, 'predict_s': {'full': 183.2, 'noaudio': 2.0}, 'total_s': 271.9} client=273.6s
+Tue Nov 10 11:15:51 PST 2026

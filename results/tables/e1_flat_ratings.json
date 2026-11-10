@@ -1,0 +1,31 @@
+{
+ "n_pairs": 504,
+ "n_flat": 112,
+ "frac_flat": 0.2222222222222222,
+ "per_clip": {
+  "alinejad": 1,
+  "hickel": 0,
+  "elephants_dream": 1,
+  "sintel": 1,
+  "molly_dance": 4,
+  "sattriya_dance": 9,
+  "boxing_1947": 5,
+  "football_u17": 5,
+  "nature_norway": 5,
+  "antarctica": 6,
+  "france_1895": 8,
+  "pancakes": 1,
+  "mayonnaise": 8,
+  "bbb_credits": 3,
+  "offside": 0,
+  "kittens": 7,
+  "capercaillie": 5,
+  "big_buck_bunny": 2,
+  "schumann": 7,
+  "beethoven": 15,
+  "green_spaces": 0,
+  "dutch_cities": 0,
+  "monorail": 11,
+  "earth_timelapse": 8
+ }
+}

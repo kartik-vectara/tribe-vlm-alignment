@@ -3,3 +3,30 @@ tears_of_steel: {'full': (30, 20484), 'noaudio': (30, 20484)} words=45 server={'
 high_falls: {'full': (30, 20484), 'noaudio': (30, 20484)} words=11 server={'events_s': 73.0, 'predict_s': {'full': 182.6, 'noaudio': 1.8}, 'total_s': 257.4} client=260.3s
 pasta: {'full': (30, 20484), 'noaudio': (30, 20484)} words=93 server={'events_s': 72.8, 'predict_s': {'full': 178.9, 'noaudio': 1.9}, 'total_s': 253.7} client=255.1s
 PILOT_DONE
+schumann: attempt 1 failed: TRIBE server error: RuntimeError: Ratio of unmatched words is 0.3333 on 3 words while AddSentenceToWords.max_unmatched_ratio=0.05
+schumann: attempt 2 failed: TRIBE server error: RuntimeError: Ratio of unmatched words is 0.3333 on 3 words while AddSentenceToWords.max_unmatched_ratio=0.05
+alinejad: {'full': (30, 20484), 'noaudio': (30, 20484)} words=70 server={'events_s': 74.7, 'predict_s': {'full': 178.6, 'noaudio': 1.8}, 'total_s': 255.2} client=256.9s
+hickel: {'full': (30, 20484), 'noaudio': (30, 20484)} words=54 server={'events_s': 74.7, 'predict_s': {'full': 179.7, 'noaudio': 1.8}, 'total_s': 256.3} client=257.8s
+elephants_dream: {'full': (30, 20484), 'noaudio': (30, 20484)} words=27 server={'events_s': 74.4, 'predict_s': {'full': 177.0, 'noaudio': 1.8}, 'total_s': 253.3} client=255.2s
+sintel: {'full': (30, 20484), 'noaudio': (30, 20484)} words=34 server={'events_s': 73.6, 'predict_s': {'full': 172.9, 'noaudio': 1.8}, 'total_s': 248.2} client=249.7s
+molly_dance: {'full': (30, 20484), 'noaudio': (30, 20484)} words=0 server={'events_s': 68.6, 'predict_s': {'full': 151.3, 'noaudio': 1.4}, 'total_s': 221.4} client=223.4s
+sattriya_dance: {'full': (30, 20484), 'noaudio': (30, 20484)} words=0 server={'events_s': 67.4, 'predict_s': {'full': 151.7, 'noaudio': 1.5}, 'total_s': 220.6} client=222.2s
+boxing_1947: {'full': (30, 20484), 'noaudio': (30, 20484)} words=0 server={'events_s': 69.1, 'predict_s': {'full': 147.7, 'noaudio': 1.5}, 'total_s': 218.3} client=220.3s
+football_u17: {'full': (30, 20484), 'noaudio': (30, 20484)} words=2 server={'events_s': 74.2, 'predict_s': {'full': 180.6, 'noaudio': 1.9}, 'total_s': 256.7} client=258.4s
+nature_norway: {'full': (30, 20484), 'noaudio': (30, 20484)} words=2 server={'events_s': 70.7, 'predict_s': {'full': 180.6, 'noaudio': 1.8}, 'total_s': 253.1} client=255.2s
+antarctica: {'full': (30, 20484), 'noaudio': (30, 20484)} words=0 server={'events_s': 69.7, 'predict_s': {'full': 151.8, 'noaudio': 1.5}, 'total_s': 223.0} client=224.4s
+france_1895: {'full': (30, 20484), 'noaudio': (30, 20484)} words=0 server={'events_s': 70.3, 'predict_s': {'full': 152.4, 'noaudio': 1.4}, 'total_s': 224.2} client=226.0s
+pancakes: {'full': (30, 20484), 'noaudio': (30, 20484)} words=4 server={'events_s': 74.9, 'predict_s': {'full': 180.9, 'noaudio': 1.8}, 'total_s': 257.6} client=259.4s
+mayonnaise: {'full': (30, 20484), 'noaudio': (30, 20484)} words=0 server={'events_s': 71.7, 'predict_s': {'full': 159.0, 'noaudio': 1.5}, 'total_s': 232.2} client=269.3s
+bbb_credits: {'full': (30, 20484), 'noaudio': (30, 20484)} words=2 server={'events_s': 76.8, 'predict_s': {'full': 152.8, 'noaudio': 1.8}, 'total_s': 231.5} client=233.2s
+offside: {'full': (30, 20484), 'noaudio': (30, 20484)} words=74 server={'events_s': 80.5, 'predict_s': {'full': 180.6, 'noaudio': 1.9}, 'total_s': 263.0} client=264.8s
+kittens: {'full': (30, 20484), 'noaudio': (30, 20484)} words=0 server={'events_s': 76.8, 'predict_s': {'full': 151.9, 'noaudio': 1.6}, 'total_s': 230.3} client=231.8s
+capercaillie: {'full': (30, 20484), 'noaudio': (30, 20484)} words=21 server={'events_s': 81.7, 'predict_s': {'full': 182.7, 'noaudio': 1.9}, 'total_s': 266.3} client=268.6s
+big_buck_bunny: {'full': (30, 20484), 'noaudio': (30, 20484)} words=3 server={'events_s': 82.6, 'predict_s': {'full': 179.8, 'noaudio': 1.9}, 'total_s': 264.3} client=268.1s
+beethoven: {'full': (30, 20484), 'noaudio': (30, 20484)} words=1 server={'events_s': 77.5, 'predict_s': {'full': 181.8, 'noaudio': 1.9}, 'total_s': 261.2} client=262.6s
+green_spaces: {'full': (30, 20484), 'noaudio': (30, 20484)} words=58 server={'events_s': 83.4, 'predict_s': {'full': 182.3, 'noaudio': 1.9}, 'total_s': 267.6} client=271.0s
+dutch_cities: {'full': (30, 20484), 'noaudio': (30, 20484)} words=99 server={'events_s': 84.2, 'predict_s': {'full': 189.3, 'noaudio': 2.1}, 'total_s': 275.7} client=277.6s
+monorail: {'full': (30, 20484), 'noaudio': (30, 20484)} words=13 server={'events_s': 83.1, 'predict_s': {'full': 178.3, 'noaudio': 2.0}, 'total_s': 263.4} client=270.8s
+earth_timelapse: {'full': (30, 20484), 'noaudio': (30, 20484)} words=2 server={'events_s': 85.0, 'predict_s': {'full': 153.7, 'noaudio': 1.9}, 'total_s': 240.7} client=243.7s
+MAIN_DONE
+Tue Nov 10 11:09:47 PST 2026

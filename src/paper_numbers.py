@@ -21,9 +21,21 @@ CFG = yaml.safe_load((ROOT / "configs" / "experiment.yaml").read_text())
 macros: dict[str, str] = {}
 
 
+_DIGITS = {"0": "Zero", "1": "One", "2": "Two", "3": "Three", "4": "Four", "5": "Five", "6": "Six", "7": "Seven", "8": "Eight", "9": "Nine"}
+
+
+def macro_name(name: str) -> str:
+    """'Eone_r_V1' / 'EoneR_IFG_lang' -> 'EoneRVOne', 'EoneRIFGLang': digits become words, each
+    underscore/plus-separated part is capitalised, everything else is dropped."""
+    name = name.replace("+", "_plus_")
+    parts = [p for p in re.split(r"[_\s]+", name) if p]
+    out = "".join(p[0].upper() + p[1:] for p in parts)
+    out = "".join(_DIGITS.get(ch, ch) for ch in out)
+    return re.sub(r"[^A-Za-z]", "", out)
+
+
 def mac(name: str, value, fmt="{:.2f}"):
-    name = re.sub(r"[^A-Za-z]", "", name)
-    macros[name] = fmt.format(value) if not isinstance(value, str) else value
+    macros[macro_name(name)] = fmt.format(value) if not isinstance(value, str) else value
 
 
 def read(name):
@@ -75,12 +87,12 @@ def main():
         mac("PilotVariant", ch["variant"].replace("_", "-")); mac("PilotLag", ch["lag_s"], "{:d}"); mac("PilotHRF", "HRF-convolved" if ch["hrf"] else "unconvolved"); mac("PilotMeanR", ch["mean_r"])
     pv = read("e1_pilot_variant")
     for r in pv:
-        mac(f"PilotR{r['variant']}", float(r["mean_r"]))
+        mac(f"PilotR_{r['variant']}", float(r["mean_r"]))
     e1 = read("e1_roi")
     if e1:
         rs = {r["roi"]: r for r in e1}
         for roi, r in rs.items():
-            mac(f"EoneR{roi}", float(r["r_pearson"])); mac(f"EoneCI{roi}", fmt_ci(r["r_pearson"], r["ci_lo"], r["ci_hi"]))
+            mac(f"EoneR_{roi}", float(r["r_pearson"])); mac(f"EoneCI_{roi}", fmt_ci(r["r_pearson"], r["ci_lo"], r["ci_hi"]))
         mac("EoneMeanR", np.tanh(np.mean([np.arctanh(float(r["r_pearson"])) for r in e1])))
         mac("EoneNSig", sum(int(r["sig_fdr"]) for r in e1), "{:d}")
         best = max(e1, key=lambda r: float(r["r_pearson"])); worst = min(e1, key=lambda r: float(r["r_pearson"]))
@@ -93,9 +105,9 @@ def main():
     gc = jload("e1_group_contrasts")
     for k, v in gc.items():
         if "diff" in v:
-            mac(f"Eone{k}", fmt_ci(v["diff"], v["ci_lo"], v["ci_hi"]))
+            mac(f"Eone_{k}", fmt_ci(v["diff"], v["ci_lo"], v["ci_hi"]))
         else:
-            mac(f"Eone{k}", fmt_ci(v["r"], v["ci_lo"], v["ci_hi"]))
+            mac(f"Eone_{k}", fmt_ci(v["r"], v["ci_lo"], v["ci_hi"]))
     sp = jload("e1_spatial")
     if sp:
         mac("EoneSpatial", fmt_ci(sp["r"], sp["ci_lo"], sp["ci_hi"]))
@@ -106,7 +118,7 @@ def main():
         mac("HfourAllDz", np.mean([float(r["dz_noaudio_minus_full"]) for r in h4]))
         mac("HfourNPos", sum(float(r["ci_lo"]) > 0 for r in h4), "{:d}")
         for r in aud:
-            mac(f"Hfour{r['roi']}", fmt_ci(r["dz_noaudio_minus_full"], r["ci_lo"], r["ci_hi"]))
+            mac(f"Hfour_{r['roi']}", fmt_ci(r["dz_noaudio_minus_full"], r["ci_lo"], r["ci_hi"]))
         mac("HfourMeanRFullAll", np.tanh(np.mean([np.arctanh(float(r["r_full"])) for r in h4])))
     h2 = read("e1_h2_transcript")
     if h2:
@@ -115,8 +127,8 @@ def main():
         mac("HtwoLangWith", np.tanh(np.mean([np.arctanh(float(r["r_with_transcript"])) for r in lang])))
         mac("HtwoLangWithout", np.tanh(np.mean([np.arctanh(float(r["r_without"])) for r in lang])))
         mac("HtwoN", lang[0]["n_clips"], "{}")
-        for r in lang:
-            mac(f"Htwo{r['roi']}", fmt_ci(r["dz_with_minus_without"], r["ci_lo"], r["ci_hi"]))
+        for r in h2:
+            mac(f"Htwo_{r['roi']}", fmt_ci(r["dz_with_minus_without"], r["ci_lo"], r["ci_hi"]))
     sc = read("e1_selfconsistency")
     if sc:
         mac("SelfConsistencyR", np.mean([float(r["mean_r_between_samples"]) for r in sc])); mac("SelfConsistencyN", len(sc), "{:d}")
@@ -124,7 +136,7 @@ def main():
     if ac:
         mac("AcrossClipMeanR", np.mean([float(r["r_across_clips"]) for r in ac]))
         for r in ac:
-            mac(f"Across{r['roi']}", float(r["r_across_clips"]))
+            mac(f"Across_{r['roi']}", float(r["r_across_clips"]))
     bw = jload("e1_best_worst")
     if bw:
         mac("BestClips", ", ".join(tex_escape(c) for c, _ in bw["best_clips"])); mac("WorstClips", ", ".join(tex_escape(c) for c, _ in bw["worst_clips"]))
@@ -133,35 +145,34 @@ def main():
     # ---------------- E2
     e2 = read("e2_summary")
     for r in e2:
-        key = r["feature_set"].replace("+", "plus").replace("_", "")
-        mac(f"EtwoROI{key}", float(r["mean_roi_r"])); mac(f"EtwoVtx{key}", float(r["mean_vertex_r"])); mac(f"EtwoNfeat{key}", int(r["n_features"]), "{:d}")
+        key = r["feature_set"]
+        mac(f"EtwoROI_{key}", float(r["mean_roi_r"])); mac(f"EtwoVtx_{key}", float(r["mean_vertex_r"])); mac(f"EtwoNfeat_{key}", int(r["n_features"]), "{:d}")
     h3 = jload("e2_h3_contrasts")
     for k, v in h3.items():
-        mac(f"Hthree{k}", fmt_ci(v["dz"], v["ci_lo"], v["ci_hi"]))
+        mac(f"Hthree_{k}", fmt_ci(v["dz"], v["ci_lo"], v["ci_hi"]))
     fir = read("e2_fir")
     for r in fir:
-        mac(f"FIR{r['feature_set']}", float(r["mean_roi_r"]))
+        mac(f"FIR_{r['feature_set']}", float(r["mean_roi_r"]))
     e2roi = read("e2_roi")
     if e2roi:
         for s in ("vlm_ann", "low_level", "clip_emb"):
             sub = {r["roi"]: float(r["cv_r"]) for r in e2roi if r["feature_set"] == s}
-            key = s.replace("_", "")
             for roi in ("V1", "FFA", "PPA", "A1", "IFG_lang", "PCC_Prec"):
-                mac(f"Etwo{key}{roi}", sub[roi])
+                mac(f"Etwo_{s}_{roi}", sub[roi])
 
     # ---------------- E3
     e3 = read("e3_rsa")
     for r in e3:
-        mac(f"Ethree{r['model_rdm']}", float(r["spearman_rho"])); mac(f"EthreeP{r['model_rdm']}", float(r["p_perm"]), "{:.3f}")
-        mac(f"EthreeNull{r['model_rdm']}", float(r["null_95"]))
+        mac(f"Ethree_{r['model_rdm']}", float(r["spearman_rho"])); mac(f"EthreeP_{r['model_rdm']}", float(r["p_perm"]), "{:.3f}")
+        mac(f"EthreeNull_{r['model_rdm']}", float(r["null_95"]))
     if e3:
         mac("EthreeNWindows", e3[0]["n_windows"], "{}")
     e3r = read("e3_roi_rsa")
     if e3r:
         for name in ("vlm_desc", "vlm_ann"):
             sub = [r for r in e3r if r["model_rdm"] == name]
-            mac(f"EthreeROINsig{name}", sum(int(r.get("sig_fdr", 0)) for r in sub), "{:d}")
-            b = max(sub, key=lambda r: float(r["spearman_rho"])); mac(f"EthreeROIBest{name}", tex_escape(b["roi"])); mac(f"EthreeROIBestRho{name}", float(b["spearman_rho"]))
+            mac(f"EthreeROINsig_{name}", sum(int(r.get("sig_fdr", 0)) for r in sub), "{:d}")
+            b = max(sub, key=lambda r: float(r["spearman_rho"])); mac(f"EthreeROIBest_{name}", tex_escape(b["roi"])); mac(f"EthreeROIBestRho_{name}", float(b["spearman_rho"]))
 
     # ---------------- E4
     e4 = read("e4_localizer")
@@ -169,7 +180,7 @@ def main():
         for c, target in (("faces", "FFA"), ("scenes", "PPA"), ("bodies", "LOC"), ("text", "VWFA")):
             for src in ("tribe", "vlm"):
                 r = next(x for x in e4 if x["contrast"] == c and x["source"] == src and x["roi"] == target)
-                mac(f"Efour{c}{src}", fmt_ci(r["diff_z"], r["ci_lo"], r["ci_hi"])); mac(f"Efour{c}{src}Rank", r["target_rank"], "{}")
+                mac(f"Efour_{c}_{src}", fmt_ci(r["diff_z"], r["ci_lo"], r["ci_hi"])); mac(f"Efour_{c}_{src}_rank", r["target_rank"], "{}")
 
     # ---------------- prompts for the appendix
     from src import prompts
@@ -221,13 +232,16 @@ def main():
         lines.append(f"{tex_escape(roi)} & {hemi} & {tex_escape(', '.join(parcels))} & {sizes[roi]} \\\\")
     lines += ["\\bottomrule", "\\end{tabular}"]
     (T / "roi_definitions.tex").write_text("\n".join(lines) + "\n")
-    # clip table
+    # clip table (longtable: it spans more than one page)
     man = list(csv.DictReader((ROOT / "data" / "clips" / "manifest.csv").open()))
-    lines = ["\\begin{tabular}{llllp{4.2cm}}", "\\toprule", "clip & set & category & licence & source / attribution \\\\", "\\midrule"]
+    lines = ["\\begin{longtable}{llllp{5.2cm}}", "\\caption{Clips, licences and attributions. Each source is a Wikimedia Commons file; the manifest "
+             "(\\texttt{data/clips/manifest.csv}) has the file-page URL, the download URL and the start time of the 30\\,s excerpt.}\\label{tab:clips}\\\\",
+             "\\toprule", "clip & set & category & licence & source / attribution \\\\", "\\midrule", "\\endfirsthead",
+             "\\toprule", "clip & set & category & licence & source / attribution \\\\", "\\midrule", "\\endhead", "\\bottomrule", "\\endfoot"]
     for r in man:
         if r["set"] in ("pilot", "main"):
             lines.append(f"{tex_escape(r['clip_id'])} & {r['set']} & {tex_escape(r['category'])} & {tex_escape(r['license'])} & {tex_escape(r['source_title'])}; {tex_escape(r['attribution'])} \\\\")
-    lines += ["\\bottomrule", "\\end{tabular}"]
+    lines += ["\\end{longtable}"]
     (T / "clips.tex").write_text("\n".join(lines) + "\n")
     # cost table
     lines = ["\\begin{tabular}{lrrr}", "\\toprule", "item & quantity & rate & USD \\\\", "\\midrule",

@@ -437,3 +437,27 @@ timestamp_utc,service,item,quantity,unit,rate_usd_per_unit,usd,note
 2026-11-10T17:59:56+00:00,glm,input_tokens,905,token,1.5e-07,0.000136,sattriya_dance__describe_then_rate__sc1:20-30
 2026-11-10T17:59:56+00:00,glm,cached_input_tokens,1280,token,3e-08,0.000038,sattriya_dance__describe_then_rate__sc1:20-30
 2026-11-10T17:59:56+00:00,glm,output_tokens,1996,token,5e-07,0.000998,sattriya_dance__describe_then_rate__sc1:20-30
+2026-11-10T18:03:00+00:00,tribe_l4,predict:football_u17,4.30667,minute,0.0142,0.061011,"conditions=full,noaudio server_total_s=256.7"
+2026-11-10T18:07:15+00:00,tribe_l4,predict:nature_norway,4.25333,minute,0.0142,0.060256,"conditions=full,noaudio server_total_s=253.1"
+2026-11-10T18:10:59+00:00,tribe_l4,predict:antarctica,3.74,minute,0.0142,0.052983,"conditions=full,noaudio server_total_s=223.0"
+2026-11-10T18:14:46+00:00,tribe_l4,predict:france_1895,3.76667,minute,0.0142,0.053361,"conditions=full,noaudio server_total_s=224.2"
+2026-11-10T18:19:05+00:00,tribe_l4,predict:pancakes,4.32333,minute,0.0142,0.061247,"conditions=full,noaudio server_total_s=257.6"
+2026-11-10T18:23:34+00:00,tribe_l4,predict:mayonnaise,4.48833,minute,0.0142,0.063585,"conditions=full,noaudio server_total_s=232.2"
+2026-11-10T18:27:28+00:00,tribe_l4,predict:bbb_credits,3.88667,minute,0.0142,0.055061,"conditions=full,noaudio server_total_s=231.5"
+2026-11-10T18:31:53+00:00,tribe_l4,predict:offside,4.41333,minute,0.0142,0.062522,"conditions=full,noaudio server_total_s=263.0"
+2026-11-10T18:35:44+00:00,tribe_l4,predict:kittens,3.86333,minute,0.0142,0.054731,"conditions=full,noaudio server_total_s=230.3"
+2026-11-10T18:40:13+00:00,tribe_l4,predict:capercaillie,4.47667,minute,0.0142,0.063419,"conditions=full,noaudio server_total_s=266.3"
+2026-11-10T18:44:41+00:00,tribe_l4,predict:big_buck_bunny,4.46833,minute,0.0142,0.063301,"conditions=full,noaudio server_total_s=264.3"
+2026-11-10T18:52:03+00:00,tribe_l4,predict:beethoven,4.37667,minute,0.0142,0.062003,"conditions=full,noaudio server_total_s=261.2"
+2026-11-10T18:56:34+00:00,tribe_l4,predict:green_spaces,4.51667,minute,0.0142,0.063986,"conditions=full,noaudio server_total_s=267.6"
+2026-11-10T19:01:12+00:00,tribe_l4,predict:dutch_cities,4.62667,minute,0.0142,0.065544,"conditions=full,noaudio server_total_s=275.7"
+2026-11-10T19:05:43+00:00,tribe_l4,predict:monorail,4.51333,minute,0.0142,0.063939,"conditions=full,noaudio server_total_s=263.4"
+2026-11-10T19:09:47+00:00,tribe_l4,predict:earth_timelapse,4.06167,minute,0.0142,0.057540,"conditions=full,noaudio server_total_s=240.7"
+2026-11-10T19:10:46+00:00,glm,input_tokens,2185,token,1.5e-07,0.000328,schumann__describe_then_rate:0-10
+2026-11-10T19:10:46+00:00,glm,output_tokens,1967,token,5e-07,0.000983,schumann__describe_then_rate:0-10
+2026-11-10T19:11:04+00:00,glm,input_tokens,2185,token,1.5e-07,0.000328,schumann__describe_then_rate:10-20
+2026-11-10T19:11:04+00:00,glm,output_tokens,1991,token,5e-07,0.000995,schumann__describe_then_rate:10-20
+2026-11-10T19:11:17+00:00,glm,input_tokens,905,token,1.5e-07,0.000136,schumann__describe_then_rate:20-30
+2026-11-10T19:11:17+00:00,glm,cached_input_tokens,1280,token,3e-08,0.000038,schumann__describe_then_rate:20-30
+2026-11-10T19:11:17+00:00,glm,output_tokens,1977,token,5e-07,0.000989,schumann__describe_then_rate:20-30
+2026-11-10T19:15:51+00:00,tribe_l4,predict:schumann,4.56,minute,0.0142,0.064600,"conditions=full,noaudio server_total_s=271.9"

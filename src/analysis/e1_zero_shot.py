@@ -177,12 +177,14 @@ def main():
     # self-consistency reliability (k = 2 samples, T = 0.7)
     rows = []
     for c in clips:
-        s0, s1 = C.vlm_roi(c, variant, "__sc0"), C.vlm_roi(c, variant, "__sc1")
+        s0, s1 = C.vlm_roi_rated(c, variant, "__sc0"), C.vlm_roi_rated(c, variant, "__sc1")
         if s0 is None or s1 is None:
             continue
+        t0 = C.vlm_roi_rated(c, variant)  # computed on the rated (0.5 Hz) values, not the interpolated series
         rr = [st.pearson(s0[:, k], s1[:, k]) for k in range(len(ROI_IDS))]
-        r_ref = [st.pearson(s0[:, k], C.vlm_roi(c, variant)[:, k]) for k in range(len(ROI_IDS))]
-        rows.append({"clip": c, "mean_r_between_samples": st.fisher_mean(rr), "mean_r_sample_vs_T0": st.fisher_mean(r_ref)})
+        r_ref = [st.pearson(s0[:, k], t0[:, k]) for k in range(len(ROI_IDS))]
+        rows.append({"clip": c, "mean_r_between_samples": st.fisher_mean(rr), "mean_r_sample_vs_T0": st.fisher_mean(r_ref),
+                     "n_rois_defined": int(np.sum(~np.isnan(rr))), "mean_abs_diff": float(np.abs(s0 - s1).mean())})
     if rows:
         C.save_table("e1_selfconsistency", rows)
 

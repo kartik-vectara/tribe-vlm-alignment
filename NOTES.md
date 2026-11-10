@@ -168,3 +168,56 @@ deployments are INACTIVE / 0 replicas and will be deleted once the new one is va
 - Transcript ablation: withholding the transcript collapses the IFG rating when the speaker is not on
   screen (offside 5.1 -> 0.7, dutch_cities 4.3 -> 1.4) but not when a talking person is visible
   (alinejad 4.6 -> 4.8, hickel 3.7 -> 3.8): the VLM infers speech from lip/scene cues.
+
+## 8. Phase D — TRIBE main batch (2026-11-10)
+
+- 3 pilot + 24 main clips sent back-to-back to `qe7vo11` (one cold start). 26 of 27 succeeded; mean
+  4.8 L4-min per clip (median 4.3; first clip 19 min incl. the cold start). TRIBE spend after the
+  batch: $2.07 (incl. yesterday's build/smoke).
+- **Exclusion/re-cut: `schumann` (cello/piano, 150–180 s).** TRIBE's WhisperX hallucinated 3 words on
+  the music and `AddSentenceToWords(max_unmatched_ratio=0.05)` inside TRIBE's events pipeline raised
+  (1/3 unmatched) on both attempts. This is a TRIBE-side failure mode on music without speech that we
+  cannot control from the request. Rather than losing one of the two music-without-speech clips, the
+  clip was re-cut from a different passage of the same recording (300–330 s); transcript, VLM calls
+  (3) and TRIBE (one request, incl. a second cold start ≈ $0.2) were re-run for it. Pre-registered
+  exclusion rule still applies if the re-cut fails. The original excerpt was never analysed.
+
+## 9. Analysis deviations (2026-11-10)
+
+- **E2 ridge penalty.** The preregistration said "RidgeCV (alpha grid, nested CV)". sklearn's
+  `RidgeCV` selects alpha by efficient leave-one-*sample*-out, which is not clip-aware: on a first run
+  it chose tiny penalties that fit within-clip autocorrelation and generalised at r ≈ 0 to held-out
+  clips (even CLIP embeddings predicted V1 at r ≈ 0.00, which is implausible). Replaced by an explicit
+  nested leave-clip-out selection (inner GroupKFold on the training clips, alpha maximising the mean
+  validation r over targets; grid 1e0–1e7). This is the "nested CV" the preregistration intended; the
+  change was made before looking at any main-set result with the new procedure.
+- **E3 per-ROI p-values.** With 5 s windows the window RDMs are dominated by within-clip block
+  structure; the clip-permutation null therefore has a non-zero mean and p-values can be small for
+  Spearman rho ≈ 0.00. We report rho together with the null mean/95th percentile and do not interpret
+  effects with |rho| < 0.05 as meaningful regardless of p.
+- **Self-consistency** is computed on the rated (0.5 Hz) values, not on the interpolated 1 Hz series
+  (interpolation inflates between-sample agreement).
+
+## 10. Final state (2026-11-10)
+
+- All 24 main clips have TRIBE predictions (schumann re-cut succeeded on the still-warm replica, 274 s)
+  and VLM outputs. Deployment `qe7vo11` is scaled to zero (verified). The four October deployments
+  remain INACTIVE (0 replicas, no cost); they can be deleted from the Baseten UI.
+- Spend (client-side accounting in `results/costs.csv`): TRIBE $2.13 (150 L4-minutes incl. build,
+  cold starts and the killed replica), GLM $0.173 (145 calls, 139 valid first try). Baseten's hourly
+  billing view showed $0.31 for 2026-11-09 (matches); the 2026-11-10 minutes were not yet posted when
+  this note was written — re-check `baseten org billing usage --since 2d` to reconcile.
+- Headline: E1 mean r 0.29 (16/21 ROIs significant), auditory 0.52, language/STS 0.32, DMN 0.30,
+  early visual 0.32, category-selective 0.05 (FFA -0.14) -> H1 reversed. E2 ROI mean r: low-level 0.19,
+  VLM ROI ratings 0.13, VLM annotations 0.06, CLIP 0.01. E3 rho <= 0.08. E4: TRIBE's FFC does not
+  follow the VLM's face annotation (rank 6/21); PPA/LOC/VWFA behave as expected.
+
+## 11. Deviations from PREREGISTRATION.md (summary)
+
+1. Ridge penalty selection: nested leave-clip-out instead of sklearn RidgeCV (§9).
+2. VLM output format and 0.5 Hz rating cadence with interpolation (§5) — fixed on the pilot, before
+   any main-set data.
+3. schumann excerpt re-cut (§8) after a TRIBE-side pipeline failure; the pre-registered exclusion rule
+   was not needed in the end.
+4. E3 per-ROI p-values reported but not interpreted when |rho| < 0.05 (§9).
+5. Yeo-7 networks not used (§3); local parity check not run (§4).
