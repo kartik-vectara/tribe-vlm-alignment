@@ -13,17 +13,17 @@
 
 \subsection{Stimuli}
 We used \NClipsMain{} main clips and 3 pilot clips of 30\,s each (\VideoMinutes{} min of video), all
-openly licensed (CC~BY, CC~BY-SA or public domain) and downloaded from Wikimedia Commons; sources,
-licences and attributions are in \cref{tab:clips}. The main set was stratified over faces/dialogue
+openly licensed (CC~BY, CC~BY-SA or public domain) and downloaded from Wikimedia Commons; we list
+sources, licences and attributions in \cref{tab:clips}. We stratified the main set over faces/dialogue
 (4 clips), bodies/dance/sport (4), places/landscape/architecture (3), objects/hands/close-ups (2),
 on-screen text (2), animals (3), music without speech (2), narration (2), silent early film (1) and
-fast vs.\ slow motion (2). Clips were re-encoded to H.264 at 640\,px long side, 25\,fps, with mono
-16\,kHz AAC audio (a real silent track for silent sources). Pilot clips were used only to choose the
-prompt variant and the lag (\cref{sec:e1}) and are excluded from all main analyses.
+fast vs.\ slow motion (2). We re-encoded every clip to H.264 at 640\,px long side, 25\,fps, with mono
+16\,kHz AAC audio (a real silent track for silent sources). We used the pilot clips only to choose the
+prompt variant and the lag (\cref{sec:e1}) and excluded them from all main analyses.
 
-Speech was transcribed locally with faster-whisper (\texttt{medium}, int8, word timestamps); nine
-clips contain English speech. TRIBE~v2's own WhisperX transcript is returned by our endpoint and is
-compared to the local one in \cref{app:transcripts}.
+We transcribed speech locally with faster-whisper (\texttt{medium}, int8, word timestamps); nine
+clips contain English speech. Our endpoint also returns TRIBE~v2's own WhisperX transcript, which we
+compare to the local one in \cref{app:transcripts}.
 
 \subsection{TRIBE~v2 deployment}
 \label{sec:tribe}
@@ -36,53 +36,52 @@ accepts a base64 video, runs \texttt{get\_events\_dataframe} and \texttt{predict
 \texttt{(n\_timesteps, 20484)} float16 predictions (TR = 1\,s, hemodynamic offset of 5\,s already
 removed by the model), the transcript and timings. The \emph{no-audio} condition (video + text) is
 obtained by zeroing the audio modality at the encoder input, which is exactly what TRIBE~v2's
-training-time modality dropout ($p=0.3$) does, so it is in-distribution for the model; it is computed
+training-time modality dropout ($p=0.3$) does, so it is in-distribution for the model; we compute it
 from the same extracted features in about one second. A 10\,s smoke test produced finite, non-constant
-predictions with the expected shape (\cref{app:deploy}). No local GPU was available, so no local parity
-check was run.
+predictions with the expected shape (\cref{app:deploy}). We had no local GPU, so we ran no local parity
+check.
 
 \subsection{VLM protocol}
 \label{sec:vlm}
-GLM-5.3-Flash (\texttt{zai-org/GLM-5.3-Flash}, 1M context, fp8) was called through the OpenAI-compatible
+We called GLM-5.3-Flash (\texttt{zai-org/GLM-5.3-Flash}, 1M context, fp8) through the OpenAI-compatible
 endpoint with temperature 0, JSON mode, \texttt{reasoning\_effort=none} and
-\texttt{enable\_thinking=false}; the small residual number of reasoning tokens is reported in
+\texttt{enable\_thinking=false}; we report the small residual number of reasoning tokens in
 \cref{tab:costs}. Each call covers one 10\,s window and contains a static system prompt (the 21 ROI
 descriptions, the 30 annotation definitions and the output format; \cref{app:prompts}), the window's
 five frames (one every 2\,s, JPEG, 448\,px long side, \texttt{detail: low}, 144 image tokens each) with
 their timestamps, and the transcript words of that window with start times. The model answers with one
 object per frame time containing the 21 ROI ratings (integers 0--9), 30 annotations (0--9) and a
-description of at most 15 words. Ratings at the five frame times are linearly interpolated to 1\,Hz. The
-VLM never sees audio or any TRIBE output. Responses are validated against a JSON schema; an invalid
-response is retried once and then skipped. Every response is cached on disk keyed by the request, so
-re-running the pipeline costs nothing.
+description of at most 15 words. We interpolate the ratings at the five frame times linearly to 1\,Hz. The VLM never sees audio or
+any TRIBE output. We validate every response against a JSON schema, retry an invalid response once
+and then skip it, and cache every response on disk keyed by the request, so re-running the pipeline
+costs nothing.
 
-Two prompt variants were compared on the pilot: \emph{direct} rating, and \emph{describe-then-rate},
-in which the description precedes the ratings. The better variant on the pilot (\PilotVariant) was used
-for the main run. Exploratory variants: on the five main clips with the most words, the transcript was
-withheld (H2); on five randomly chosen main clips, two samples were drawn at temperature 0.7
-(self-consistency).
+We compared two prompt variants on the pilot: \emph{direct} rating, and \emph{describe-then-rate},
+in which the description precedes the ratings, and used the better one (\PilotVariant) for the main
+run. As exploratory variants, we withheld the transcript on the five main clips with the most words
+(H2) and drew two samples at temperature 0.7 on five randomly chosen main clips (self-consistency).
 
 \subsection{Regions of interest}
 TRIBE~v2 ships no ROI definitions, so we used the HCP-MMP1 parcellation \citep{glasser2016parcellation}
 projected to fsaverage5 (ENIGMA Toolbox \citep{lariviere2021enigma}; names from the official MMP1.0 label
-table, ordering verified by a left/right mirror check, median parcel-centroid distance 2.8\,mm). Twenty-one
-functional ROIs were defined as unions of parcels (\cref{tab:rois}): V1; V2V3; V4/VO; MT+; FFA (FFC);
+table, ordering verified by a left/right mirror check, median parcel-centroid distance 2.8\,mm). We defined twenty-one
+functional ROIs as unions of parcels (\cref{tab:rois}): V1; V2V3; V4/VO; MT+; FFA (FFC);
 PPA (PHA1--3); LOC (LO1--3); VWFA (left TE2p+PH); A1; auditory belt; auditory association (A4, A5, TA2);
 posterior and anterior STS; left IFG language (44, 45, IFJa, IFSp); left anterior temporal language
 (TGd, TE1a, TE1m); TPJ; precuneus/PCC; mPFC; dorsal attention (IPS, FEF); sensorimotor/premotor; dorsal
-visual (V3A/B, V6, V7, IPS1). ROI time courses are vertex means, z-scored within clip. Yeo-7 networks
-were not used because no fsaverage5 version is available without a FreeSurfer installation.
+visual (V3A/B, V6, V7, IPS1). ROI time courses are vertex means, z-scored within clip. We did not use Yeo-7 networks
+because no fsaverage5 version is available without a FreeSurfer installation.
 
 \subsection{Analyses}
-All learned mappings use leave-clip-out cross-validation (GroupKFold, 5 folds, clips as groups).
-Correlations are averaged over clips through Fisher~$z$; 95\% confidence intervals are bootstraps over
-clips (2000 resamples); $p$-values are permutation based and corrected across ROIs with
-Benjamini--Hochberg FDR at $q=0.05$ \citep{benjamini1995fdr}. The hypotheses and the analysis plan were
-written down before the main runs (\texttt{PREREGISTRATION.md} in the repository).
+All our learned mappings use leave-clip-out cross-validation (GroupKFold, 5 folds, clips as groups).
+We average correlations over clips through Fisher~$z$, give 95\% confidence intervals as bootstraps
+over clips (2000 resamples), and compute permutation $p$-values corrected across ROIs with
+Benjamini--Hochberg FDR at $q=0.05$ \citep{benjamini1995fdr}. We wrote the hypotheses and the analysis
+plan down before the main runs (\texttt{PREREGISTRATION.md} in the repository).
 
 \paragraph{E1, zero-shot.} Per ROI and clip, the Pearson and Spearman correlation between the
-(interpolated, optionally lagged and HRF-convolved) VLM rating and the TRIBE~v2 ROI time course. The lag
-($-6$ to $+6$\,s) and HRF option were chosen on the pilot (\PilotLag\,s, \PilotHRF). The null is a
+(interpolated, optionally lagged and HRF-convolved) VLM rating and the TRIBE~v2 ROI time course. We chose the lag
+($-6$ to $+6$\,s) and the HRF option on the pilot (\PilotLag\,s, \PilotHRF). The null is a
 circular time shift of the VLM time course within clip (minimum shift 5\,s, 100 shifts per clip,
 aggregated like the observed statistic). We also report the across-clip correlation of clip means and
 the per-timestep spatial correlation over the 21-ROI profile.
@@ -92,15 +91,15 @@ folds) from each feature set to the 21 ROI time courses and to all 20,484 vertic
 (a) VLM annotations (30), (b) VLM description embeddings (all-MiniLM-L6-v2 \citep{wang2020minilm,reimers2019sbert}, 384),
 (c) VLM ROI ratings (21), (d) low-level features (luminance, RMS contrast, frame-difference motion
 energy, audio RMS, word rate; 5), (e) CLIP ViT-B/32 image embeddings (open\_clip, laion2b; 512)
-\citep{radford2021clip,cherti2022openclip}, and concatenations. An FIR variant with delays of 0--4 TRs is
-reported for (a), (d) and (e).
+\citep{radford2021clip,cherti2022openclip}, and concatenations. We report an FIR variant with delays of 0--4 TRs
+for (a), (d) and (e).
 
 \paragraph{E3, RSA.} Window-level (5\,s) representational dissimilarity matrices
 \citep{kriegeskorte2008rsa} from TRIBE~v2 whole-cortex patterns ($1-r$), from VLM description embeddings
 ($1-\cos$) and from VLM annotations ($1-r$), compared by Spearman correlation of their upper triangles;
-the null permutes clip identities (windows move with their clip), 1000 permutations. The same analysis is
-run per ROI.
+the null permutes clip identities (windows move with their clip), 1000 permutations. We run the same analysis
+per ROI.
 
-\paragraph{E4, in-silico localizer.} For faces, scenes, bodies and text, timesteps in the top vs.\
-bottom quartile of the corresponding VLM annotation are contrasted in TRIBE~v2's ROI responses (a
-sanity check of the deployment) and in the VLM's own ROI ratings.
+\paragraph{E4, in-silico localizer.} For faces, scenes, bodies and text, we contrast timesteps in the top vs.\
+bottom quartile of the corresponding VLM annotation in TRIBE~v2's ROI responses (a sanity check of the
+deployment) and in the VLM's own ROI ratings.

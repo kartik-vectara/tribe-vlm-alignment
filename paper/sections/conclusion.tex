@@ -1,10 +1,17 @@
 \section{Conclusion}
-A general-purpose VLM asked to rate cortical regions from one-line functional descriptions partly
-simulates a state-of-the-art fMRI encoding model: well for auditory, anterior temporal and
-default-mode time courses that follow slow content changes, poorly for early visual dynamics, and not
-at all for the fusiform face area, whose TRIBE~v2 predictions do not follow the presence of faces as the
-VLM (and the textbook) expect. A learned mapping from VLM annotations recovers language-related and
-face-area signal but is beaten by five low-level image and sound features on average, and CLIP
-embeddings do not generalise across \NClipsMain{} clips. None of the four preregistered hypotheses was supported in
-full (H1 reversed, H2 and H3 only in part, H4 in direction but not in size); the regional pattern, the modality analysis and the cost accounting
-are the contribution. The protocol is fully scripted and re-runs for \$0 from cached responses.
+We set out to test whether a general-purpose VLM already contains what an fMRI encoding model
+computes, so that asking the VLM could replace running the encoding model. Our answer is a qualified
+no. Asked to rate cortical regions from one-line functional descriptions, GLM-5.3-Flash reproduces
+TRIBE~v2's auditory, anterior temporal and default-mode time courses, which follow slow and nameable
+content changes, at $r\approx0.3$--$0.5$ within clips; it reproduces early visual dynamics poorly and
+the fusiform face area not at all, because TRIBE~v2's face-area predictions do not follow the presence of
+faces as the VLM (and the textbook) expect. A learned mapping from the VLM's annotations recovers
+language-related and face-area signal, but five low-level image and sound features predict the
+encoding model better on average, and CLIP embeddings do not generalise across \NClipsMain{} clips.
+None of our four preregistered hypotheses was supported in full (H1 reversed, H2 and H3 only in part,
+H4 in direction but not in size). What a VLM can simulate, then, is the content-level part of an
+encoding model's output: whether there is speech, music, a scene, a body on screen, and when that
+changes. What it cannot simulate is the part that makes an encoding model an encoding model, the
+sub-second, image-statistics-driven dynamics of visual cortex. We regard the regional pattern, the
+modality analysis and the cost accounting (\$\TribeUSD{} of GPU time, \$\GlmUSD{} of tokens) as the
+contribution; the protocol is fully scripted and re-runs for \$0 from cached responses.

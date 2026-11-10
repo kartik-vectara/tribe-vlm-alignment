@@ -25,7 +25,7 @@ of the target the VLM is structurally unable to recover (H4).
 cannot capture sub-second events (cuts, flashes); the low-level baseline, computed at 1\,Hz from the
 video, has an advantage there.
 
-\paragraph{Prompt sensitivity.} Only two prompt variants were compared, on three pilot clips. ROI
+\paragraph{Prompt sensitivity.} We compared only two prompt variants, on three pilot clips. ROI
 descriptions are one line each and encode textbook functional assignments; a different wording would
 give different ratings. The self-consistency estimate (five clips, two samples at $T=0.7$) is a
 reliability bound for one prompt, not a measure of prompt sensitivity.
@@ -38,8 +38,8 @@ exactly in \cref{tab:rois}.
 Stimuli are limited to openly licensed footage, which over-represents amateur video, open-source
 animation and early film relative to the commercial movies that fMRI movie datasets typically use.
 
-\paragraph{Engineering caveats.} GLM-5.3-Flash could not reliably emit fixed-length arrays, so the
-keyed-object format and 0.5\,Hz rating cadence were adopted after the pilot (documented in
+\paragraph{Engineering caveats.} GLM-5.3-Flash could not reliably emit fixed-length arrays, so we
+adopted the keyed-object format and the 0.5\,Hz rating cadence after the pilot (documented in
 \texttt{NOTES.md}); a small number of reasoning tokens leak despite reasoning being disabled; and one
 WhisperX run on a cold GPU replica takes several minutes, which dominates TRIBE~v2's cost for short
 clips.
