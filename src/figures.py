@@ -61,8 +61,11 @@ def fig_pipeline():
 def fig_example_clip():
     choice = json.loads((C.TABLES / "e1_pilot_choice.json").read_text())
     bw = json.loads((C.TABLES / "e1_best_worst.json").read_text())
-    clip = bw["best_clips"][0][0]
     rois_show = ["FFA", "PPA", "A1", "IFG_lang", "V1", "MT_plus"]
+    idx = [ROI_IDS.index(r) for r in rois_show]
+    # best-matched clip whose VLM ratings are non-flat in all six displayed ROIs (flat ratings have no r)
+    ranked = sorted(bw["per_clip_mean_r"].items(), key=lambda kv: -kv[1])
+    clip = next((c for c, _ in ranked if (C.vlm_roi(c, choice["variant"])[C.VALID][:, idx].std(0) > 0).all()), ranked[0][0])
     t = C.tribe_rois(clip, "noaudio")[C.VALID]; v = transform(C.vlm_roi(clip, choice["variant"]), choice["lag_s"], choice["hrf"])[C.VALID]
     v = C.zscore_cols(v)
     fig, axes = plt.subplots(len(rois_show), 1, figsize=(5.0, 4.2), sharex=True)
