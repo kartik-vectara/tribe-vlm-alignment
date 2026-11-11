@@ -1562,3 +1562,12 @@ timestamp_utc,service,item,quantity,unit,rate_usd_per_unit,usd,note
 2026-11-10T23:30:49+00:00,glm,input_tokens,9,token,1.5e-07,0.000001,offside__describe_then_rate__sc4:20-30
 2026-11-10T23:30:49+00:00,glm,cached_input_tokens,2304,token,3e-08,0.000069,offside__describe_then_rate__sc4:20-30
 2026-11-10T23:30:49+00:00,glm,output_tokens,2006,token,5e-07,0.001003,offside__describe_then_rate__sc4:20-30
+2026-11-10T23:34:24+00:00,tribe_l4,predict:france_1895,5.83167,minute,0.0142,0.082615,"conditions=full,noaudio,video_only,text_only server_total_s=348.0"
+2026-11-10T23:40:49+00:00,tribe_l4,predict:pancakes,6.41833,minute,0.0142,0.090926,"conditions=full,noaudio,video_only,text_only server_total_s=383.1"
+2026-11-10T23:47:05+00:00,tribe_l4,predict:mayonnaise,6.27667,minute,0.0142,0.088919,"conditions=full,noaudio,video_only,text_only server_total_s=364.8"
+2026-11-10T23:53:31+00:00,tribe_l4,predict:bbb_credits,6.42167,minute,0.0142,0.090974,"conditions=full,noaudio,video_only,text_only server_total_s=383.5"
+2026-11-11T00:35:47+00:00,tribe_l4,predict_failed:offside,42.2708,minute,0.0142,0.598836,"conditions=full,noaudio,video_only,text_only error=HTTPSConnectionPool(host='model-3mz1k1zw.api.baseten.co', port=443): Read timed "
+2026-11-11T00:43:12+00:00,tribe_l4,predict:offside,7.24833,minute,0.0142,0.102685,"conditions=full,noaudio,video_only,text_only server_total_s=353.2"
+2026-11-11T00:48:08+00:00,tribe_l4,predict:kittens,4.93667,minute,0.0142,0.069936,"conditions=full,noaudio,video_only,text_only server_total_s=294.0"
+2026-11-11T00:53:33+00:00,tribe_l4,predict:capercaillie,5.41,minute,0.0142,0.076642,"conditions=full,noaudio,video_only,text_only server_total_s=322.6"
+2026-11-11T00:58:46+00:00,tribe_l4,predict:big_buck_bunny,5.21167,minute,0.0142,0.073832,"conditions=full,noaudio,video_only,text_only server_total_s=310.7"
