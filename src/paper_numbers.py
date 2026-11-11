@@ -764,6 +764,30 @@ def e5_macros_and_tables():
             mac(f"TsixtyAgree_{i}", float(np.mean(vals))); mac(f"TsixtyAgreeMin_{i}", min(vals))
             aud = [float(by[l][roi]["r_analysed_window"]) for roi in GROUPS["auditory"]]; mac(f"TsixtyAgreeAud_{i}", float(np.mean(aud)))
             lang = [float(by[l][roi]["r_analysed_window"]) for roi in GROUPS["language_sts"]]; mac(f"TsixtyAgreeLang_{i}", float(np.mean(lang)))
+    for name, prefix in (("e5_tribe60_roi", "TsixtyRoi"), ("e5_tribe_lt_roi", "TltRoi")):
+        rows = read(name)
+        if rows:
+            targets = list(dict.fromkeys(r["target"] for r in rows))
+            lines = ["\\begin{tabular}{l" + "rrr" * len(targets) + "}", "\\toprule",
+                     "ROI & " + " & ".join(f"\\multicolumn{{3}}{{c}}{{{TARGET_SHORT.get(t, t)}}}" for t in targets) + " \\\\",
+                     " & " + " & ".join("$r$ & $n$ & $p_\\mathrm{FDR}$" for _ in targets) + " \\\\", "\\midrule"]
+            by = {t: {r["roi"]: r for r in rows if r["target"] == t} for t in targets}
+            for roi in ROI_IDS:
+                cells = []
+                for t in targets:
+                    r = by[t][roi]; star = "$^*$" if r["sig_fdr"] == "1" else ""
+                    cells.append(f"{num(float(r['r_pearson']))}{star} & {r['n_clips']} & {pstr(r['p_fdr'])}")
+                lines.append(f"{disp(roi)} & " + " & ".join(cells) + " \\\\")
+            lines += ["\\bottomrule", "\\end{tabular}"]
+            tab(name, lines)
+            for t in targets:
+                key = t.replace("60s:", "").replace(": ", "_").replace(" ", "")
+                sig = [r for r in rows if r["target"] == t and r["sig_fdr"] == "1"]
+                mac(f"{prefix}_nsig_{key}", len(sig), kind="int")
+                mac(f"{prefix}_sig_{key}", ", ".join(f"{disp(r['roi'])} {num(float(r['r_pearson']))}" for r in sorted(sig, key=lambda r: -float(r["r_pearson"]))) or "none", kind="str")
+                for r in rows:
+                    if r["target"] == t:
+                        mac(f"{prefix}_{key}_{r['roi']}", float(r["r_pearson"]))
     on = read("e5_tribe60_onset")
     if on:
         mac("TsixtyOnsetFirstFive", float(np.mean([float(r["z_central_of_60s"]) for r in on[:5]])))

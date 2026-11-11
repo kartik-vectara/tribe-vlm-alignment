@@ -21,10 +21,15 @@ the representational geometry of the two models with representational similarity
 VLM simulates a region if it reproduces (a) the encoding model's predicted time course within a clip or (b)
 the encoding model's ordering of clips for that region, and we ask where on the cortex each holds.
 
-\paragraph{Answer.} The corrected analyses license a narrower answer than either a yes or a no. Within clips,
-the VLM's region ratings track TRIBE~v2's predicted time courses weakly: pooled over regions and clips the
-agreement is small but above a null in which clips are swapped between the models, and the design has too
-few effective samples per clip to say in which regions it lives. Between clips, the VLM's mean ratings order
+\paragraph{Answer.} The analyses license a narrower answer than either a yes or a no. Within clips,
+the VLM's region ratings track TRIBE~v2's predicted time courses only modestly: pooled over regions and clips
+the agreement is small but above a null in which clips are swapped between the models, and in the
+preregistered 30\,s design it cannot be attributed to any region. Follow-up runs sharpen this: when
+TRIBE~v2 is given 60\,s of context so that its predictions for the analysed 30\,s carry no onset or end
+effects, the within-clip agreement rises to $r=\TsixtyRFullPrimary$ and localises to early visual cortex
+and speech-related temporal cortex, and giving the VLM the whole clip in one call raises its agreement in
+the speech-related regions further; the ventral category-selective and default-mode regions stay at the
+null under every variant, and a second VLM behaves the same. Between clips, the VLM's mean ratings order
 the clips the way TRIBE~v2 orders them in early visual and object-selective cortex, and this agreement does
 not depend on speech; in auditory and language cortex the between-clip agreement is largely the division of
 the clips into those with and without speech, which both models receive as a transcript. The geometry of the
@@ -47,4 +52,6 @@ representational analysis that separates what the two models share through the t
 share through vision. (4) A learned-mapping comparison of VLM outputs against low-level and CLIP baselines
 with a permutation null, per-target penalties and both within-clip and pooled standardisation. (5) A
 reinterpretation of TRIBE~v2's audio-masked condition as an imputation rather than a silent-film
-counterfactual.
+counterfactual. (6) Follow-up runs that test the protocol itself: prompt wording, region descriptions,
+whole-clip context, frame rate, a second VLM, repeated sampling, and the encoding model run with
+60\,s of context, with video-only and text-only conditions and with the VLM's own transcript.

@@ -31,14 +31,21 @@ because the VLM, asked to infer sound from the same cues, matches the real sound
 it matches the encoding model's own guess. H4 was therefore not a fair test of the modality gap, and the near-identity
 of the two conditions (\CeilMin--\CeilMax) measures how well TRIBE~v2 imputes audio, not how little audio matters.
 
-\paragraph{Why within-clip tracking is weak.} Three properties of the protocol bound it. The VLM sees one frame
-every two seconds and rates each 10\,s window without memory of the previous one; its ratings are integers that
-are constant for a quarter of all clip $\times$ ROI pairs and binary step functions for many more; and its
-sample-to-sample reproducibility at temperature 0.7 is moderate and collapses on static clips. TRIBE~v2's
-within-clip output, in turn, is dominated by a global component driven by image statistics, which is why the
-low-level features predict it and why removing the global signal removes most of the agreement. Within a 30\,s
-clip, ``which regions are tracked'' is not a well-posed question for either model with this design; it would need
-a continuous rating scale, a sliding window with memory, per-second frames, repeated samples and longer clips.
+\paragraph{Why within-clip tracking is weak, and what the follow-ups add.} Three properties of the protocol
+bound it. The VLM sees one frame every two seconds and rates each 10\,s window without memory of the previous
+one; its ratings are integers that are constant for a quarter of all clip $\times$ ROI pairs and binary step
+functions for many more; and its sample-to-sample reproducibility at temperature 0.7 is moderate and collapses
+on static clips. TRIBE~v2's within-clip output, in turn, is dominated by a global component driven by image
+statistics, which is why the low-level features predict it and why removing the global signal removes most of
+the agreement. The follow-ups (\cref{sec:e5}) locate the bottleneck on both sides. On the encoding-model side,
+the 30\,s clips we preregistered give TRIBE~v2 no context at either end, and its predictions for them differ
+substantially from those it makes for the same 30\,s inside a 60\,s excerpt; against the latter the VLM's
+agreement roughly doubles and becomes attributable to early visual and speech-related temporal cortex. On the
+VLM side, memory across the clip (one call for the whole clip) raises the agreement in the speech-related
+regions to the level TRIBE~v2's own modality conditions show for text, while per-second frames, a different
+prompt, neutral region descriptions, repeated sampling and a second VLM do not change the picture. What no
+variant changes is the ventral visual and default-mode result: the VLM's ratings of those regions do not
+track the encoding model within clips under any protocol we tried.
 
 \paragraph{The face parcel.} The preregistered expectation that category-selective cortex would be easiest was
 not met, and the fusiform parcel was among the least informative regions in every analysis. We do not read this

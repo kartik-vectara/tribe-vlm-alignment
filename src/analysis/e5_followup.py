@@ -26,7 +26,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from src import rois  # noqa: E402
 from src import stats as st  # noqa: E402
 from src.analysis import common as C  # noqa: E402
-from src.analysis.e1_zero_shot import GROUPS, _tribe, _vlm, cross_r, derangements, pooled_row, raw_flat, transform  # noqa: E402
+from src.analysis.e1_zero_shot import GROUPS, _tribe, _vlm, cross_r, derangements, pooled_row, r_matrix, raw_flat, roi_rows, transform  # noqa: E402
 from src.rois import ROI_IDS  # noqa: E402
 
 A = C.CFG["analysis"]
@@ -223,7 +223,9 @@ def compare_targets(tribe_a: dict, tribe_b: dict, clips, label):
     return rows
 
 
-def e1_against(target: dict, clips_all, variant, rng, label, valid=None):
+def e1_against(target: dict, clips_all, variant, rng, label, valid=None, per_roi: list | None = None):
+    """Pooled E1 rows against an alternative TRIBE target; optionally appends per-ROI rows (primary setting,
+    clip-swap null, FDR) to `per_roi`."""
     clips = [c for c in clips_all if c in target and C.vlm_roi(c, variant) is not None]
     n = len(clips)
     perms = derangements(n, int(A["n_swap_permutations"]), rng)
@@ -231,12 +233,17 @@ def e1_against(target: dict, clips_all, variant, rng, label, valid=None):
     for sname, (hrf, lag) in (("primary", PRIMARY), ("raw0", RAW0)):
         vlm = _vlm(clips, variant, lag, hrf)
         flat = raw_flat(clips, variant, valid=valid)
-        R = cross_r(vlm, {c: target[c] for c in clips}, clips, flat, valid=valid)
+        tgt = {c: target[c] for c in clips}
+        R = cross_r(vlm, tgt, clips, flat, valid=valid)
         row = pooled_row(R, perms, f"{label}:{sname}", extra={"target": label, "setting": sname, "n_clips": n})
         for g, members in GROUPS.items():
             gr = pooled_row(R, perms, f"{label}:{sname}:{g}", [ROI_IDS.index(x) for x in members])
             row[f"r_{g}"] = gr["mean_r"]; row[f"p_{g}"] = gr["p_swap"]
         out.append(row)
+        if per_roi is not None and sname == "primary" and valid is None:
+            rs = r_matrix(vlm, tgt, clips, flat, method="spearman")
+            for rr in roi_rows(R, rs, vlm, tgt, clips, perms, rng, label, {}):
+                rr["target"] = label; per_roi.append(rr)
     return out, clips
 
 
@@ -267,11 +274,11 @@ def part_c(clips_all, rng):
         z30 = np.mean([((x - x.mean(0)) / (x.std(0) + 1e-8))[t].mean() for x in x30])
         onset.append({"t": t, "z_central_of_60s": float(z60), "z_30s_run": float(z30)})
     C.save_table("e5_tribe60_onset", onset)
-    e1 = []
+    e1, per_roi = [], []
     full_window = np.ones(C.DURATION, bool)
     for cond in ("noaudio", "full", "video_only", "text_only"):
         tgt = {c: sets[cond][c] for c in clips}
-        r, _ = e1_against(tgt, clips, variant, rng, f"60s:{cond}")
+        r, _ = e1_against(tgt, clips, variant, rng, f"60s:{cond}", per_roi=per_roi if cond in ("noaudio", "full") else None)
         e1 += r
         if cond in ("noaudio", "full"):
             tgt_fw = {c: load_alt_tribe(C.ROOT / "results" / "tribe60" / f"{c}.npz", cond, offsets[c], False) for c in clips}
@@ -279,6 +286,7 @@ def part_c(clips_all, rng):
             r, _ = e1_against(tgt_fw, clips, variant, rng, f"60s:{cond}:all 30 s", valid=full_window)
             e1 += r
     C.save_table("e5_tribe60_e1", e1)
+    C.save_table("e5_tribe60_roi", per_roi)
     hs = C.has_speech(clips)
     vm = clip_means_vlm(clips, variant)
     across = []
@@ -305,9 +313,11 @@ def part_d(clips_all, rng):
     if halluc:
         rows += compare_targets({c: tribe30[c] for c in halluc}, {c: lt[c] for c in halluc}, halluc, f"same, non-speech clips where WhisperX hallucinated words (n={len(halluc)})")
     C.save_table("e5_tribe_lt_rois", rows)
-    e1, _ = e1_against({c: lt[c] for c in clips}, clips, variant, rng, "injected transcript: audio-masked")
-    e1b, _ = e1_against({c: lt_full[c] for c in clips}, clips, variant, rng, "injected transcript: trimodal")
+    per_roi = []
+    e1, _ = e1_against({c: lt[c] for c in clips}, clips, variant, rng, "injected transcript: audio-masked", per_roi=per_roi)
+    e1b, _ = e1_against({c: lt_full[c] for c in clips}, clips, variant, rng, "injected transcript: trimodal", per_roi=per_roi)
     C.save_table("e5_tribe_lt_e1", e1 + e1b)
+    C.save_table("e5_tribe_lt_roi", per_roi)
     hs = C.has_speech(clips)
     vm = clip_means_vlm(clips, variant)
     raw = alt_tribe_set("tribe_lt", "noaudio", {}, clips_all, zscore=False)

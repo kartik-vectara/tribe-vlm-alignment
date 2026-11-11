@@ -464,3 +464,23 @@ Budget check before starting: TRIBE $2.13 / GLM $0.17 spent; estimated new spend
 - Runs: 60 s clips [start-15, start+45] (`data/clips60/`, main clip at +15 s; football_u17 only 45 s, +5 s)
   with full / audio-masked / video-only / text-only -> `results/tribe60/`; 30 s main clips with the local
   (VLM) transcript injected, full + audio-masked -> `results/tribe_lt/`. Analysis: `e5_followup.py c d`.
+
+### 17.3 TRIBE on 60 s clips (results, 2026-11-11; `e5_tribe60_*.csv`)
+- 24/24 clips (two client read-timeouts, both retried successfully; 60 s clips take ~11 L4-min each).
+- The onset/end transients are gone in the central 30 s of the 60 s run (mean z over ROIs at t = 0–5:
+  -0.16…+0.08 vs -0.52…-0.27 in the 30 s run). The 30 s-run predictions agree with the central 30 s of the
+  60 s run only at r = 0.72 (audio-masked) / 0.82 (trimodal) per ROI, i.e. the 30 s targets used in the main
+  analysis carried substantial edge effects.
+- Against the clean target the VLM's within-clip agreement is clearly above the clip-swap null: pooled
+  r 0.19 (audio-masked, p 0.001) and 0.26 (trimodal, p 0.001), early visual 0.44/0.45, language/STS
+  0.33/0.39, auditory 0.22/0.40, category-selective 0.14/0.15, DMN -0.16/+0.02. Per ROI with FDR: against
+  trimodal V1 0.45, V2/V3 0.46, AudAssoc 0.52, aSTS 0.50, ATL 0.56 survive; against audio-masked only ATL.
+  All 30 s (no onset exclusion) gives the same numbers (0.20 / 0.26).
+- Modality conditions: video-only target 0.12 (p 0.06; early visual 0.41), text-only 0.20 (language 0.39).
+  Audio-masked vs video-only TRIBE targets correlate 0.93 per ROI: within a clip the text modality adds
+  little to TRIBE's prediction; trimodal vs text-only 0.42.
+- Across clips vs the 60 s targets: 7 ROIs FDR (V1 0.68, LOC 0.60, aSTS 0.62, AudAssoc 0.59 …), 2 after
+  partialling speech (audio-masked target); video-only target: visual ROIs only.
+- Consequence for the paper: the main-analysis target was edge-contaminated; the 60 s-context result is the
+  cleanest estimate of within-clip tracking (modest, significant, early visual + speech-related regions).
+  Reported as a follow-up (post hoc, not preregistered) with the main analysis unchanged.

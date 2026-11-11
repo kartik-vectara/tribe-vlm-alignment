@@ -1,0 +1,106 @@
+label,roi,r_analysed_window,r_full_30s
+30 s run vs central 30 s of the 60 s run (audio-masked),V1,0.8248530015114617,0.7555043399389914
+30 s run vs central 30 s of the 60 s run (audio-masked),V2V3,0.853017722422746,0.7760377628491609
+30 s run vs central 30 s of the 60 s run (audio-masked),V4_VO,0.8235739625696377,0.75732421469692
+30 s run vs central 30 s of the 60 s run (audio-masked),MT_plus,0.9080662537394997,0.8435530552830706
+30 s run vs central 30 s of the 60 s run (audio-masked),FFA,0.8285733833478849,0.7727951878965313
+30 s run vs central 30 s of the 60 s run (audio-masked),PPA,0.7871994704084609,0.7526630969764033
+30 s run vs central 30 s of the 60 s run (audio-masked),LOC,0.8750169532602987,0.8226136123184467
+30 s run vs central 30 s of the 60 s run (audio-masked),VWFA,0.8538619581859894,0.8435479790850262
+30 s run vs central 30 s of the 60 s run (audio-masked),A1,0.5863773499637425,0.5576533815036321
+30 s run vs central 30 s of the 60 s run (audio-masked),AudBelt,0.6167624493688715,0.6030742634594082
+30 s run vs central 30 s of the 60 s run (audio-masked),AudAssoc,0.5862448011024275,0.5825773637013453
+30 s run vs central 30 s of the 60 s run (audio-masked),pSTS,0.6065530153036629,0.5834075971577297
+30 s run vs central 30 s of the 60 s run (audio-masked),aSTS,0.5734523289149634,0.6013992109543174
+30 s run vs central 30 s of the 60 s run (audio-masked),IFG_lang,0.5440307088147083,0.5642505194922656
+30 s run vs central 30 s of the 60 s run (audio-masked),ATL_lang,0.6028662019153842,0.6160964042620609
+30 s run vs central 30 s of the 60 s run (audio-masked),TPJ,0.7466241007759219,0.6433067100563483
+30 s run vs central 30 s of the 60 s run (audio-masked),PCC_Prec,0.6837958706126561,0.6581772436957167
+30 s run vs central 30 s of the 60 s run (audio-masked),mPFC,0.4847111637763236,0.4269883850790941
+30 s run vs central 30 s of the 60 s run (audio-masked),DAN_IPS,0.8154686148383821,0.8073707605566479
+30 s run vs central 30 s of the 60 s run (audio-masked),Motor,0.5859371232768066,0.5912739276060954
+30 s run vs central 30 s of the 60 s run (audio-masked),DorsalVis,0.8681712325040709,0.7955185425366222
+30 s run vs central 30 s of the 60 s run (trimodal),V1,0.8909042559704313,0.8167818873660948
+30 s run vs central 30 s of the 60 s run (trimodal),V2V3,0.8992195431908319,0.8204859685784508
+30 s run vs central 30 s of the 60 s run (trimodal),V4_VO,0.8702603777079614,0.7766186799479285
+30 s run vs central 30 s of the 60 s run (trimodal),MT_plus,0.932822852312816,0.8805665325001876
+30 s run vs central 30 s of the 60 s run (trimodal),FFA,0.8967882649450438,0.8476636663335476
+30 s run vs central 30 s of the 60 s run (trimodal),PPA,0.8089995056316717,0.7484066826732598
+30 s run vs central 30 s of the 60 s run (trimodal),LOC,0.9205611100881363,0.8684689968046831
+30 s run vs central 30 s of the 60 s run (trimodal),VWFA,0.8873810647871868,0.8608127868037938
+30 s run vs central 30 s of the 60 s run (trimodal),A1,0.81973751947193,0.7912348095629848
+30 s run vs central 30 s of the 60 s run (trimodal),AudBelt,0.8502384889794373,0.8268539636492147
+30 s run vs central 30 s of the 60 s run (trimodal),AudAssoc,0.8073062036753654,0.7740094712913123
+30 s run vs central 30 s of the 60 s run (trimodal),pSTS,0.7624424466025648,0.7453185024444381
+30 s run vs central 30 s of the 60 s run (trimodal),aSTS,0.7157999239987844,0.7126597649314192
+30 s run vs central 30 s of the 60 s run (trimodal),IFG_lang,0.8264435425994792,0.7966144643881107
+30 s run vs central 30 s of the 60 s run (trimodal),ATL_lang,0.680648136181828,0.6333126707312519
+30 s run vs central 30 s of the 60 s run (trimodal),TPJ,0.7630883475407647,0.6768908955629427
+30 s run vs central 30 s of the 60 s run (trimodal),PCC_Prec,0.7476399080444567,0.7162082508872097
+30 s run vs central 30 s of the 60 s run (trimodal),mPFC,0.6589374020386439,0.6110717172945125
+30 s run vs central 30 s of the 60 s run (trimodal),DAN_IPS,0.8449694403655886,0.8120331168794788
+30 s run vs central 30 s of the 60 s run (trimodal),Motor,0.6489255470564259,0.6647109558442239
+30 s run vs central 30 s of the 60 s run (trimodal),DorsalVis,0.9026979348580955,0.8139395071221028
+60 s: trimodal vs video-only,V1,0.8994447651944664,0.9050751806679653
+60 s: trimodal vs video-only,V2V3,0.9051027930425087,0.9125046495900467
+60 s: trimodal vs video-only,V4_VO,0.9015061747162519,0.9061784346295668
+60 s: trimodal vs video-only,MT_plus,0.9147854631480532,0.9343039876464933
+60 s: trimodal vs video-only,FFA,0.8948484408180426,0.9128732811555075
+60 s: trimodal vs video-only,PPA,0.8421879673495265,0.8542259835694674
+60 s: trimodal vs video-only,LOC,0.9190307097989713,0.9313128378498763
+60 s: trimodal vs video-only,VWFA,0.9111356093627286,0.905238336243548
+60 s: trimodal vs video-only,A1,0.3715270818464365,0.36700445260436554
+60 s: trimodal vs video-only,AudBelt,0.46295963353891645,0.45171602947015066
+60 s: trimodal vs video-only,AudAssoc,0.38249090254283746,0.33861828468584126
+60 s: trimodal vs video-only,pSTS,0.49993222838478546,0.4306103018986248
+60 s: trimodal vs video-only,aSTS,0.30032625360365034,0.2752597722594594
+60 s: trimodal vs video-only,IFG_lang,0.6916667291402061,0.654077196754217
+60 s: trimodal vs video-only,ATL_lang,0.36956984533135306,0.35280620653899447
+60 s: trimodal vs video-only,TPJ,0.7263618856334098,0.729181550599145
+60 s: trimodal vs video-only,PCC_Prec,0.7282141123903224,0.7734373840643672
+60 s: trimodal vs video-only,mPFC,0.5729717171654946,0.5991539042285635
+60 s: trimodal vs video-only,DAN_IPS,0.89356131925771,0.8816426600758042
+60 s: trimodal vs video-only,Motor,0.7145613286953832,0.7284273861133551
+60 s: trimodal vs video-only,DorsalVis,0.9129791182425305,0.9145566728660837
+60 s: trimodal vs text-only,V1,0.27968928178286917,0.3196057666311092
+60 s: trimodal vs text-only,V2V3,0.312317280475258,0.294070410512499
+60 s: trimodal vs text-only,V4_VO,0.3691220757077007,0.34191850931410483
+60 s: trimodal vs text-only,MT_plus,0.22077958646244888,0.3130934874345674
+60 s: trimodal vs text-only,FFA,0.20269714945946385,0.22494103893786688
+60 s: trimodal vs text-only,PPA,0.20765110501163958,0.19860194033993256
+60 s: trimodal vs text-only,LOC,0.3070303181608968,0.3545093152868024
+60 s: trimodal vs text-only,VWFA,0.24608623980969557,0.20632824689070753
+60 s: trimodal vs text-only,A1,0.5315985975801295,0.4106279889841686
+60 s: trimodal vs text-only,AudBelt,0.48005280713177634,0.37611202649125774
+60 s: trimodal vs text-only,AudAssoc,0.6162849353831034,0.5020548607039471
+60 s: trimodal vs text-only,pSTS,0.6719688058734629,0.6129048354667539
+60 s: trimodal vs text-only,aSTS,0.6949725450703569,0.6534939450507505
+60 s: trimodal vs text-only,IFG_lang,0.5356917565864364,0.5077751639775142
+60 s: trimodal vs text-only,ATL_lang,0.5190374369790942,0.49095466445906943
+60 s: trimodal vs text-only,TPJ,0.5528836940989662,0.5312904439836429
+60 s: trimodal vs text-only,PCC_Prec,0.37223967342221503,0.377847759231764
+60 s: trimodal vs text-only,mPFC,0.5829020943107905,0.5762416457062094
+60 s: trimodal vs text-only,DAN_IPS,0.3267246225028138,0.3395743731775342
+60 s: trimodal vs text-only,Motor,0.3947660439403701,0.3555240425062134
+60 s: trimodal vs text-only,DorsalVis,0.33936680012692966,0.35057285962809687
+60 s: audio-masked vs video-only,V1,0.9749595445239727,0.9746589156738179
+60 s: audio-masked vs video-only,V2V3,0.9748902070537718,0.973801361842869
+60 s: audio-masked vs video-only,V4_VO,0.9701557580801623,0.9696183521177975
+60 s: audio-masked vs video-only,MT_plus,0.9749940756713743,0.9770094580101364
+60 s: audio-masked vs video-only,FFA,0.9673818059862894,0.9701062533147783
+60 s: audio-masked vs video-only,PPA,0.9584093596379578,0.964751887666664
+60 s: audio-masked vs video-only,LOC,0.9698202403519565,0.9717437339595444
+60 s: audio-masked vs video-only,VWFA,0.9704709489323161,0.9717702814847741
+60 s: audio-masked vs video-only,A1,0.8998572191090781,0.9036541697677931
+60 s: audio-masked vs video-only,AudBelt,0.9054867425940573,0.9134339262924954
+60 s: audio-masked vs video-only,AudAssoc,0.8943868863598605,0.8973483462499416
+60 s: audio-masked vs video-only,pSTS,0.9039382455563812,0.8922820990908048
+60 s: audio-masked vs video-only,aSTS,0.8784719989221866,0.8586267474546514
+60 s: audio-masked vs video-only,IFG_lang,0.8996432641106231,0.8853995138669859
+60 s: audio-masked vs video-only,ATL_lang,0.8092429506430379,0.8005940683522524
+60 s: audio-masked vs video-only,TPJ,0.9364521972961178,0.9278334500819666
+60 s: audio-masked vs video-only,PCC_Prec,0.9389933583345964,0.9438680485472802
+60 s: audio-masked vs video-only,mPFC,0.8942901547302485,0.8766700736909062
+60 s: audio-masked vs video-only,DAN_IPS,0.961315045913708,0.9623780795354063
+60 s: audio-masked vs video-only,Motor,0.9114635057379529,0.9204824527450581
+60 s: audio-masked vs video-only,DorsalVis,0.973121519726006,0.974091106750736

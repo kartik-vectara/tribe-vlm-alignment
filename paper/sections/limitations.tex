@@ -13,8 +13,9 @@ descriptions were wrong for naturalistic viewing (the PCC/precuneus description 
 demanding external stimulation'', which is a block-design prior, and the posterior STS description emphasises
 biological motion where the parcels are speech-responsive) and plausibly produced the negative values those
 regions show at the misaligned setting. The VLM rates regions from a low-rank, people-and-speech-driven profile
-rather than independently. None of our sentences about ``a VLM'' generalises beyond GLM-5.3-Flash under this
-protocol.
+rather than independently. The follow-ups test a second VLM, two alternative prompts, neutral descriptions for the four
+problematic regions, whole-clip context and two frame rates; none of them reverses a conclusion, but the
+space of protocols is large and we tried six points in it.
 
 \paragraph{Stimulus set.} \NClipsMain{} clips of 30\,s, \NClipsSpeech{} with speech, from openly licensed
 footage that over-represents amateur video, animation and early film. Live-action close-up faces are absent, so
@@ -24,10 +25,12 @@ correlations around 0.5 in a 21-ROI family.
 
 \paragraph{Degrees of freedom and transients.} Within-clip correlations rest on \NValidSamples{} samples with
 about two effective degrees of freedom, so per-ROI within-clip inference has no power and only the pooled
-statistic is interpretable. TRIBE~v2's output carries onset and end transients that our window only partly
-removes (the language-region depression lasts about ten seconds), and the VLM's windowed protocol adds
-boundary jumps of its own; the clip-swap null accounts for shared templates in expectation, but the residual
-positive null means in language regions show that the within-clip statistic there still contains a shared ramp.
+statistic is interpretable. TRIBE~v2's output on a 30\,s clip carries onset and end effects that our window only partly removes,
+and the follow-up run with 60\,s of context shows that they are not confined to the first seconds: the
+preregistered 30\,s targets agree with the context-free targets only at $r\approx\TsixtyAgreeZero$ per ROI.
+The main analysis is therefore an analysis against a partly context-contaminated target; the 60\,s-context
+results in \cref{sec:e5} are the better estimate of within-clip tracking, and a replication should give the
+encoding model more context than the analysed window from the start.
 
 \paragraph{Anatomical ROIs.} The ROIs are unions of HCP-MMP1 parcels on a group surface, several of them
 mixing networks; the post-hoc revised definitions in \cref{app:revised} did not change any conclusion, but no

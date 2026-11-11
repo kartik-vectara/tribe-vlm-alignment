@@ -1,1 +1,52 @@
-% TRIBE-side follow-ups (60 s clips; injected transcript): filled in when the runs complete
+\paragraph{A target without edge effects.} TRIBE~v2 is a bidirectional transformer over the whole
+clip it is given, so its predictions near the start and end of a 30\,s clip are made without the
+context a longer movie would provide; this is the onset and end transient that led us to analyse
+seconds 5--27. To obtain a target free of it, we re-ran TRIBE~v2 on 60\,s excerpts in which the main
+30\,s clip sits in the middle (15\,s of the same source before and after; 5\,s before for one short
+source), and analysed only the central 30\,s. The transient disappears (mean $z$ over ROIs in the first
+five seconds \TsixtyOnsetFirstFive{} vs.\ \TthirtyOnsetFirstFive{} in the 30\,s run), and the two
+targets agree only moderately: per-ROI within-clip correlation between the 30\,s run and the central
+30\,s of the 60\,s run of \TsixtyAgreeZero{} (audio-masked) and \TsixtyAgreeOne{} (trimodal), i.e.\ the
+30\,s-clip targets of the main analysis carried substantial context effects beyond the first five seconds.
+
+Against the context-free target, the VLM's within-clip agreement is larger and clearly above the
+clip-swap null: pooled $r=\TsixtyRNoaudioPrimary$ ($p=\TsixtyPNoaudioPrimary$) for the audio-masked
+condition and \TsixtyRFullPrimary{} ($p=\TsixtyPFullPrimary$) for the trimodal condition
+(\cref{tab:e5tribe60}), with early visual cortex at \TsixtyEarlyVisualFullPrimary, language/STS at
+\TsixtyLanguageStsFullPrimary, auditory at \TsixtyAuditoryFullPrimary, category-selective at
+\TsixtyCategorySelectiveFullPrimary{} and default-mode at \TsixtyDmnFullPrimary. Using all 30 central
+seconds instead of 5--27 changes nothing (\TsixtyRNoaudioAllPrimary). Per ROI, \TsixtyRoiNsigFull{} of
+21 ROIs survive FDR against the trimodal target (\TsixtyRoiSigFull) and \TsixtyRoiNsigNoaudio{} against
+the audio-masked target (\TsixtyRoiSigNoaudio; \cref{tab:e5tribe60roi}). The regions are the same two
+families as before, early visual and speech-related temporal cortex; the ventral category-selective
+regions and the default-mode ROIs remain at the null.
+
+\begin{table}[tbp]
+  \centering\small
+  \caption{E1 against TRIBE~v2 run on 60\,s excerpts (central 30\,s analysed): pooled within-clip $r$ with
+  the clip-swap null and two-sided $p$, for the four TRIBE~v2 conditions and the two VLM transforms.}
+  \label{tab:e5tribe60}
+  \input{../results/tables/e5_tribe60_e1.tex}
+\end{table}
+
+\begin{table}[tbp]
+  \centering\scriptsize
+  \caption{Per-ROI within-clip agreement against the 60\,s-context targets (primary transform; $n$ = clips
+  with a defined $r$; $^*$: FDR $q=0.05$ against the clip-swap null).}
+  \label{tab:e5tribe60roi}
+  \input{../results/tables/e5_tribe60_roi.tex}
+\end{table}
+
+\paragraph{Which TRIBE~v2 input the VLM tracks.} The 60\,s run also produced video-only and
+text-only TRIBE~v2 conditions. The VLM's ratings track the text-only target ($r=\TsixtyRTextOnlyPrimary$,
+language/STS \TsixtyLanguageStsTextOnlyPrimary) better than the video-only target
+(\TsixtyRVideoOnlyPrimary, $p=\TsixtyPVideoOnlyPrimary$; early visual \TsixtyEarlyVisualVideoOnlyPrimary),
+and across clips the video-only target is matched only in visual ROIs (V1 \TsixtyAcrossVideoOnlyVOne,
+LOC \TsixtyAcrossVideoOnlyLOC; anterior STS \TsixtyAcrossVideoOnlyASTS; \TsixtyAcrossNfdrVideoOnly{} ROIs
+after FDR) while the audio-masked target is matched in \TsixtyAcrossNfdrNoaudio{} ROIs
+(\TsixtyAcrossNfdrpartialNoaudio{} after partialling out speech). The audio-masked and video-only
+TRIBE~v2 targets correlate at \TsixtyAgreeFour{} per ROI within clips, and the trimodal and text-only
+targets at \TsixtyAgreeThree: within a clip, TRIBE~v2's own prediction is dominated by the video stream,
+and the part of it the VLM tracks best is the part its text input carries.
+
+\input{sections/results_e5_lt}
