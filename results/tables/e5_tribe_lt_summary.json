@@ -1,0 +1,16 @@
+{
+ "n_clips": 24,
+ "n_hallucinated_nonspeech": 10,
+ "hallucinated": [
+  "football_u17",
+  "nature_norway",
+  "pancakes",
+  "bbb_credits",
+  "capercaillie",
+  "big_buck_bunny",
+  "schumann",
+  "beethoven",
+  "monorail",
+  "earth_timelapse"
+ ]
+}

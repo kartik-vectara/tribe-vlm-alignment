@@ -1,1 +1,28 @@
 Wed Nov 11 09:26:27 PST 2026
+alinejad: {'full': (31, 20484), 'noaudio': (31, 20484)} words=73 server={'events_s': 8.9, 'predict_s': {'full': 148.1, 'noaudio': 1.7}, 'total_s': 158.8} client=260.6s
+hickel: {'full': (30, 20484), 'noaudio': (30, 20484)} words=54 server={'events_s': 1.3, 'predict_s': {'full': 175.2, 'noaudio': 1.7}, 'total_s': 178.2} client=180.4s
+elephants_dream: {'full': (30, 20484), 'noaudio': (30, 20484)} words=28 server={'events_s': 1.1, 'predict_s': {'full': 173.4, 'noaudio': 1.8}, 'total_s': 176.3} client=178.0s
+sintel: {'full': (30, 20484), 'noaudio': (30, 20484)} words=32 server={'events_s': 1.0, 'predict_s': {'full': 167.9, 'noaudio': 1.9}, 'total_s': 170.8} client=172.2s
+molly_dance: {'full': (30, 20484), 'noaudio': (30, 20484)} words=0 server={'events_s': 0.9, 'predict_s': {'full': 150.5, 'noaudio': 1.6}, 'total_s': 153.1} client=154.8s
+sattriya_dance: {'full': (30, 20484), 'noaudio': (30, 20484)} words=0 server={'events_s': 1.0, 'predict_s': {'full': 151.1, 'noaudio': 1.4}, 'total_s': 153.6} client=155.3s
+boxing_1947: {'full': (30, 20484), 'noaudio': (30, 20484)} words=0 server={'events_s': 0.9, 'predict_s': {'full': 145.2, 'noaudio': 1.4}, 'total_s': 147.5} client=149.0s
+football_u17: {'full': (30, 20484), 'noaudio': (30, 20484)} words=0 server={'events_s': 1.1, 'predict_s': {'full': 147.5, 'noaudio': 1.4}, 'total_s': 150.1} client=151.6s
+nature_norway: {'full': (30, 20484), 'noaudio': (30, 20484)} words=0 server={'events_s': 0.9, 'predict_s': {'full': 141.4, 'noaudio': 1.4}, 'total_s': 143.7} client=146.1s
+antarctica: {'full': (30, 20484), 'noaudio': (30, 20484)} words=0 server={'events_s': 0.9, 'predict_s': {'full': 135.5, 'noaudio': 1.4}, 'total_s': 138.0} client=139.5s
+france_1895: {'full': (30, 20484), 'noaudio': (30, 20484)} words=0 server={'events_s': 1.0, 'predict_s': {'full': 137.0, 'noaudio': 1.4}, 'total_s': 139.4} client=141.1s
+pancakes: {'full': (30, 20484), 'noaudio': (30, 20484)} words=6 server={'events_s': 1.4, 'predict_s': {'full': 175.7, 'noaudio': 1.9}, 'total_s': 179.1} client=183.6s
+mayonnaise: {'full': (30, 20484), 'noaudio': (30, 20484)} words=0 server={'events_s': 0.9, 'predict_s': {'full': 150.8, 'noaudio': 1.5}, 'total_s': 153.2} client=155.0s
+bbb_credits: {'full': (30, 20484), 'noaudio': (30, 20484)} words=0 server={'events_s': 0.9, 'predict_s': {'full': 143.1, 'noaudio': 1.5}, 'total_s': 145.6} client=147.1s
+offside: {'full': (31, 20484), 'noaudio': (31, 20484)} words=72 server={'events_s': 1.4, 'predict_s': {'full': 173.6, 'noaudio': 2.0}, 'total_s': 177.0} client=178.5s
+kittens: {'full': (30, 20484), 'noaudio': (30, 20484)} words=0 server={'events_s': 0.9, 'predict_s': {'full': 140.4, 'noaudio': 1.5}, 'total_s': 142.8} client=144.4s
+capercaillie: {'full': (30, 20484), 'noaudio': (30, 20484)} words=7 server={'events_s': 1.4, 'predict_s': {'full': 175.2, 'noaudio': 2.0}, 'total_s': 178.5} client=180.3s
+big_buck_bunny: {'full': (30, 20484), 'noaudio': (30, 20484)} words=0 server={'events_s': 0.9, 'predict_s': {'full': 141.2, 'noaudio': 1.6}, 'total_s': 143.8} client=145.5s
+schumann: {'full': (30, 20484), 'noaudio': (30, 20484)} words=0 server={'events_s': 1.1, 'predict_s': {'full': 140.8, 'noaudio': 1.5}, 'total_s': 143.4} client=144.9s
+beethoven: {'full': (30, 20484), 'noaudio': (30, 20484)} words=0 server={'events_s': 0.9, 'predict_s': {'full': 148.2, 'noaudio': 1.5}, 'total_s': 150.6} client=152.2s
+green_spaces: {'full': (30, 20484), 'noaudio': (30, 20484)} words=59 server={'events_s': 1.4, 'predict_s': {'full': 173.5, 'noaudio': 1.9}, 'total_s': 176.8} client=178.5s
+dutch_cities: {'full': (31, 20484), 'noaudio': (31, 20484)} words=100 server={'events_s': 1.4, 'predict_s': {'full': 183.0, 'noaudio': 1.9}, 'total_s': 186.3} client=188.6s
+monorail: {'full': (30, 20484), 'noaudio': (30, 20484)} words=0 server={'events_s': 1.0, 'predict_s': {'full': 148.7, 'noaudio': 1.6}, 'total_s': 151.2} client=152.9s
+earth_timelapse: {'full': (30, 20484), 'noaudio': (30, 20484)} words=0 server={'events_s': 1.0, 'predict_s': {'full': 143.4, 'noaudio': 1.5}, 'total_s': 145.9} client=147.6s
+LT_DONE
+Deactivated deployment 322p962
+Wed Nov 11 10:32:01 PST 2026

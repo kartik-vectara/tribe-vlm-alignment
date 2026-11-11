@@ -40,7 +40,8 @@ statistics, which is why the low-level features predict it and why removing the 
 the agreement. The follow-ups (\cref{sec:e5}) locate the bottleneck on both sides. On the encoding-model side,
 the 30\,s clips we preregistered give TRIBE~v2 no context at either end, and its predictions for them differ
 substantially from those it makes for the same 30\,s inside a 60\,s excerpt; against the latter the VLM's
-agreement roughly doubles and becomes attributable to early visual and speech-related temporal cortex. On the
+agreement roughly doubles and becomes attributable to early visual and speech-related temporal cortex. Replacing TRIBE~v2's own transcription by the VLM's transcript leaves the target and the
+agreement unchanged, so the two models are not simply reading different words. On the
 VLM side, memory across the clip (one call for the whole clip) raises the agreement in the speech-related
 regions to the level TRIBE~v2's own modality conditions show for text, while per-second frames, a different
 prompt, neutral region descriptions, repeated sampling and a second VLM do not change the picture. What no

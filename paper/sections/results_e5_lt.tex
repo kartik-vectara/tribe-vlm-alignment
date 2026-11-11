@@ -1,1 +1,27 @@
-% injected-transcript run: filled in when it completes
+\paragraph{TRIBE~v2 with the VLM's transcript.} TRIBE~v2 transcribes the audio itself (WhisperX) and the
+VLM never sees that transcript; the two models could therefore disagree simply because they read different
+words. We re-ran TRIBE~v2 on the \TltN{} main clips with its transcription step replaced by the transcript
+the VLM produced in the describe-then-rate protocol (word timings from the VLM's own windows). The targets
+barely move: per-ROI within-clip correlation between the own-transcript and injected-transcript runs of
+\TltAgreeZero{} (audio-masked; minimum over ROIs \TltAgreeMinZero) and \TltAgreeOne{} (trimodal), with
+language/STS ROIs at \TltAgreeLangZero{} and \TltAgreeLangOne{} (\cref{tab:e5lt}). The only clips on which
+the transcript matters are the \TltNHalluc{} non-speech clips on which WhisperX hallucinated a few words
+from music or ambient sound: there the agreement drops to \TltAgreeTwo{} (language/STS \TltAgreeLangTwo),
+i.e.\ the hallucinated words had produced a measurable language-region response. Against the
+injected-transcript targets the VLM's within-clip agreement is the same as in the main analysis: pooled
+$r=\TltRInjectedtranscriptAudiomaskedPrimary$ ($p=\TltPInjectedtranscriptAudiomaskedPrimary$; main
+analysis \EonePooledR) for the audio-masked condition and \TltRInjectedtranscriptTrimodalPrimary{}
+($p=\TltPInjectedtranscriptTrimodalPrimary$; main analysis \EonePooledFullR) for the trimodal condition,
+with \TltRoiNsigInjectedtranscriptAudiomasked{} and \TltRoiNsigInjectedtranscriptTrimodal{} ROIs
+surviving FDR, and the across-clip profile is unchanged (\TltAcrossNfdrInjectedtranscriptAudiomasked{}
+ROIs after FDR, \TltAcrossNfdrpartialInjectedtranscriptAudiomasked{} after partialling out speech). The
+transcription step is not what separates the two models.
+
+\begin{table}[tbp]
+  \centering\small
+  \caption{Per-ROI within-clip correlation between TRIBE~v2 run with its own WhisperX transcript and with
+  the VLM's transcript injected (analysed window), for the two conditions and for the \TltNHalluc{}
+  non-speech clips on which WhisperX hallucinated words.}
+  \label{tab:e5lt}
+  \input{../results/tables/e5_tribe_lt_rois.tex}
+\end{table}

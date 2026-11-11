@@ -484,3 +484,20 @@ Budget check before starting: TRIBE $2.13 / GLM $0.17 spent; estimated new spend
 - Consequence for the paper: the main-analysis target was edge-contaminated; the 60 s-context result is the
   cleanest estimate of within-clip tracking (modest, significant, early visual + speech-related regions).
   Reported as a follow-up (post hoc, not preregistered) with the main analysis unchanged.
+- 2026-11-11 09:26 PST: the transcript-injected batch appeared not to have started (results/tribe_lt empty,
+  deployment scaled to zero overnight), so it was relaunched. At 09:31 the previous night's client turned out
+  to be still alive and had itself begun the same batch; it was killed (its wrapper would otherwise have
+  deactivated the deployment mid-run). The client skips clips whose npz exists, so no clip was computed
+  twice except possibly alinejad (at most one extra ~4 L4-minute call).
+
+### 17.4 Injected-transcript run (results/tribe_lt, 24 clips, full + noaudio, 2026-11-11)
+- TRIBE v2 with the VLM's transcript (word timings from the VLM windows, grouped into pseudo-sentences at
+  pauses > 0.8 s / 15 words) vs its own WhisperX transcript: per-ROI within-clip r 0.96 (audio-masked) /
+  0.97 (trimodal), min 0.92; language/STS 0.93/0.96. On the 10 non-speech clips where WhisperX
+  hallucinated words (football_u17, nature_norway, pancakes, bbb_credits, capercaillie, big_buck_bunny,
+  schumann, beethoven, monorail, earth_timelapse) agreement 0.89, language/STS 0.72.
+- E1 vs the injected targets: pooled r 0.13 (p .031) audio-masked, 0.19 (p .004) trimodal = main analysis
+  (0.13 / 0.19). 0 ROIs FDR. Across clips 7 ROIs FDR, 2 after speech partialling (main: same pattern).
+- Conclusion: the transcription step does not explain the weak within-clip agreement. Reported in
+  paper/sections/results_e5_lt.tex; discussion gets one sentence.
+- Run: 24 clips, ~2.7 L4-min each incl. one cold start; 322p962 deactivated by the batch script.
