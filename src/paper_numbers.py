@@ -662,10 +662,10 @@ def write_tables(e1, e2, e3, e4, sens, ac, ce, tribe_min, tribe_usd, tok_in, tok
     # cost table (sums to the total)
     lines = ["\\begin{tabular}{lrrr}", "\\toprule", "item & quantity & rate & USD \\\\", "\\midrule",
              f"TRIBE~v2, one L4 GPU, all billed minutes & {tribe_min:.0f} min & \\$0.85/h & {tribe_usd:.3f} \\\\",
-             f"GLM-5.3-Flash input tokens (uncached) & {tok_in / 1e3:.0f}k & \\$0.15/M & {tok_in * 0.15e-6:.3f} \\\\",
-             f"GLM-5.3-Flash cached input tokens & {tok_cached / 1e3:.0f}k & \\$0.03/M & {tok_cached * 0.03e-6:.3f} \\\\",
-             f"GLM-5.3-Flash output tokens (incl.\\ {tok_reason} reasoning) & {tok_out / 1e3:.0f}k & \\$0.50/M & {tok_out * 0.5e-6:.3f} \\\\",
-             f"GLM-5.3-Flash, abandoned output formats and vision probe & & & {usd_other:.3f} \\\\",
+             f"VLM input tokens (uncached) & {tok_in / 1e3:.0f}k & \\$0.15/M & {tok_in * 0.15e-6:.3f} \\\\",
+             f"VLM cached input tokens & {tok_cached / 1e3:.0f}k & \\$0.03/M & {tok_cached * 0.03e-6:.3f} \\\\",
+             f"VLM output tokens (incl.\\ {tok_reason} reasoning) & {tok_out / 1e3:.0f}k & \\$0.50/M & {tok_out * 0.5e-6:.3f} \\\\",
+             f"VLM, abandoned output formats and vision probe & & & {usd_other:.3f} \\\\",
              "\\midrule", f"total & & & {tribe_usd + glm_usd:.3f} \\\\", "\\bottomrule", "\\end{tabular}"]
     tab("costs", lines)
     # revised ROI definition table

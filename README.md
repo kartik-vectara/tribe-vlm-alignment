@@ -1,18 +1,24 @@
 # tribe-vlm-alignment
 
 Does a vision–language model (GLM-5.3-Flash) reproduce what an fMRI encoding model (TRIBE v2, Meta FAIR)
-computes? A small preregistered experiment with a LaTeX write-up in `paper/main.pdf`.
+computes? A small preregistered experiment, plus follow-up runs that test the protocol itself, with a LaTeX
+write-up in `paper/main.pdf` ("Can a vision–language model simulate an in-silico brain? Modestly, and only
+in sensory cortex").
 
 - `PREREGISTRATION.md` — hypotheses and analysis plan, written before the main runs.
 - `NOTES.md` — verified facts, every decision, incidents, deviations, costs.
 - `configs/experiment.yaml` — all knobs and seeds.
-- `deploy/truss_tribev2/` — the Baseten Truss for TRIBE v2 (trimodal + no-audio conditions).
+- `deploy/truss_tribev2/` — the Baseten Truss for TRIBE v2 (conditions trimodal / audio-masked / video-only /
+  text-only, optional injected transcript, server-side ROI means).
 - `src/` — `stimuli.py`, `transcribe.py`, `tribe_client.py`, `vlm_client.py`, `vlm_run.py`,
-  `prompts.py`, `rois.py`, `features.py`, `stats.py`, `analysis/e1..e4`, `figures.py`,
+  `prompts.py`, `rois.py`, `features.py`, `stats.py`, `analysis/e1..e4`, `analysis/e5_followup.py`
+  (follow-ups: VLM variants, second VLM, repeated samples, TRIBE on 60 s excerpts, injected transcript), `figures.py`,
   `paper_numbers.py` (every number in the paper is a generated macro).
 - `data/clips/` — the 27 standardized 30 s clips (CC BY / CC BY-SA / public domain; see
-  `manifest.csv`), transcripts in `data/transcripts/`.
-- `results/tribe/*.npz` — TRIBE v2 predictions (float16, both conditions); `results/vlm/cache/` —
+  `manifest.csv`), transcripts in `data/transcripts/`; `data/clips60/` — the same clips inside 60 s excerpts
+  for the follow-up (`manifest60.csv`).
+- `results/tribe/*.npz` — TRIBE v2 predictions (float16, both conditions); `results/tribe60/`, `results/tribe_lt/`
+  — the 60 s-context and injected-transcript follow-up runs; `results/vlm/cache/` —
   every VLM response (keyed by request hash) so re-runs cost $0; `results/tables/`, `results/figures/`.
 - `results/costs.csv` — every billable event (incl. a manually reconciled row for two failed TRIBE attempts).
 - `results/features/*.npz` — committed feature matrices (low-level, CLIP, VLM outputs, description embeddings).

@@ -15,18 +15,19 @@ cache; the per-clip run files, which are committed, are the data the analyses re
 TRIBE~v2 ran on one NVIDIA L4 GPU on a dedicated inference endpoint (Truss package in
 \path{deploy/truss_tribev2/}; \cref{app:deploy}), for \TribeMinutes{} GPU-minutes in all (about
 \TribeGPUHours{} GPU-hours including image builds, cold starts, a smoke test and two failed attempts), i.e.\
-\TribeMinPerClip{} warm minutes per 30\,s clip. GLM-5.3-Flash was called \GlmCalls{} times through a per-token
-inference API (\GlmFirstTryOK{} of the \GlmCallsMain{} calls of the final protocol were valid on the first attempt;
+\TribeMinPerClip{} warm minutes per 30\,s clip. The VLMs (GLM-5.3-Flash and, in the follow-up, DeepSeek-V4.1-Flash) were called \GlmCalls{} times in all
+through a per-token inference API (\GlmFirstTryOK{} of the \GlmCallsMain{} calls of the final protocol were valid on the first attempt;
 \GlmReasonCalls{} of them leaked a total of \GlmTokReason{} reasoning tokens although reasoning was disabled),
 using \GlmTokIn{}k uncached input, \GlmTokCached{}k cached input and \GlmTokOut{}k output tokens.
 \Cref{tab:costs} gives the cost of every billable event, reconciled against the provider's billing view; the whole
-study cost \$\TotalUSD.
+study, follow-ups included, cost \$\TotalUSD.
 
 \begin{table}[H]
   \centering\small
   \caption{Cost of the whole study, from \texttt{results/costs.csv} (every billable event, including the pilot,
   abandoned output formats, the smoke test and the two failed TRIBE~v2 attempts on the first Schumann excerpt,
-  reconciled from the batch log). Video: \VideoMinutes{} min.}
+  reconciled from the batch log, and the follow-up runs; the DeepSeek-V4.1-Flash calls are logged in the
+  VLM token rows at GLM-5.3-Flash rates). Video: \VideoMinutes{} min.}
   \label{tab:costs}
   \input{../results/tables/costs.tex}
 \end{table}

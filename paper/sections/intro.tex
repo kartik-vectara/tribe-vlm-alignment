@@ -16,7 +16,7 @@ encoding model by asking a VLM, without any brain data. We take GLM-5.3-Flash
 \citep{zai2026glm53flash,glm5team2026glm5}, show it frames and a transcript of short clips, and ask it (i) to
 rate the activity of 21 cortical regions directly from one-line functional descriptions (zero-shot
 simulation), (ii) to annotate the content with 30 interpretable features and a one-sentence description,
-which we then map onto TRIBE~v2's outputs with ridge regression (learned simulation), and (iii) we compare
+which we then map onto TRIBE~v2's outputs with ridge regression (learned simulation); and (iii) we compare
 the representational geometry of the two models with representational similarity analysis. We say that the
 VLM simulates a region if it reproduces (a) the encoding model's predicted time course within a clip or (b)
 the encoding model's ordering of clips for that region, and we ask where on the cortex each holds.
@@ -28,8 +28,8 @@ preregistered 30\,s design it cannot be attributed to any region. Follow-up runs
 TRIBE~v2 is given 60\,s of context so that its predictions for the analysed 30\,s carry no onset or end
 effects, the within-clip agreement rises to $r=\TsixtyRFullPrimary$ and localises to early visual cortex
 and speech-related temporal cortex, and giving the VLM the whole clip in one call raises its agreement in
-the speech-related regions further; the ventral category-selective and default-mode regions stay at the
-null under every variant, and a second VLM behaves the same. Between clips, the VLM's mean ratings order
+the speech-related regions (against the 30\,s target); no ventral category-selective or default-mode ROI
+survives correction under any variant, and a second VLM behaves the same. Between clips, the VLM's mean ratings order
 the clips the way TRIBE~v2 orders them in early visual and object-selective cortex, and this agreement does
 not depend on speech; in auditory and language cortex the between-clip agreement is largely the division of
 the clips into those with and without speech, which both models receive as a transcript. The geometry of the

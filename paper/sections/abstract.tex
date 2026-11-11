@@ -5,14 +5,15 @@ encoding model computes, so that querying the VLM could stand in for running the
 one-line functional descriptions, to annotate 30 content features and to describe each scene, and we
 compared these outputs with TRIBE~v2's predicted regional time courses. Within clips, the ratings
 tracked the predicted time courses only modestly: above a clip-swap null when the two models were aligned
-according to TRIBE~v2's documented timing (pooled $r=\EonePooledR$), rising to \TsixtyRFullPrimary{} when
-the encoding model was given 60\,s of context and then attributable to early visual and speech-related
+according to TRIBE~v2's documented timing (pooled $r=\EonePooledR$), rising to \TsixtyRNoaudioPrimary{} (\TsixtyRFullPrimary{} against the
+trimodal condition) when the encoding model was given 60\,s of context and then attributable to early visual and speech-related
 temporal cortex, but never to ventral category-selective or default-mode regions. Between clips, the VLM's mean ratings predicted which clips drive
 early visual and object-selective regions independently of speech, whereas its agreement in auditory
 and language regions was largely the presence of speech, which both models receive as a transcript. The
 representational geometry of the VLM's annotations matched TRIBE~v2's whole-cortex geometry between
 clips ($\rho=\EthreeVlmAnn$) and retained most of that match after the speech partition was partialled
 out. A learned linear mapping from the annotations did not predict within-clip dynamics above chance,
-whereas five low-level image and sound features did. Prompt wording, region descriptions, whole-clip
-context, frame rate, repeated sampling and a second VLM did not change this picture. Face selectivity
+whereas five low-level image and sound features did. Prompt wording, region descriptions, frame rate,
+repeated sampling and a second VLM did not change this picture; whole-clip context helped only the
+speech-related regions. Face selectivity
 could not be tested on this stimulus set. All conclusions are model-to-model.

@@ -20,7 +20,8 @@ E1 machinery at the primary transform (\cref{tab:e5variants}).
 \end{table}
 
 \paragraph{Prompt wording.} The direct-rating prompt, run on the main set, gave pooled
-$r=\EfiveRDirect$ ($p=\EfivePDirect$) against \EfiveRDescribeThenRate{} for describe-then-rate, with
+$r=\EfiveRDirect$ ($p=\EfivePDirect$) against \EfiveRDescribeThenRate{} for describe-then-rate
+($p=\EfivePDescribeThenRate$ with this run's null draws), with
 the same across-clip pattern (\EfiveAcrossfdrDirect{} vs.\ \EfiveAcrossfdrDescribeThenRate{} ROIs after
 FDR, none after partialling out speech). Replacing the four descriptions the neuroscience review
 objected to (posterior STS as a biological-motion region, PCC/precuneus as ``low during external
@@ -50,7 +51,8 @@ the regions whose time courses follow the transcript. The price is that the mode
 \EfiveRflatDtrWholeclip{} vs.\ \EfiveRflatDescribeThenRate). One frame per second with whole-clip context
 gave $r=\EfiveRDtrWholeclipOnehz$ ($p=\EfivePDtrWholeclipOnehz$), no better than 0.5\,Hz. Within-clip
 tracking is therefore partly a property of the windowed protocol: with memory across the clip the VLM
-tracks the speech-driven regions, and still not the visual ones.
+tracks the speech-driven regions, and the visual ones no better than before (early visual
+\EfiveDtrWholeclipEarlyVisual{} vs.\ \EoneGroupREarlyVisual).
 
 \paragraph{A second VLM.} DeepSeek-V4.1-Flash under the identical protocol gave pooled
 $r=\EfiveRDtrDeepseek$ ($p=\EfivePDtrDeepseek$) within clips and the same across-clip profile
@@ -63,8 +65,9 @@ with each other at a median pairwise $r$ of \SCfiveMedian{} within the analysed 
 or below zero). Averaging the five samples does not denoise the predictor: the sample mean reached
 pooled $r=\SampleMeanRMeanFive$ against TRIBE~v2 on the same clips ($p=\SampleMeanPMeanFive$) where the
 temperature-0 run gave \SampleMeanRTzero{} (\cref{tab:e5samplemean}), and the single samples averaged
-\SampleMeanSinglesMean. The within-clip signal in the temperature-0 run is therefore not a sampling
-artefact, and the sampling variability is a property of the ratings, not a noise floor one can average away.
+\SampleMeanSinglesMean. On these \SCfiveN{} clips the temperature-0 run itself is not above the null
+($p=\SampleMeanPTzero$), and sampling does not recover a signal: the sampling variability is a property of
+the ratings, not a noise floor one can average away.
 
 \begin{table}[tbp]
   \centering\small

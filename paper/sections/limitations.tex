@@ -2,30 +2,32 @@
 \label{sec:limitations}
 
 \paragraph{A proxy, not a brain.} Everything here is model-to-model. TRIBE~v2 is an approximation of a
-group-average response, and VLM--TRIBE agreement bounds neither model's agreement with a real brain. Its
+group-average response, and VLM--TRIBE agreement bounds neither model's agreement with a real brain. TRIBE~v2's
 \texttt{average\_subjects} output removes individual variability, which dominates many high-level regions, and
 its surface projection blurs small, spatially variable regions such as the fusiform face area more than large,
 stable ones such as early visual cortex.
 
-\paragraph{One VLM, one protocol, one encoding model.} We tested one VLM under one prompt (two variants on three
-pilot clips) with one set of one-line region descriptions, which encode textbook functional assignments; some
+\paragraph{One encoding model, a small protocol space.} The main analysis used one VLM under one prompt (two
+variants on three pilot clips) with one set of one-line region descriptions, which encode textbook functional assignments; some
 descriptions were wrong for naturalistic viewing (the PCC/precuneus description calls the region ``low during
 demanding external stimulation'', which is a block-design prior, and the posterior STS description emphasises
 biological motion where the parcels are speech-responsive) and plausibly produced the negative values those
 regions show at the misaligned setting. The VLM rates regions from a low-rank, people-and-speech-driven profile
-rather than independently. The follow-ups test a second VLM, two alternative prompts, neutral descriptions for the four
+rather than independently. The follow-ups test a second VLM, one alternative prompt, neutral descriptions for the four
 problematic regions, whole-clip context and two frame rates; none of them reverses a conclusion, but the
 space of protocols is large and we tried six points in it.
 
 \paragraph{Stimulus set.} \NClipsMain{} clips of 30\,s, \NClipsSpeech{} with speech, from openly licensed
 footage that over-represents amateur video, animation and early film. Live-action close-up faces are absent, so
 the face analyses are uninformative; the category-selective results in general rest on 1--4 clips per category;
-and between-clip statistics rest on \NClipsMain{} points, which is too few for corrected significance of
-correlations around 0.5 in a 21-ROI family.
+and between-clip statistics rest on \NClipsMain{} points, which against the 30\,s targets is too few for
+corrected significance of correlations around 0.5 in a 21-ROI family (against the 60\,s-context target
+five ROIs survive; \cref{sec:e5}).
 
 \paragraph{Degrees of freedom and transients.} Within-clip correlations rest on \NValidSamples{} samples with
-about two effective degrees of freedom, so per-ROI within-clip inference has no power and only the pooled
-statistic is interpretable. TRIBE~v2's output on a 30\,s clip carries onset and end effects that our window only partly removes,
+about two effective degrees of freedom, so per-ROI within-clip inference has little power in the main analysis
+and only the pooled statistic is interpretable there; only against the 60\,s-context target do individual ROIs
+survive FDR. TRIBE~v2's output on a 30\,s clip carries onset and end effects that our window only partly removes,
 and the follow-up run with 60\,s of context shows that they are not confined to the first seconds: the
 preregistered 30\,s targets agree with the context-free targets only at $r\approx\TsixtyAgreeZero$ per ROI.
 The main analysis is therefore an analysis against a partly context-contaminated target; the 60\,s-context
